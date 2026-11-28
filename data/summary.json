@@ -1,17 +1,15 @@
 {
- "devices": 223,
- "pages": 235,
- "brands": 10,
- "skippedOffers": 3075,
- "offers": 4060,
+ "devices": 118,
+ "pages": 129,
+ "brands": 9,
+ "skippedOffers": 259,
+ "offers": 767,
  "byCountry": {
-  "ae": 145,
-  "eg": 177
+  "eg": 157
  },
  "byStore": {
-  "amazon_ae": 145,
-  "amazon_eg": 34,
-  "jumia_eg": 102,
+  "amazon_eg": 10,
+  "jumia_eg": 106,
   "raya_eg": 41
  }
 }

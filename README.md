@@ -29,3 +29,6 @@ git push "https://x-access-token:$TOKEN@github.com/mahmoedrabso8-png/maelumatii-
 ```
 GitHub push token: vault login "GitHub repo push token" (copy it with `tools vault write-file --key password --name "GitHub repo push token" --return-channel none` in the tools box, then read the file in the workspace box; never print it). Push using the URL `https://x-access-token:<token>@github.com/mahmoedrabso8-png/maelumatii-mobiles.git` (do not change git remotes).
 If Amazon answers 503 or a captcha page from the sandbox too, stop, keep the old data, and report to the parent. Never bypass a challenge.
+
+## Specs
+`specs.mjs` (SP_PART, SP_PARTS, SP_TOP) reads the brand-supplied technical details from Amazon.ae/.sa product pages for the top-demand models and writes data/specs.partN.json; merge the parts into data/specs.json (see git history) before build. Values are shown as published by the store, with a source link, and may differ by variant.

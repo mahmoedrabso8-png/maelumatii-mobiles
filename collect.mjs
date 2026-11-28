@@ -59,8 +59,8 @@ async function amazon(cc,host,cur){
     }
   }
 }
-const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','amazon_eg','amazon_ae'];
-const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED')};
+const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','amazon_eg','amazon_ae','amazon_sa'];
+const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');

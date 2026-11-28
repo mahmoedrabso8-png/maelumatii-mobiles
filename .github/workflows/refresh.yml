@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/aeg*.json','build.mjs','lib/**']
+    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','build.mjs','lib/**']
 permissions:
   contents: write
 concurrency:
@@ -28,6 +28,7 @@ jobs:
           ONLY=raya TAG=raya node collect.mjs || true
           for p in 0 1 2; do ONLY=amazon_eg TAG=aeg$p AQ_PART=$p node collect.mjs || true; done
           for p in 0 1 2; do ONLY=amazon_ae TAG=aae$p AQ_PART=$p node collect.mjs || true; done
+          for p in 0 1 2; do ONLY=amazon_sa TAG=asa$p AQ_PART=$p node collect.mjs || true; done
           ls -la data/raw
       - run: BASE_URL=https://mobiles.maelumatii.com node build.mjs
       - name: Commit data

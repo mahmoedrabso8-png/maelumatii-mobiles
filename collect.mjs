@@ -42,6 +42,20 @@ async function raya(){
     }
   }
 }
+async function xcite(){
+  let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.xcite_kw=st;
+  let urls=[]; try{ urls=JSON.parse(fs.readFileSync('data/xcite_urls.json','utf8')); }catch{}
+  for(const u of urls){
+    if(/pre-order|pre-booking/i.test(u)) continue;
+    const r=await politeGet(u,{delay:3000,lang:'en'}); st.pages++;
+    if(!r.ok){ st.errors.push(`${u.slice(-40)}:${r.status||r.skipped||r.error}`); continue; } st.ok++;
+    const x=r.text; const g=re=>(x.match(re)||[])[1];
+    const title=unesc(g(/itemProp="name"[^>]*content="([^"]+)/)||''); const price=parseFloat(g(/itemProp="price" content="([^"]+)/)); const cur=g(/itemProp="priceCurrency" content="([^"]+)/);
+    const avail=g(/itemProp="availability" (?:href|content)="([^"]+)/)||''; const img=g(/itemProp="image" content="\[?&quot;([^&"]+)/);
+    if(!title||!(price>0)||cur!=='KWD'||!/InStock/.test(avail)) continue;
+    offers.push({store:'اكسايت',storeId:'xcite',country:'kw',currency:'KWD',title,url:u,price,oldPrice:null,image:img||null}); st.offers++;
+  }
+}
 const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
 async function amazon(cc,host,cur){
   const key='amazon_'+cc; let st={pages:0,ok:0,offers:0,errors:[]}; report.stores[key]=st; const seen=new Set();
@@ -59,8 +73,8 @@ async function amazon(cc,host,cur){
     }
   }
 }
-const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','amazon_eg','amazon_ae','amazon_sa'];
-const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
+const only=(process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','xcite']).filter(k=>!/^amazon/.test(k)); // Amazon collection is disabled by decision
+const jobs={jumia,raya,xcite};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');

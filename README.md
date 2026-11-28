@@ -24,8 +24,8 @@ ONLY=amazon_sa TAG=asa0 AQ_PART=0 ... (same for 1, 2)
 BASE_URL=https://mobiles.maelumatii.com node build.mjs   # prints device and offer counts per store
 # 3) push (the push triggers the workflow, which rebuilds and deploys to Pages)
 git add -A && git -c user.name=prices-bot -c user.email=actions@users.noreply.github.com commit -m "chore: refresh amazon prices"
-git pull --rebase -X theirs origin main   # the Action also commits; resolve by rebuilding if docs conflict
-git push
+git pull --rebase -X theirs "https://x-access-token:$TOKEN@github.com/mahmoedrabso8-png/maelumatii-mobiles.git" main   # the Action also commits; resolve by rebuilding if docs conflict
+git push "https://x-access-token:$TOKEN@github.com/mahmoedrabso8-png/maelumatii-mobiles.git" main
 ```
 GitHub push token: vault login "GitHub repo push token" (copy it with `tools vault write-file --key password --name "GitHub repo push token" --return-channel none` in the tools box, then read the file in the workspace box; never print it). Push using the URL `https://x-access-token:<token>@github.com/mahmoedrabso8-png/maelumatii-mobiles.git` (do not change git remotes).
 If Amazon answers 503 or a captcha page from the sandbox too, stop, keep the old data, and report to the parent. Never bypass a challenge.

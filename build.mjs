@@ -12,7 +12,7 @@ const urlOf = p => BASE + encodeURI(p);
 
 // ---------- load offers ----------
 const rawDir='data/raw'; let offers=[]; const fetchedTimes=[]; const storeReport={};
-for(const f of fs.readdirSync(rawDir)){ const j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); offers.push(...j.offers); fetchedTimes.push(j.fetchedAt); Object.assign(storeReport,{}); }
+for(const f of fs.readdirSync(rawDir)){ const j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); offers.push(...j.offers.map(o=>({...o,fetchedAt:j.fetchedAt}))); fetchedTimes.push(j.fetchedAt); Object.assign(storeReport,{}); }
 const fetchedAt = fetchedTimes.sort().slice(-1)[0] || new Date().toISOString();
 const BAD = /(pre-?order|reservation|حجز مسبق|حافظة|حافظه|واقي|شاشة حماية|جراب|كفر|case|cover|protector|charger|renewed|refurbished|used|مجدد|مستعمل|open box|اوبن بوكس)/i;
 const BUNDLE = /\+\s*[^+]{2,40}(free|هدية|مجان)/i;
@@ -147,7 +147,7 @@ for(const d of list){
   const others=list.filter(x=>x.model.key===d.model.key&&x.key!==d.key);
   const rel=list.filter(x=>x.model.brand===d.model.brand&&x.model.key!==d.model.key).slice(0,8);
   const best=d.countries.map(c=>{const o=d.by[c][0]; return `<div class="best"><div class="l">${CUR[c].flag} أقل سعر في ${CUR[c].name}</div><div class="pr">${fmt(o.price)} ${CUR[c].sym}</div><div>من <b>${esc(o.store)}</b></div><a class="btn" href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">شوف العرض في ${esc(o.store)}</a></div>`;}).join('');
-  const tbl=c=>`<table data-c="${c}"${c!==d.countries[0]?' style="display:none"':''}><thead><tr><th>المتجر</th><th>السعر</th><th></th></tr></thead><tbody>${d.by[c].map((o,i)=>`<tr${i===0?' class="lo"':''}><td>${esc(o.store)}</td><td>${fmt(o.price)} ${CUR[c].sym}${o.oldPrice&&o.oldPrice>o.price?` <small class="note"><s>${fmt(o.oldPrice)}</s></small>`:''}</td><td><a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">افتح</a></td></tr>`).join('')}</tbody></table>`;
+  const tbl=c=>`<table data-c="${c}"${c!==d.countries[0]?' style="display:none"':''}><thead><tr><th>المتجر</th><th>السعر</th><th></th></tr></thead><tbody>${d.by[c].map((o,i)=>`<tr${i===0?' class="lo"':''}><td>${esc(o.store)}<br><span class="note">آخر تحديث ${new Date(o.fetchedAt||fetchedAt).toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})}${o.storeId==='amazon'?' (سعر قديم، مش بيتحدث)':''}</span></td><td>${fmt(o.price)} ${CUR[c].sym}${o.oldPrice&&o.oldPrice>o.price?` <small class="note"><s>${fmt(o.oldPrice)}</s></small>`:''}</td><td><a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">افتح</a></td></tr>`).join('')}</tbody></table>`;
   const chs=c=>`<div data-c="${c}"${c!==d.countries[0]?' style="display:none"':''}>${chart(d.hist[c],c)}</div>`;
   const tabs=d.countries.length>1?`<div class="tabs">${d.countries.map((c,i)=>`<button data-c="${c}" class="${i===0?'on':''}">${CUR[c].flag} ${CUR[c].name}</button>`).join('')}</div>`:'';
   const specs=[['الماركة',b.ar+' ('+b.en+')'],['الموديل',d.model.nameEn],['سعة التخزين',stLabel(d.storage)],d.ram?['الرام',d.ram+' جيجا']:null,['شبكة الجيل الخامس',d.net5g?'5G مدعومة':'غير مذكورة في عناوين المتاجر'],(d.sim.dual?['الشرائح','شريحتين']:d.sim.esim?['الشرائح','شريحة + eSIM']:null)].filter(Boolean);

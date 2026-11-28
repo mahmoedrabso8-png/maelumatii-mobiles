@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mobiles.maelumatii.com/sitemap.xml

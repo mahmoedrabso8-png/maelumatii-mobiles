@@ -1,0 +1,68 @@
+import fs from 'fs';
+import { politeGet } from './lib/http.mjs';
+const unesc=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+const num=s=>parseFloat(String(s).replace(/,/g,''));
+const offers=[]; const report={stores:{}};
+const stat=(k,o)=>report.stores[k]=Object.assign(report.stores[k]||{pages:0,ok:0,offers:0,errors:[]},o);
+const CAP = +process.env.CAP_PAGES || 1;
+
+async function jumia(){
+  const J0=+process.env.J0||1, J1=+process.env.J1||25;
+  let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.jumia_eg=st;
+  for(let p=J0;p<=J1;p++){
+    const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
+    if(!r.ok){ st.errors.push(`p${p}:${r.status||r.skipped||r.error}`); if(st.errors.length>2) break; continue; }
+    st.ok++;
+    const arts=r.text.split('<article class="prd').slice(1);
+    if(!arts.length) break;
+    for(const a of arts){
+      const name=(a.match(/data-ga4-item_name="([^"]*)"/)||[])[1]; const brand=(a.match(/data-ga4-item_brand="([^"]*)"/)||[])[1]||'';
+      const href=(a.match(/<a href="([^"]+)"[^>]*class="core"/)||[])[1]; const pr=(a.match(/EGP\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)||[])[1];
+      const old=(a.match(/EGP\s*[0-9][0-9,.]*[^]*?EGP\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)||[])[1];
+      const img=(a.match(/data-src="(https:[^"]+)"/)||[])[1];
+      if(!name||!href||!pr) continue;
+      offers.push({store:'Jumia',storeId:'jumia',country:'eg',currency:'EGP',title:`${brand} ${unesc(name)}`.trim(),url:'https://www.jumia.com.eg'+href.split('#')[0],price:num(pr),oldPrice:old?num(old):null,image:img||null});
+      st.offers++;
+    }
+  }
+}
+async function raya(){
+  let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.raya_eg=st;
+  for(const c of ['mobile-apple','mobile-samsung','mobile-xiaomi','mobile-oppo','mobile-realme','mobile-infinix','mobile-honor','mobile-vivo','mobile-itel']){
+    const r=await politeGet(`https://www.rayashop.com/ar/${c}`,{delay:3000}); st.pages++;
+    if(!r.ok){ st.errors.push(`${c}:${r.status||r.skipped||r.error}`); continue; } st.ok++;
+    for(const card of r.text.split('<article sellerFirstname').slice(1)){
+      const body=card.split('</article>')[0];
+      const href=(body.match(/href="(\/ar\/[^"]+)"/)||[])[1]; const alt=(body.match(/<img[^>]+alt="([^"]+)"/)||[])[1];
+      const txt=body.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+      const pm=txt.match(/([0-9][0-9,]*)\s*ج\s*م/); const img=(body.match(/<img src="([^"]+)"/)||[])[1];
+      if(!href||!alt||!pm) continue; if(/pre-booking/.test(href)) continue;
+      offers.push({store:'راية شوب',storeId:'raya',country:'eg',currency:'EGP',title:unesc(alt),url:'https://www.rayashop.com'+href,price:num(pm[1]),oldPrice:null,image:img||null});
+      st.offers++;
+    }
+  }
+}
+const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
+async function amazon(cc,host,cur){
+  const key='amazon_'+cc; let st={pages:0,ok:0,offers:0,errors:[]}; report.stores[key]=st; const seen=new Set();
+  const PART=process.env.AQ_PART?+process.env.AQ_PART:null; for(const q of AQ.filter((_,i)=>PART===null||i%3===PART)){
+    const r=await politeGet(`https://www.${host}/s?k=${encodeURIComponent(q)}`,{delay:3500,lang:'ar'}); st.pages++;
+    if(!r.ok){ st.errors.push(`${q}:${r.status||r.skipped||r.error}`); if(st.errors.length>4) break; continue; } st.ok++;
+    const parts=r.text.split(/<div[^>]+data-asin="(B[0-9A-Z]{9})"/);
+    for(let i=1;i<parts.length;i+=2){
+      const asin=parts[i]; if(seen.has(asin)) continue; const b=parts[i+1];
+      const t=(b.match(/<h2[^>]*aria-label="([^"]+)"/)||[])[1]; const p=(b.match(/a-price-whole">([0-9,]+)/)||[])[1];
+      const img=(b.match(/class="s-image"[^>]*src="([^"]+)"/)||[])[1];
+      if(!t||!p) continue; seen.add(asin);
+      offers.push({store:'أمازون',storeId:'amazon',country:cc,currency:cur,title:unesc(t),url:`https://www.${host}/dp/${asin}`,price:num(p),oldPrice:null,image:img||null});
+      st.offers++;
+    }
+  }
+}
+const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','amazon_eg','amazon_ae'];
+const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED')};
+await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
+fs.mkdirSync('data/raw',{recursive:true});
+const tag=process.env.TAG||only.join('+');
+fs.writeFileSync(`data/raw/${tag}.json`,JSON.stringify({fetchedAt:new Date().toISOString(),offers,report}));
+console.log(JSON.stringify(report,null,1), 'total', offers.length);

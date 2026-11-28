@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '23 5,17 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/aeg*.json','build.mjs','lib/**']
 permissions:
   contents: write
 concurrency:
@@ -18,6 +21,7 @@ jobs:
         with:
           node-version: '20'
       - name: Collect prices (polite, robots-aware)
+        if: github.event_name != 'push'
         run: |
           rm -f data/raw/jumia_*.json
           ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true

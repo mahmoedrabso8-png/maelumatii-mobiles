@@ -64,5 +64,6 @@ const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');
+if(!offers.length){ console.log('0 offers, keeping previous file for',tag); process.exit(0); }
 fs.writeFileSync(`data/raw/${tag}.json`,JSON.stringify({fetchedAt:new Date().toISOString(),offers,report}));
 console.log(JSON.stringify(report,null,1), 'total', offers.length);

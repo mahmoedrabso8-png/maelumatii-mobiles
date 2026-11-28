@@ -3,8 +3,8 @@ import { normTitle, parseModel, parseStorage, parseRam, BRANDS, slugAr, arClean 
 const BASE = (process.env.BASE_URL || 'https://mobiles.maelumatii.com').replace(/\/$/,'');
 const SITE = 'معلومتي موبايلات';
 const OUT = 'docs';
-const CUR = { eg:{code:'EGP',sym:'ج.م',name:'مصر',flag:'🇪🇬'}, ae:{code:'AED',sym:'د.إ',name:'الإمارات',flag:'🇦🇪'}, sa:{code:'SAR',sym:'ر.س',name:'السعودية',flag:'🇸🇦'} };
-const CORDER = ['eg','sa','ae'];
+const CUR = { eg:{code:'EGP',sym:'ج.م',name:'مصر',flag:'🇪🇬'}, ae:{code:'AED',sym:'د.إ',name:'الإمارات',flag:'🇦🇪'}, sa:{code:'SAR',sym:'ر.س',name:'السعودية',flag:'🇸🇦'}, kw:{code:'KWD',sym:'د.ك',name:'الكويت',flag:'🇰🇼'} };
+const CORDER = ['eg','sa','ae','kw'];
 const today = new Date().toISOString().slice(0,10);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -16,7 +16,7 @@ for(const f of fs.readdirSync(rawDir)){ const j=JSON.parse(fs.readFileSync(path.
 const fetchedAt = fetchedTimes.sort().slice(-1)[0] || new Date().toISOString();
 const BAD = /(pre-?order|reservation|حجز مسبق|حافظة|حافظه|واقي|شاشة حماية|جراب|كفر|case|cover|protector|charger|renewed|refurbished|used|مجدد|مستعمل|open box|اوبن بوكس)/i;
 const BUNDLE = /\+\s*[^+]{2,40}(free|هدية|مجان)/i;
-const MIN = { EGP:1500, AED:150, SAR:150 };
+const MIN = { EGP:1500, AED:150, SAR:150, KWD:15 };
 const devices = new Map();
 let skipped=0;
 for(const o of offers){
@@ -126,11 +126,69 @@ for(const [bk,ds] of Object.entries(byBrand)){
   write(ALL_SLUG,layout({title:`اسعار الموبايلات في مصر النهاردة | ايفون وسامسونج وشاومي | ${SITE}`,desc:`اسعار الموبايلات في مصر والإمارات محدثة أوتوماتيك: ايفون، سامسونج، شاومي، اوبو، ريلمي وانفنكس. قارن الأسعار بين المتاجر.`,canonical:urlOf(ALL_SLUG),body}));
   urls.push({u:ALL_SLUG,p:0.9});
 }
+// ---------- content pages (all numbers from collected prices) ----------
+const upd = new Date(fetchedAt).toLocaleString('ar-EG',{dateStyle:'long',timeStyle:'short',timeZone:'Africa/Cairo'});
+const specLine = d => [stLabel(d.storage), d.ram?`رام ${d.ram} جيجا`:null, d.net5g?'5G':null].filter(Boolean).join(' · ');
+const faqLd = qa => ({'@context':'https://schema.org','@type':'FAQPage',mainEntity:qa.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+const rowFor = (d,c) => { const o=d.by[c][0]; return `<tr><td><a href="${d.url}">${esc(devName(d))}</a><br><span class="note">${esc(specLine(d))}</span></td><td>${fmt(o.price)} ${CUR[c].sym}</td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(o.store)}</a></td></tr>`; };
+const tblFor = (ds,c) => `<table><thead><tr><th>الموبايل</th><th>أقل سعر</th><th>المتجر</th></tr></thead><tbody>${ds.map(d=>rowFor(d,c)).join('')}</tbody></table>`;
+const cityName = {eg:'مصر',ae:'الإمارات',sa:'السعودية',kw:'الكويت'};
+const unitWord = {eg:'جنيه',ae:'درهم',sa:'ريال',kw:'دينار'};
+const BANDS = {eg:[5000,8000,10000,15000,20000,30000],ae:[500,1000,1500,2000,3000],sa:[500,1000,1500,2000,3000],kw:[50,100,150,200,300]};
+const contentLinks=[];
+// best under X
+for(const c of CORDER){ for(const X of (BANDS[c]||[])){
+  const ds=list.filter(d=>d.by[c]&&d.by[c][0].price<=X).sort((a,b)=>b.demand-a.demand||a.by[c][0].price-b.by[c][0].price).slice(0,15);
+  if(ds.length<4) continue;
+  const cheapest=list.filter(d=>d.by[c]&&d.by[c][0].price<=X).sort((a,b)=>a.by[c][0].price-b.by[c][0].price)[0];
+  const u='/'+slugAr(`افضل موبايل تحت ${X} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))+'/';
+  const h1=`أفضل موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}`;
+  const faq=[[`ايه أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}؟`,`حسب أسعار المتاجر اللي بنتابعها، أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} هو ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store} (آخر تحديث ${upd}).`]];
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav><h1>${esc(h1)}</h1><p class="note">آخر تحديث للأسعار: ${esc(upd)}. الموبايلات هنا كلها سعرها ${X.toLocaleString('en-US')} ${unitWord[c]} أو أقل في ${cityName[c]} حسب المتاجر اللي بنتابعها، ومترتبة حسب الأكثر بحثاً على جوجل، مش حسب الجودة. الأسعار بتتغير، افتح رابط المتجر وتأكد قبل الشراء.</p><div class="card">${tblFor(ds,c)}</div><h2>أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]}</h2><p>${esc(faq[0][1])}</p><h2>فئات سعر تانية</h2><div class="chips">${BANDS[c].filter(x=>x!==X).map(x=>`<a href="/${slugAr(`افضل موبايل تحت ${x} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))}/">تحت ${x.toLocaleString('en-US')} ${unitWord[c]}</a>`).join('')}</div>`;
+  write(u,layout({title:`${h1} | اسعار النهاردة | ${SITE}`,desc:`${h1}: ${ds.slice(0,3).map(devName).join('، ')} وغيرهم، بأسعار المتاجر محدثة ${upd}.`,canonical:urlOf(u),body,ld:[faqLd(faq)]}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:h1});
+}}
+// cheapest per brand
+for(const [bk,ds0] of Object.entries(byBrand)){
+  const b=BRANDS[bk]; const secs=[];
+  for(const c of CORDER){ const ds=ds0.filter(d=>d.by[c]).sort((a,b)=>a.by[c][0].price-b.by[c][0].price).slice(0,10); if(ds.length>=3) secs.push([c,ds]); }
+  if(!secs.length) continue;
+  const u='/'+slugAr(`ارخص ${b.ar} النهاردة`)+'/'; const h1=`أرخص ${b.ar} النهاردة`;
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav><h1>${esc(h1)} في ${secs.map(s=>cityName[s[0]]).join(' و')}</h1><p class="note">آخر تحديث للأسعار: ${esc(upd)}. أرخص موديلات ${esc(b.ar)} حسب أقل سعر لكل موبايل في المتاجر اللي بنتابعها. السعر ممكن يختلف حسب اللون والضمان.</p>${secs.map(([c,ds])=>`<h2>أرخص ${esc(b.ar)} في ${cityName[c]}</h2><div class="card">${tblFor(ds,c)}</div>`).join('')}<p><a href="${brandSlug(b)}">كل موبايلات ${esc(b.ar)}</a></p>`;
+  write(u,layout({title:`${h1} | اسعار ${b.ar} في ${secs.map(s=>cityName[s[0]]).join(' و')} | ${SITE}`,desc:`${h1}: ${secs[0][1].slice(0,3).map(devName).join('، ')} بأقل سعر في ${cityName[secs[0][0]]}، محدث ${upd}.`,canonical:urlOf(u),body}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:h1});
+}
+// comparisons: top-demand models, same storage, both priced in a common country
+{
+  const models=[]; for(const d of list){ if(!models.find(m=>m.key===d.model.key)) models.push({key:d.model.key,model:d.model,demand:d.demand}); }
+  const top=models.sort((a,b)=>b.demand-a.demand).slice(0,10); let n=0;
+  for(let i=0;i<top.length&&n<20;i++) for(let j=i+1;j<top.length&&n<20;j++){
+    const A=top[i],B=top[j]; if(A.model.brand!==B.model.brand) continue; let pick=null;
+    for(const da of list.filter(d=>d.model.key===A.key)) { const db=list.find(d=>d.model.key===B.key&&d.storage===da.storage); if(db){ const cc=CORDER.filter(c=>da.by[c]&&db.by[c]); if(cc.length){ pick={da,db,cc}; break; } } }
+    if(!pick) continue; const {da,db,cc}=pick; n++;
+    const nA=A.model.nameAr, nB=B.model.nameAr; const u='/'+slugAr(`الفرق بين ${nA} و ${nB}`)+'/'; const h1=`الفرق بين ${nA} و ${nB}`;
+    const rows=cc.map(c=>{const pa=da.by[c][0],pb=db.by[c][0]; const diff=Math.round(Math.abs(pa.price-pb.price)/Math.min(pa.price,pb.price)*100); const cheaper=pa.price<pb.price?nA:nB; return `<tr><td>${CUR[c].flag} ${cityName[c]}</td><td>${fmt(pa.price)} ${CUR[c].sym}<br><a href="${esc(pa.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(pa.store)}</a></td><td>${fmt(pb.price)} ${CUR[c].sym}<br><a href="${esc(pb.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(pb.store)}</a></td><td>${esc(cheaper)} أرخص بحوالي ${diff}%</td></tr>`;}).join('');
+    const sp=(d)=>[['السعة',stLabel(d.storage)],['الرام',d.ram?d.ram+' جيجا':'غير متاح في بيانات المتاجر'],['شبكة 5G',d.net5g?'مدعومة':'غير مذكورة'],['الشرائح',d.sim.esim?'eSIM مذكورة':d.sim.dual?'شريحتين':'غير مذكورة']];
+    const sa=sp(da), sb=sp(db);
+    const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav><h1>${esc(h1)}: السعر والمواصفات</h1><p class="note">المقارنة على نفس السعة (${stLabel(da.storage)}). الأسعار هي أقل سعر في كل متجر، آخر تحديث ${esc(upd)}. المواصفات المعروضة مأخوذة من بيانات المتاجر فقط، ومفيش حكم على الأفضل.</p><h2>الأسعار</h2><div class="card"><table><thead><tr><th>الدولة</th><th>${esc(nA)}</th><th>${esc(nB)}</th><th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div><h2>المواصفات من بيانات المتاجر</h2><div class="card"><table><thead><tr><th></th><th>${esc(nA)}</th><th>${esc(nB)}</th></tr></thead><tbody>${sa.map((r,k)=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(sb[k][1])}</td></tr>`).join('')}</tbody></table></div><p><a href="${da.url}">صفحة سعر ${esc(devName(da))}</a> · <a href="${db.url}">صفحة سعر ${esc(devName(db))}</a></p>`;
+    write(u,layout({title:`${h1} | مقارنة السعر والمواصفات | ${SITE}`,desc:`${h1}: مقارنة السعر في ${cc.map(c=>cityName[c]).join(' و')} والمواصفات من المتاجر، محدثة ${upd}.`,canonical:urlOf(u),body}));
+    urls.push({u,p:0.7}); contentLinks.push({u,t:h1});
+  }
+}
+// price drops
+{
+  const ds=list.filter(d=>d.drop).sort((a,b)=>b.drop.pct-a.drop.pct).slice(0,30); const u='/'+slugAr('تخفيضات اسعار الموبايلات')+'/'; const h1='موبايلات نزل سعرها';
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav><h1>${esc(h1)}: أكبر تخفيضات الأسعار</h1><p class="note">المقارنة بين آخر سعرين سجلناهم لكل موبايل. آخر تحديث ${esc(upd)}.</p>${ds.length?`<div class="card"><table><thead><tr><th>الموبايل</th><th>كان</th><th>بقى</th><th>النزول</th></tr></thead><tbody>${ds.map(d=>`<tr><td><a href="${d.url}">${esc(devName(d))}</a> <span class="note">${cityName[d.drop.c]}</span></td><td>${fmt(d.drop.prev)} ${CUR[d.drop.c].sym}</td><td>${fmt(d.drop.cur)} ${CUR[d.drop.c].sym}</td><td>${d.drop.pct}%</td></tr>`).join('')}</tbody></table></div>`:'<p>لسه مفيش تخفيضات مسجلة. بنحدث الأسعار مرتين كل يوم وأي موبايل سعره ينزل هيظهر هنا.</p>'}`;
+  write(u,layout({title:`${h1} | اسعار نزلت النهاردة | ${SITE}`,desc:`أكبر تخفيضات أسعار الموبايلات في مصر والخليج حسب أسعار المتاجر، محدثة ${upd}.`,canonical:urlOf(u),body,noindex:!ds.length}));
+  if(ds.length) urls.push({u,p:0.8}); contentLinks.push({u,t:h1,hide:!ds.length});
+}
+globalThis.__contentLinks=contentLinks;
+
 // ---------- home ----------
 {
   const top=list.slice(0,24); const drops=list.filter(d=>d.drop).sort((a,b)=>b.drop.pct-a.drop.pct).slice(0,8);
   const stores=new Set(list.flatMap(d=>d.best.map(o=>o.storeId))).size;
-  const body=`<section class="hero"><h1>اسعار الموبايلات في مصر والخليج</h1><p>قارن سعر أي موبايل بين المتاجر واعرف أقل سعر وتاريخ السعر. ${list.length} موبايل من ${stores} متاجر، والأسعار بتتحدث أوتوماتيك.</p><div class="chips">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}">سعر ${esc(BRANDS[k].ar)}</a>`).join('')}<a href="${ALL_SLUG}">كل الموبايلات</a></div></section>${drops.length?`<h2>أسعار نزلت</h2><div class="grid">${drops.map(card).join('')}</div>`:''}<h2>الأكثر بحثا</h2><div class="grid">${top.map(card).join('')}</div>`;
+  const body=`<section class="hero"><h1>اسعار الموبايلات في مصر والخليج</h1><p>قارن سعر أي موبايل بين المتاجر واعرف أقل سعر وتاريخ السعر. ${list.length} موبايل من ${stores} متاجر، والأسعار بتتحدث أوتوماتيك.</p><div class="chips">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}">سعر ${esc(BRANDS[k].ar)}</a>`).join('')}<a href="${ALL_SLUG}">كل الموبايلات</a></div></section>${drops.length?`<h2>أسعار نزلت</h2><div class="grid">${drops.map(card).join('')}</div>`:''}<h2>الأكثر بحثا</h2><div class="grid">${top.map(card).join('')}</div><h2>مقارنات وأفضل اختيارات</h2><div class="chips">${contentLinks.filter(x=>!x.hide).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div>`;
   const ld=[{'@context':'https://schema.org','@type':'WebSite',name:SITE,url:BASE+'/',inLanguage:'ar',potentialAction:{'@type':'SearchAction',target:BASE+'/?q={q}','query-input':'required name=q'}}];
   write('/',layout({title:`اسعار الموبايلات في مصر والخليج النهاردة | ${SITE}`,desc:`اسعار الموبايلات في مصر والإمارات محدثة أوتوماتيك: قارن سعر ايفون وسامسونج وشاومي بين المتاجر، واعرف أقل سعر وتاريخ السعر.`,canonical:BASE+'/',body,ld}));
   urls.push({u:'/',p:1.0});

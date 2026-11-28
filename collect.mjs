@@ -65,5 +65,6 @@ await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.s
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');
 if(!offers.length){ console.log('0 offers, keeping previous file for',tag); process.exit(0); }
+try{const old=JSON.parse(fs.readFileSync(`data/raw/${tag}.json`,'utf8')).offers.length; if(offers.length<old*0.7){console.log('partial collect',offers.length,'<',old,'keeping previous for',tag);process.exit(0);}}catch{}
 fs.writeFileSync(`data/raw/${tag}.json`,JSON.stringify({fetchedAt:new Date().toISOString(),offers,report}));
 console.log(JSON.stringify(report,null,1), 'total', offers.length);

@@ -261,7 +261,7 @@ for(const [bk,ds0] of Object.entries(byBrand)){
   if(!secs.length) continue;
   const u='/'+slugAr(`ارخص ${b.ar} النهاردة`)+'/'; const h1=`أرخص ${b.ar} النهاردة`;
   const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav><h1>${esc(h1)} في ${secs.map(s=>cityName[s[0]]).join(' و')}</h1><p class="note">آخر تحديث للأسعار: ${esc(upd)}. أرخص موديلات ${esc(b.ar)} حسب أقل سعر لكل موبايل في المتاجر اللي بنتابعها. السعر ممكن يختلف حسب اللون والضمان.</p>${secs.map(([c,ds])=>`<h2>أرخص ${esc(b.ar)} في ${cityName[c]}</h2><div class="card">${tblFor(ds,c)}</div>`).join('')}<p><a href="${brandSlug(b)}">كل موبايلات ${esc(b.ar)}</a></p>`;
-  write(u,layout({title:`${h1} | اسعار ${b.ar} في ${secs.map(s=>cityName[s[0]]).join(' و')} | ${SITE}`,desc:`${h1}: ${secs[0][1].slice(0,3).map(devName).join('، ')} بأقل سعر في ${cityName[secs[0][0]]}، محدث ${upd}.`,canonical:urlOf(u),bodygulf:secs.every(x=>x[0]!=='eg')}));
+  write(u,layout({title:`${h1} | اسعار ${b.ar} في ${secs.map(s=>cityName[s[0]]).join(' و')} | ${SITE}`,desc:`${h1}: ${secs[0][1].slice(0,3).map(devName).join('، ')} بأقل سعر في ${cityName[secs[0][0]]}، محدث ${upd}.`,canonical:urlOf(u),body,gulf:secs.every(x=>x[0]!=='eg')}));
   urls.push({u,p:0.8}); contentLinks.push({u,t:h1});
 }
 // comparisons v2: images, side-by-side specs (store-supplied), prices per store, data-derived verdicts, FAQ

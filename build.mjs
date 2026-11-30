@@ -5,6 +5,9 @@ const SITE = 'معلوماتي موبايلات';
 const OUT = 'docs';
 const CUR = { eg:{code:'EGP',sym:'ج.م',name:'مصر',flag:'<i class="cf">EG</i>'}, ae:{code:'AED',sym:'د.إ',name:'الإمارات',flag:'<i class="cf">AE</i>'}, sa:{code:'SAR',sym:'ر.س',name:'السعودية',flag:'<i class="cf">SA</i>'}, kw:{code:'KWD',sym:'د.ك',name:'الكويت',flag:'<i class="cf">KW</i>'} };
 const CORDER = ['eg','sa','ae','kw'];
+// 4G/5G variant splits: for these model keys the base listing is the 4G variant (verified against manufacturer spec pages, Nov 30).
+// Offer/Noon titles naming 5G belong to the separate 5G variant and are excluded from the base listing.
+const VARIANT5G_EXCLUDE=new Set(['xiaomi-redmi-note-15','samsung-galaxy-a06','xiaomi-redmi-note-14-pro','xiaomi-redmi-15','xiaomi-redmi-15c','infinix-hot-60i','xiaomi-redmi-a7-pro']);
 const today = new Date().toISOString().slice(0,10);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -13,7 +16,7 @@ const urlOf = p => BASE + encodeURI(p);
 // ---------- load offers ----------
 const AMZ_TAGS={eg:'zezo008-21',ae:'zezo090-21',sa:'zezo0b8-21'};
 const affUrl=o=>{ if(o.storeId!=='amazon'||!/^https:\/\/www\.amazon\.(eg|ae|sa)\//.test(o.url)) return o.url; const tag=AMZ_TAGS[new URL(o.url).hostname.split('.').pop()]; if(!tag) return o.url; const u=new URL(o.url); u.searchParams.set('tag',tag); return u.toString(); };
-const NOON={}; { try{ for(const l of fs.readFileSync('data/noon_links.csv','utf8').trim().split('\n').slice(1)){ const p=l.split(','); if(p.length!==4) continue; const m=parseModel(p[1].replace(/\(.*?\)/,'')); const st=parseStorage(p[1]); if(!m||!st||!/^https:\/\/s\.noon\.com\//.test(p[3])) continue; const c={UAE:'ae',KSA:'sa',Egypt:'eg'}[p[0]]; if(c) (NOON[`${m.key}-${st}`]=NOON[`${m.key}-${st}`]||{})[c]={url:p[3].trim(),orig:p[2]}; } }catch{} }
+const NOON={}; { try{ for(const l of fs.readFileSync('data/noon_links.csv','utf8').trim().split('\n').slice(1)){ const p=l.split(','); if(p.length!==4) continue; const m=parseModel(p[1].replace(/\(.*?\)/,'')); const st=parseStorage(p[1]); if(!m||!st||!/^https:\/\/s\.noon\.com\//.test(p[3])) continue; if(VARIANT5G_EXCLUDE.has(m.key)&&/5g/i.test(p[1])) continue; const c={UAE:'ae',KSA:'sa',Egypt:'eg'}[p[0]]; if(c) (NOON[`${m.key}-${st}`]=NOON[`${m.key}-${st}`]||{})[c]={url:p[3].trim(),orig:p[2]}; } }catch{} }
 const amzSearchUrl=d=>'https://www.amazon.eg/s?k='+encodeURIComponent(d.model.nameEn+' '+d.storage+'GB')+'&tag='+AMZ_TAGS.eg;
 const extBtns=d=>{ const nl=NOON[d.key]; const out=[]; if(nl) for(const c of Object.keys(nl)) out.push(`<a class="btn" href="${esc(nl[c].url)}" target="_blank" rel="nofollow sponsored noopener">${CUR[c].flag} نون ${CUR[c].name}</a>`); if(!d.best.some(o=>o.storeId==='amazon')) out.push(`<a class="btn" href="${amzSearchUrl(d)}" target="_blank" rel="nofollow sponsored noopener">${CUR.eg.flag} أمازون مصر</a>`); return out; };
 
@@ -29,6 +32,7 @@ for(const o of offers){
   if(BAD.test(o.title)){skipped++;continue;}
   const m=parseModel(o.title); const st=parseStorage(o.title);
   if(!m||!st||o.price<MIN[o.currency]){skipped++;continue;}
+  if(VARIANT5G_EXCLUDE.has(m.key)&&/5g|الجيل الخامس/i.test(normTitle(o.title)+o.title)){skipped++;continue;}
   const key=`${m.key}-${st}`;
   let d=devices.get(key); if(!d){ d={key,model:m,storage:st,offers:[],rams:{},net5g:0,sim:{}}; devices.set(key,d); }
   const ram=parseRam(o.title); if(ram) d.rams[ram]=(d.rams[ram]||0)+1;

@@ -28,6 +28,9 @@ jobs:
           ONLY=raya TAG=raya node collect.mjs || true
           ONLY=xcite TAG=xcite node collect.mjs || true
           ls -la data/raw
+      - name: Freshness gate (skip publish on stale/failed collection)
+        if: github.event_name != 'push'
+        run: node gate.mjs
       - run: BASE_URL=https://mobiles.maelumatii.com node build.mjs
       - name: Commit data
         run: |

@@ -1,12 +1,12 @@
 {
- "devices": 267,
- "pages": 208,
+ "devices": 270,
+ "pages": 217,
  "brands": 11,
- "skippedOffers": 3311,
- "offers": 4540,
+ "skippedOffers": 3321,
+ "offers": 4619,
  "byCountry": {
   "ae": 145,
-  "eg": 163,
+  "eg": 174,
   "sa": 125,
   "kw": 4
  },
@@ -14,7 +14,7 @@
   "amazon_ae": 145,
   "amazon_eg": 27,
   "amazon_sa": 125,
-  "jumia_eg": 95,
+  "jumia_eg": 106,
   "raya_eg": 41,
   "xcite_kw": 4
  }

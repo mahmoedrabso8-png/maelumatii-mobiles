@@ -140,7 +140,8 @@ header.top .w{height:64px}
 .sts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.sts span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:13px}
 .best{border-radius:16px}.card{border-radius:16px;box-shadow:var(--shadow)}.dev img{border-radius:16px}
 footer .card{background:#0f1b33;color:#b8c2d4;border:0;padding:22px}footer a{color:#b6f2d6}
-@media(max-width:700px){.tn{display:none}.hero2 h1{font-size:24px}.hero2 p{font-size:15px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.dc{padding:10px}.dc .im{height:120px}.dc .im img{height:112px}.dc .pr b{font-size:17px}.dc .n{font-size:13.5px}.flt{top:64px}.logo{font-size:17px}.hs a{padding:10px 14px}}
+@media(max-width:700px){.tn{display:none}.hero2 h1{font-size:24px}.hero2 p{font-size:15px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.dc{padding:10px}.dc .im{height:120px}.dc .im img{height:112px}.dc .pr b{font-size:17px}.
+.cc2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0}.cc2>a,.cc2>.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink)}.cc2 b{font-size:17px}.cc2 p{margin:6px 0 0;color:var(--mut);font-size:14px}dc .n{font-size:13.5px}.flt{top:64px}.logo{font-size:17px}.hs a{padding:10px 14px}}
 `;
 const cardV2 = d => { const {c,o}=lowest(d); const b=brandOf(d); const bk=d.model.brand;
   const pd=CORDER.map(x=>d.by[x]?`data-${x}="${d.by[x][0].price}"`:'').join(' ');
@@ -222,10 +223,25 @@ const emailSpan='<span class="em" data-u="zza570310" data-d="gmail.com">zza57031
 { const body=`<h1>الصفحة دي مش موجودة (404)</h1><div class="card"><p>الرابط اللي دخلت عليه مش موجود أو اتغير. جرّب البحث فوق، أو ارجع للرئيسية أو شوف <a href="${ALL_SLUG}">كل الموبايلات</a>.</p><p><a href="/">الرئيسية</a></p></div>`;
   fs.writeFileSync(path.join(OUT,'404.html'),layout({title:`الصفحة غير موجودة | ${SITE}`,desc:'الصفحة غير موجودة.',canonical:BASE+'/',body,noindex:true})); }
 // ---------- brand pages ----------
+const BSYN={apple:'ايفون',samsung:'جالكسي',xiaomi:'ريدمي وبوكو',oppo:'اوبو',realme:'ريلمي',infinix:'انفنكس',honor:'هونر',vivo:'فيفو',tecno:'تيكنو',oneplus:'ون بلس',google:'جوجل بكسل'};
+const d8=o=>new Date(o.fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
+const tblStale=(rows,c)=>`<table><thead><tr><th>الموبايل</th><th>آخر سعر معروف</th><th>المتجر</th><th>آخر تجميع</th></tr></thead><tbody>${rows.map(([d,o])=>`<tr><td><a href="${d.url}">${esc(devName(d))}</a></td><td>${fmt(o.price)} ${CUR[c].sym} <span class="note">(غير محدث)</span></td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(o.store)}</a></td><td class="note">${esc(d8(o))}</td></tr>`).join('')}</tbody></table>`;
 for(const [bk,ds] of Object.entries(byBrand)){
-  const b=BRANDS[bk]; const u=brandSlug(b);
-  const body=`<nav class="cr"><a href="/">الرئيسية</a> › سعر موبايلات ${esc(b.ar)}</nav><h1>سعر موبايلات ${esc(b.ar)} في مصر</h1><p class="note">${ds.length} موبايل ${esc(b.ar)} بأسعار متجمعة من المتاجر. مرتبين حسب الأكثر بحثا.</p><div class="grid">${ds.map(cardV2).join('')}</div>`;
-  write(u,layout({title:`سعر موبايلات ${b.ar} ${new Date().getFullYear()} | كل موديلات ${b.ar} وأسعارها | ${SITE}`,desc:`أسعار موبايلات ${b.ar} في مصر من المتاجر: ${ds.slice(0,3).map(devName).join('، ')} وغيرها. قارن واشتري بأقل سعر.`,canonical:urlOf(u),body}));
+  const b=BRANDS[bk]; const u=brandSlug(b); const syn=BSYN[bk]||b.ar;
+  const cs=CORDER.filter(c=>ds.some(d=>d.by[c]));
+  const egFresh=ds.filter(d=>d.by.eg&&d.by.eg[0].state==='fresh');
+  const gulfSecs=[];
+  for(const c of ['sa','ae','kw']){
+    const rows=ds.filter(d=>d.by[c]).map(d=>[d,d.by[c][0]]);
+    if(!rows.length) continue;
+    const fresh=rows.filter(([d,o])=>o.state==='fresh');
+    if(fresh.length) gulfSecs.push(`<div class="sec"><h2>اسعار ${esc(b.ar)} في ${CUR[c].name}</h2></div><div class="grid">${fresh.map(([d])=>cardV2(d)).join('')}</div>`);
+    const stale=rows.filter(([d,o])=>o.state!=='fresh');
+    if(stale.length) gulfSecs.push(`<div class="sec"><h2>اسعار ${esc(b.ar)} في ${CUR[c].name} (غير محدثة)</h2></div><p class="note">الأسعار دي من آخر تجميع للمتجر ومتوقفة عن التحديث، بنعرضها كمرجع بس. اتأكد من السعر الحالي في صفحة المتجر.</p>${tblStale(stale,c)}`);
+  }
+  const old=ds.filter(d=>!egFresh.includes(d)&&!['sa','ae','kw'].some(c=>d.by[c]));
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › اسعار موبايلات ${esc(b.ar)}</nav><h1>اسعار موبايلات ${esc(b.ar)} (${esc(syn)})</h1><p class="note">${ds.length} موبايل ${esc(b.ar)}. أسعار مصر بتتحدث أوتوماتيك مرتين في اليوم، وأسعار الخليج معروضة بتاريخ آخر تجميع. مرتبين حسب الأكثر بحثا.</p>${egFresh.length?`<div class="sec"><h2>اسعار ${esc(b.ar)} في مصر</h2></div><div class="grid">${egFresh.map(cardV2).join('')}</div>`:''}${gulfSecs.join('')}${old.length?`<div class="sec"><h2>موديلات ${esc(b.ar)} الأقدم</h2></div><div class="grid">${old.map(cardV2).join('')}</div>`:''}`;
+  write(u,layout({title:`اسعار موبايلات ${b.ar} في ${cs.map(c=>CUR[c].name).join(' و')} | كل الموديلات | ${SITE}`,desc:`اسعار موبايلات ${b.ar} (${syn}): ${ds.slice(0,3).map(devName).join('، ')} وغيرها. قارن الأسعار بين المتاجر واشتري بأقل سعر.`,canonical:urlOf(u),body}));
   urls.push({u,p:0.7});
 }
 // ---------- all index ----------
@@ -313,6 +329,57 @@ const storeTbl=(d,cc)=>cc.map(c=>`<div class="sc"><b>${CUR[c].flag} ${CUR[c].nam
   write(u,layout({title:`${h1} | اسعار نزلت النهاردة | ${SITE}`,desc:`أكبر تخفيضات أسعار الموبايلات في مصر حسب أسعار المتاجر، محدثة ${upd}.`,canonical:urlOf(u),body,noindex:!ds.length}));
   if(ds.length) urls.push({u,p:0.8}); contentLinks.push({u,t:h1,hide:!ds.length});
 }
+// ---------- Gulf country hubs ----------
+const freshOf=(d,c)=>d.by[c]&&d.by[c][0].state==='fresh';
+for(const c of ['sa','ae','kw']){
+  const ds=list.filter(d=>d.by[c]);
+  if(!ds.length) continue;
+  const fr=ds.filter(d=>freshOf(d,c));
+  const st=ds.filter(d=>!freshOf(d,c));
+  const u='/'+slugAr(`اسعار الجوالات في ${cityName[c]}`)+'/'; const h1=`اسعار الجوالات في ${cityName[c]}`;
+  const note=fr.length?`${fr.length} جوال بأسعار محدثة من المتاجر في ${cityName[c]}. آخر تحديث: ${upd}.`:`مفيش حاليا متجر بنحدث منه الأسعار في ${cityName[c]}. الأسعار اللي تحت من آخر تجميع${st.length?` (${esc(d8(st[0].by[c][0]))})`:''} ومتوقفة عن التحديث - بنعرضها كمرجع بس. اتأكد من السعر الحالي في صفحة المتجر.`;
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav><h1>${esc(h1)}</h1><p class="note">${note}</p>${fr.length?`<div class="grid">${fr.map(cardV2).join('')}</div>`:''}${st.length?`<div class="sec"><h2>أسعار قديمة (للمرجع فقط)</h2></div>${tblStale(st.map(d=>[d,d.by[c][0]]),c)}`:''}<div class="card"><p>للأسعار المحدثة في مصر شوف <a href="${ALL_SLUG}">اسعار الموبايلات في مصر</a>. اعرف إزاي بنجمع الأسعار: <a href="/${slugAr('طريقة جمع الاسعار')}/">طريقة جمع الأسعار ومصادرها</a>.</p></div>`;
+  write(u,layout({title:`${h1} | قارن بين المتاجر | ${SITE}`,desc:`${h1}: قارن أسعار الجوالات والموبايلات بين المتاجر في ${cityName[c]}. ${fr.length?'أسعار محدثة من المتاجر.':'الأسعار المعروضة مرجعية ومتوقفة عن التحديث حاليا.'}`,canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:h1});
+}
+// ---------- generic Gulf hubs ----------
+{ const u='/'+slugAr('اسعار الجوالات')+'/'; const h1='اسعار الجوالات';
+  const ccards=[[ 'مصر','أسعار محدثة أوتوماتيك مرتين في اليوم من جوميا وراية.',ALL_SLUG],['السعودية','أسعار مرجعية متوقفة عن التحديث حاليا.','/'+slugAr('اسعار الجوالات في السعودية')+'/'],['الإمارات','أسعار مرجعية متوقفة عن التحديث حاليا.','/'+slugAr('اسعار الجوالات في الامارات')+'/'],['الكويت','تغطية محدودة من اكسايت.','/'+slugAr('اسعار الجوالات في الكويت')+'/']];
+  const top=list.filter(d=>lowest(d).o.state==='fresh').slice(0,12);
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${h1}</nav><h1>${h1}</h1><p class="note">قارن أسعار الجوالات بين المتاجر حسب الدولة. آخر تحديث: ${esc(upd)}.</p><div class="cc2">${ccards.map(([n,t,uu])=>`<a href="${uu}"><b>${n}</b><p>${t}</p></a>`).join('')}</div><div class="sec"><h2>الأكثر بحثا</h2></div><div class="grid">${top.map(cardV2).join('')}</div><div class="sec"><h2>حسب الماركة</h2></div><div class="brands">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}">${badge(k,44)}<span>${esc(BRANDS[k].ar)}</span></a>`).join('')}</div>`;
+  write(u,layout({title:`${h1} | قارن بين المتاجر | ${SITE}`,desc:`${h1} في مصر والسعودية والإمارات والكويت: قارن بين المتاجر واعرف أقل سعر، محدث ${upd}.`,canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.9}); contentLinks.push({u,t:h1}); }
+{ const u='/'+slugAr('عروض الجوالات')+'/'; const h1='عروض الجوالات';
+  const drops=list.filter(d=>d.drop&&lowest(d).o.state==='fresh').sort((a,b)=>b.drop.pct-a.drop.pct).slice(0,20);
+  const cheap=list.filter(d=>freshOf(d,'eg')).sort((a,b)=>a.by.eg[0].price-b.by.eg[0].price).slice(0,10);
+  const dRows=drops.map(d=>{const o=d.by[d.drop.c][0]; return `<tr><td><a href="${d.url}">${esc(devName(d))}</a></td><td><s>${fmt(d.drop.prev)}</s></td><td><b>${fmt(d.drop.cur)} ${CUR[d.drop.c].sym}</b></td><td>↓ ${d.drop.pct}%</td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(o.store)}</a></td></tr>`;}).join('');
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${h1}</nav><h1>${h1}</h1><p class="note">العروض هنا مبنية على نزول سعر مسجل عندنا بين آخر تحديثين، مش كلام متاجر. آخر تحديث: ${esc(upd)}.</p>${drops.length?`<div class="sec"><h2>أسعار نزلت</h2></div><table><thead><tr><th>الموبايل</th><th>كان</th><th>بقى</th><th>النزول</th><th>المتجر</th></tr></thead><tbody>${dRows}</tbody></table>`:'<div class="card"><p>مفيش نزول أسعار مسجل في آخر تحديثين. الصفحة بتتحدث مع كل تحديث للأسعار.</p></div>'}<div class="sec"><h2>أرخص جوالات حاليا في مصر</h2></div>${tblFor(cheap,'eg')}<div class="card"><p>شوف كمان: <a href="/${slugAr('ارخص جوال')}/">أرخص الجوالات</a> · <a href="/${slugAr('تخفيضات اسعار الموبايلات')}/">تخفيضات اسعار الموبايلات</a></p></div>`;
+  write(u,layout({title:`${h1} وتخفيضات الأسعار | ${SITE}`,desc:`${h1}: جوالات نزل سعرها فعلا حسب سجلات الأسعار عندنا، محدثة ${upd}.`,canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:h1}); }
+{ const u='/'+slugAr('ارخص جوال')+'/'; const h1='أرخص الجوالات';
+  const eg=list.filter(d=>freshOf(d,'eg')).sort((a,b)=>a.by.eg[0].price-b.by.eg[0].price).slice(0,15);
+  const kw=list.filter(d=>freshOf(d,'kw')).sort((a,b)=>a.by.kw[0].price-b.by.kw[0].price).slice(0,10);
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${h1}</nav><h1>${h1}</h1><p class="note">أرخص الجوالات حسب أقل سعر محدث في المتاجر اللي بنتابعها. آخر تحديث: ${esc(upd)}.</p><div class="sec"><h2>أرخص الجوالات في مصر</h2></div>${tblFor(eg,'eg')}${kw.length?`<div class="sec"><h2>أرخص الجوالات في الكويت</h2></div>${tblFor(kw,'kw')}`:''}<div class="card"><p>للسعودية والإمارات مفيش أسعار محدثة حاليا: <a href="/${slugAr('اسعار الجوالات في السعودية')}/">اسعار الجوالات في السعودية</a> · <a href="/${slugAr('اسعار الجوالات في الامارات')}/">اسعار الجوالات في الإمارات</a></p></div>`;
+  write(u,layout({title:`${h1} | أقل الأسعار المحدثة | ${SITE}`,desc:`${h1}: أقل أسعار الموبايلات المحدثة من المتاجر في مصر${kw.length?' والكويت':''}، محدثة ${upd}.`,canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:h1}); }
+{ const u='/'+slugAr('افضل الجوالات')+'/'; const h1='أفضل الجوالات';
+  const top=list.filter(d=>freshOf(d,'eg')).slice(0,12);
+  const bands=[[8000,'أقل من 8,000 جنيه'],[15000,'أقل من 15,000 جنيه'],[30000,'أقل من 30,000 جنيه']].map(([X,t])=>{ const ds=list.filter(d=>freshOf(d,'eg')&&d.by.eg[0].price<=X).sort((a,b)=>b.demand-a.demand).slice(0,5); return ds.length>=3?`<div class="sec"><h2>${t}</h2></div>${tblFor(ds,'eg')}`:''; }).join('');
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${h1}</nav><h1>${h1}</h1><p class="note">الترتيب مبني على بحث الناس عن الموديلات على جوجل وأسعار المتاجر اللي بنتابعها، مش رأي شخصي. آخر تحديث: ${esc(upd)}.</p><div class="sec"><h2>الأكثر بحثا بأسعار محدثة</h2></div><div class="grid">${top.map(cardV2).join('')}</div>${bands}<div class="card"><p>لو بتدور على أرخص حاجة: <a href="/${slugAr('ارخص جوال')}/">أرخص الجوالات</a>. ولو محتاج مقارنة بين موديلين، شوف <a href="/">الرئيسية</a> وقسم المقارنات.</p></div>`;
+  write(u,layout({title:`${h1} | الأكثر بحثا بأسعار محدثة | ${SITE}`,desc:`${h1}: الموبايلات الأكثر بحثا بأسعار محدثة من المتاجر، مع اختيارات حسب الميزانية، محدثة ${upd}.`,canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:h1}); }
+// ---------- used phones (reference only) ----------
+{ const u='/'+slugAr('موبايلات مستعملة')+'/'; const h1='موبايلات مستعملة';
+  const ref=list.filter(d=>freshOf(d,'eg')&&d.demand>0).slice(0,10);
+  const ip=list.filter(d=>d.model.brand==='apple'&&freshOf(d,'eg')).slice(0,10);
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${h1}</nav><h1>${h1}: قارن بسعر الجديد قبل ما تشتري</h1><p class="note">مبنبيعش موبايلات مستعملة ومبنجمعش أسعارها. الصفحة دي مرجع: أسعار الجديد الحالية من المتاجر عشان تحكم على سعر المستعمل. آخر تحديث: ${esc(upd)}.</p><div class="card"><h2>نصايح سريعة قبل شراء مستعمل</h2><ul><li>قارن سعر المستعمل بسعر الجديد الحالي في الجداول تحت. لو الفرق صغير، الجديد بضمانه غالبا أحسن.</li><li>اتأكد من حالة البطارية والشاشة ورقم الموديل والسيريال.</li><li>اسأل عن الفاتورة وأي ضمان باقي، واتفق على حق الفحص والرجوع.</li></ul></div><div class="sec"><h2>سعر الجديد حاليا للموديلات الأكثر بحثا</h2></div>${tblFor(ref,'eg')}${ip.length?`<div class="sec"><h2>ايفون مستعمل؟ دي أسعار الجديد المحدثة</h2></div>${tblFor(ip,'eg')}`:''}`;
+  write(u,layout({title:`${h1} | قارن بسعر الجديد قبل الشراء | ${SITE}`,desc:`${h1}: أسعار الجديد المحدثة للموديلات المنتشرة كمرجع قبل شراء موبايل مستعمل أو ايفون مستعمل، محدثة ${upd}.`,canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.7}); contentLinks.push({u,t:'موبايلات مستعملة (مرجع)'}); }
+// ---------- where to buy (neutral) ----------
+{ const u='/'+slugAr('فين تشتري جوال')+'/'; const h1='تشتري جوال منين؟ محل ولا أونلاين';
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › فين تشتري جوال</nav><h1>${h1}</h1><p class="note">دليل محايد يساعدك تختار. مفيش ترتيب مدفوع ولا تفضيل لمتجر.</p><div class="cc2"><div class="card"><b>من محل جوالات</b><p>تشوف الجهاز وتجربه بإيدك قبل الدفع، وتستلمه في الحال. اسأل عن الضمان المحلي الرسمي والفاتورة، وقارن سعر المحل بالأسعار الأونلاين قبل ما تدفع.</p></div><div class="card"><b>من متجر أونلاين</b><p>تقارن الأسعار بسهولة وغالبا فيه إرجاع خلال مدة معينة. راجع سياسة الإرجاع والضمان واسم البائع، واتأكد من السعر النهائي شامل الشحن في صفحة المتجر.</p></div></div><div class="card"><h2>نصايح عامة</h2><ul><li>قارن سعر نفس الموديل ونفس السعة في أكثر من متجر - فرق السعر بين متجرين بيوصل لمبالغ كبيرة أحيانا.</li><li>السعر النهائي والتوفر والضمان بتتأكد منهم في صفحة المتجر قبل الشراء.</li><li>من المتاجر الأونلاين المعروفة في المنطقة: جوميا وأمازون ونون وراية واكسايت. إحنا بنتابع أسعار بعضهم وتقدر تقارنها هنا.</li></ul><p>إزاي بنجمع الأسعار ومنين: <a href="/${slugAr('طريقة جمع الاسعار')}/">طريقة جمع الأسعار ومصادرها</a>. أسعار محدثة: <a href="${ALL_SLUG}">اسعار الموبايلات في مصر</a> · <a href="/${slugAr('اسعار الجوالات')}/">اسعار الجوالات</a></p></div>`;
+  write(u,layout({title:`تشتري جوال منين؟ محل ولا أونلاين | ${SITE}`,desc:'دليل محايد: الشراء من محل جوالات ولا من متجر أونلاين، ونصايح المقارنة والضمان والإرجاع.',canonical:urlOf(u),body,gulf:true}));
+  urls.push({u,p:0.5}); contentLinks.push({u,t:'فين تشتري جوال'}); }
 globalThis.__contentLinks=contentLinks;
 
 // ---------- home ----------

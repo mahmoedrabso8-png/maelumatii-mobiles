@@ -18,8 +18,8 @@ const urlOf = p => BASE + encodeURI(p);
 const AMZ_TAGS={eg:'zezo008-21',ae:'zezo090-21',sa:'zezo0b8-21'};
 const affUrl=o=>{ if(o.storeId!=='amazon'||!/^https:\/\/www\.amazon\.(eg|ae|sa)\//.test(o.url)) return o.url; const tag=AMZ_TAGS[new URL(o.url).hostname.split('.').pop()]; if(!tag) return o.url; const u=new URL(o.url); u.searchParams.set('tag',tag); return u.toString(); };
 const NOON={}; { try{ for(const l of fs.readFileSync('data/noon_links.csv','utf8').trim().split('\n').slice(1)){ const p=l.split(','); if(p.length!==4) continue; const m=parseModel(p[1].replace(/\(.*?\)/,'')); const st=parseStorage(p[1]); if(!m||!st||!/^https:\/\/s\.noon\.com\//.test(p[3])) continue; if(p[0]==='Egypt'&&m.key==='xiaomi-redmi-note-15'&&st===256&&!/4g/i.test(p[2])) continue; if(VARIANT5G_EXCLUDE.has(m.key)&&/5g/i.test(p[1])) continue; const c={UAE:'ae',KSA:'sa',Egypt:'eg'}[p[0]]; if(c) (NOON[`${m.key}-${st}`]=NOON[`${m.key}-${st}`]||{})[c]={url:p[3].trim(),orig:p[2]}; } }catch{} }
-const amzSearchUrl=d=>'https://www.amazon.eg/s?k='+encodeURIComponent(d.model.nameEn+' '+d.storage+'GB')+'&tag='+AMZ_TAGS.eg;
-const extBtns=d=>{ const nl=NOON[d.key]; const out=[]; if(nl) for(const c of Object.keys(nl)) out.push(`<a class="btn" href="${esc(nl[c].url)}" target="_blank" rel="nofollow sponsored noopener">${CUR[c].flag} نون ${CUR[c].name}</a>`); if(!d.best.some(o=>o.storeId==='amazon')) out.push(`<a class="btn" href="${amzSearchUrl(d)}" target="_blank" rel="nofollow sponsored noopener">${CUR.eg.flag} أمازون مصر</a>`); return out; };
+const amzSearchUrl=(d,cc='eg')=>`https://www.amazon.${cc}/s?k=`+encodeURIComponent(d.model.nameEn+' '+d.storage+'GB')+'&tag='+AMZ_TAGS[cc];
+const extBtns=d=>{ const nl=NOON[d.key]; const out=[]; if(nl) for(const c of Object.keys(nl)) out.push(`<a class="btn" href="${esc(nl[c].url)}" target="_blank" rel="nofollow sponsored noopener">${CUR[c].flag} نون ${CUR[c].name}</a>`); for(const c of ['eg','sa','ae']){ if(!d.best.some(o=>o.storeId==='amazon'&&o.country===c)) out.push(`<a class="btn" href="${amzSearchUrl(d,c)}" target="_blank" rel="nofollow sponsored noopener">${CUR[c].flag} أمازون ${CUR[c].name}</a>`); } return out; };
 
 const rawDir='data/raw'; let offers=[]; const fetchedTimes=[]; const storeReport={};
 for(const f of fs.readdirSync(rawDir)){ const j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); offers.push(...j.offers.map(o=>({...o,url:affUrl(o),fetchedAt:j.fetchedAt}))); fetchedTimes.push(j.fetchedAt); Object.assign(storeReport,{}); }
@@ -104,7 +104,8 @@ const shortTitle=t=>{ if(t.length<=70) return t; t=t.replace(' النهاردة'
 const GH='/'+slugAr('ادله الشراء')+'/';
 const HDRN={sa:'السعودية',ae:'الامارات',kw:'الكويت'}; const HDRU=c=>c==='eg'?'/':'/'+slugAr(`اسعار الجوالات في ${HDRN[c]}`)+'/'; const HDRS={eg:'ج.م',sa:'ر.س',ae:'د.إ',kw:'د.ك'};
 const CALC_URL='/'+slugAr('حاسبة تقسيط الجوالات')+'/';
-const NAVH=`<nav class="tn" aria-label="القائمة"><a href="/${slugAr('افضل الجوالات')}/">الفئات السعرية</a><a href="/${slugAr('مقارنه الموبايلات')}/">المقارنات</a><a href="${CALC_URL}">التقسيط والشراء</a><a href="${GH}">حسب الاستخدام</a><a class="cta" href="${CALC_URL}">حاسبة التقسيط</a></nav><div class="ctl"><div class="cur" role="group" aria-label="الدولة">${['eg','sa','ae','kw'].map(c=>`<a href="${HDRU(c)}" data-c="${c}">${HDRS[c]}</a>`).join('')}</div><button class="tg" id="tg" type="button" aria-label="تبديل الوضع الفاتح والداكن">◐</button></div>`;
+const FIND_URL='/'+slugAr('رشح لي موبايل')+'/';
+const NAVH=`<nav class="tn" aria-label="القائمة"><a href="/${slugAr('افضل الجوالات')}/">الفئات السعرية</a><a href="/${slugAr('مقارنه الموبايلات')}/">المقارنات</a><a href="${CALC_URL}">التقسيط والشراء</a><a href="${GH}">حسب الاستخدام</a><a class="cta" href="${FIND_URL}">رشّح لي موبايل</a></nav><div class="ctl"><div class="cur" role="group" aria-label="الدولة">${['eg','sa','ae','kw'].map(c=>`<a href="${HDRU(c)}" data-c="${c}">${HDRS[c]}</a>`).join('')}</div><button class="tg" id="tg" type="button" aria-label="تبديل الوضع الفاتح والداكن">◐</button></div>`;
 function layoutRaw({title,desc,canonical,body,ld=[],js='',noindex=false,bodyClass='',alts=null,cc=''}){
   title=shortTitle(title);
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${canonical?`<link rel="canonical" href="${canonical}">`:''}${alts?alts.map(([h,u])=>`<link rel="alternate" hreflang="${h}" href="${u}">`).join(''):''}<meta name="robots" content="${noindex?'noindex,follow':'index,follow,max-image-preview:large'}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${canonical?`<meta property="og:url" content="${canonical}">`:''}<meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="${SITE}"><meta property="og:image" content="${BASE}/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b6e4f"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><style>${CSS}${CSS2}${CSS3}</style><script>${THEMEJS}</script>${ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x).replace(/</g,'\\u003c')}</script>`).join('')}</head><body${bodyClass?` class="${bodyClass}"`:''}${cc?` data-cc="${cc}"`:''}><header class="top"><div class="w"><a class="logo" href="/"><i>📱</i><span><b>معلوماتي</b> موبايلات</span></a><div class="sb"><input id="q" type="search" placeholder="دور على موبايل... مثلا: ايفون 16 برو ماكس" autocomplete="off" aria-label="بحث"><div class="sr" id="sr"></div></div>${NAVH}</div></header><main class="w">${body}</main><footer class="w"><div class="card">الأسعار بتتجمع أوتوماتيك من صفحات المتاجر نفسها وبتتحدث كل كام ساعة، وممكن تختلف عن سعر المتجر وقت ما تشتري. اتأكد من السعر النهائي والضمان في صفحة المتجر قبل الشراء. آخر تجميع: ${fetchedAt.slice(0,16).replace('T',' ')} UTC.<br><a href="/${slugAr('طريقة جمع الاسعار')}/">طريقة جمع الأسعار ومصادرها</a> · <a href="/${slugAr('تواصل معنا')}/">تواصل معنا</a> · <a href="/${slugAr('من نحن')}/">من نحن</a> · <a href="/${slugAr('سياسة الخصوصية')}/">سياسة الخصوصية</a> · <a href="/${slugAr('شروط الاستخدام')}/">شروط الاستخدام</a><br><span class="disc">إفصاح: بعض الروابط في الموقع روابط إحالة (أمازون ونون). بصفتنا مشاركين في برنامج أمازون أسوشيتس وبرنامج نون للعمولة بنكسب عمولة من المشتريات المؤهلة، من غير أي تكلفة إضافية عليك. وده مش بيأثر على ترتيب الأسعار.</span><br><a href="/">الرئيسية</a> · <a href="${ALL_SLUG}">كل الموبايلات</a><div class="os" style="margin-top:10px;padding-top:10px;border-top:1px solid #ffffff22"><b>مواقعنا:</b> <a href="https://www.maelumatii.com/">سعر الذهب اليوم</a> · <a href="https://jobs.maelumatii.com/">وظائف الخليج</a> · <a href="https://tools.maelumatii.com/">أدوات الخليج</a> · <a href="https://qahwa.maelumatii.com/">دليل القهوة الخليجي</a> · <a href="https://www.mawaqitak.tech/">مواقيتك</a></div></div></footer><script>${SEARCHJS}${THEMEBODY}${js}</script></body></html>`;
@@ -442,7 +443,7 @@ for(const c of ['sa','ae','kw']){
     ['هل الأسعار في هذه الصفحة محدثة؟', fr.length?`نعم، ${fr.length} موبايل بأسعار محدثة الآن من متاجر نتابعها في ${cityName[c]} (آخر تحديث ${upd})، وباقي الأسعار مسجلة بتاريخ تجميعها المكتوب بجانب كل سعر.`:`الأسعار هنا بتاريخ آخر تجميع مسجل لدينا، والتاريخ مكتوب بجانب كل سعر. تأكد من السعر الحالي والتوفر في صفحة المتجر قبل الشراء.`],
     ['كيف أتأكد أن الجوال بضمان الوكيل ونسخة الشرق الأوسط؟','راجع وصف المنتج في المتجر: ابحث عن عبارة «نسخة الشرق الأوسط» وضمان الوكيل الرسمي (لآيفون في السعودية مثلا حاسبات العرب أو المتاجر المعتمدة)، وتأكد أن البائع هو المتجر نفسه أو بائع معتمد. رقم موديل نسخة الخليج ينتهي غالبا برمز مثل AE/A أو AH/A.'],
     ['كيف أختار متجر شراء الجوال؟','قارن السعر النهائي لنفس الموديل والسعة، وراجع اسم البائع وسياسة الإرجاع والضمان ورسوم الشحن وشروط الدفع في صفحة المتجر. لا نفترض توفر تقسيط أو ضمان معين لدى أي متجر.']].concat((c==='sa'||c==='ae')?[['هل تختلف أسعار الجوالات بين السعودية والإمارات؟','نعم أحيانا، ومن أسباب الفرق ضريبة القيمة المضافة: 15% في السعودية و5% في الإمارات، إضافة إلى اختلاف العروض والشحن. السعر النهائي يؤكد في صفحة المتجر في كل دولة.']]:[]);
-  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav>${heroHtml(c,`قارن سعر أي موبايل بين المتاجر في ${cityName[c]} واعرف أقل سعر مسجل لدينا. كل سعر مكتوب بجانبه تاريخ تجميعه، والسعر النهائي والتوفر يتأكدان في صفحة المتجر قبل الشراء.`,cbrands,stores.length)}<p class="note">${note}</p><div class="sec"><h2>الماركات في ${cityName[c]}</h2></div><div class="brands">${cbrands.map(k=>`<a href="${brandSlug(BRANDS[k])}">${badge(k,44)}<span>${esc(BRANDS[k].ar)}</span></a>`).join('')}</div>${cdrops.length?`<div class="sec"><h2>أسعار نزلت في ${cityName[c]}</h2></div><div class="grid">${cdrops.map(d=>cardC(d,c)).join('')}</div>`:''}<div class="sec"><h2>الأكثر بحثا في ${cityName[c]}</h2><span class="note" id="hrs"></span></div>${hgGrid(c)}${compareTool(c)}${(globalThis.__cmpPages||[]).length?`<div class="sec"><h2>قارن بين موبايلين</h2><a href="${globalThis.__cmpHub}">كل المقارنات</a></div><div class="chips">${(globalThis.__cmpPages||[]).slice(0,8).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div>`:''}<div class="sec"><h2>أدوات وأدلة</h2></div><div class="chips"><a href="/${slugAr('حاسبة تقسيط الجوالات')}/">حاسبة تقسيط الجوالات</a><a href="/${slugAr('ارخص جوال')}/">أرخص الجوالات</a><a href="/${slugAr('عروض الجوالات')}/">عروض الجوالات</a><a href="/${slugAr('طريقة جمع الاسعار')}/">كيف نجمع الأسعار</a></div><h2>أسئلة شائعة عن الأسعار في ${cityName[c]}</h2><div class="card">${gfaq.map(([q,a])=>`<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${esc(h1)}</nav>${heroHtml(c,`قارن سعر أي موبايل بين المتاجر في ${cityName[c]} واعرف أقل سعر مسجل لدينا. كل سعر مكتوب بجانبه تاريخ تجميعه، والسعر النهائي والتوفر يتأكدان في صفحة المتجر قبل الشراء.`,cbrands,stores.length)}<p class="note">${note}</p><div class="sec"><h2>الماركات في ${cityName[c]}</h2></div><div class="brands">${cbrands.map(k=>`<a href="${brandSlug(BRANDS[k])}">${badge(k,44)}<span>${esc(BRANDS[k].ar)}</span></a>`).join('')}</div>${cdrops.length?`<div class="sec"><h2>أسعار نزلت في ${cityName[c]}</h2></div><div class="grid">${cdrops.map(d=>cardC(d,c)).join('')}</div>`:''}<div class="sec"><h2>الأكثر بحثا في ${cityName[c]}</h2><span class="note" id="hrs"></span></div>${hgGrid(c)}${compareTool(c)}${(globalThis.__cmpPages||[]).length?`<div class="sec"><h2>قارن بين موبايلين</h2><a href="${globalThis.__cmpHub}">كل المقارنات</a></div><div class="chips">${(globalThis.__cmpPages||[]).slice(0,8).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div>`:''}<div class="sec"><h2>أدوات وأدلة</h2></div><div class="chips"><a href="${FIND_URL}">رشّح لي موبايل</a><a href="/${slugAr('حاسبة تقسيط الجوالات')}/">حاسبة تقسيط الجوالات</a><a href="/${slugAr('ارخص جوال')}/">أرخص الجوالات</a><a href="/${slugAr('عروض الجوالات')}/">عروض الجوالات</a><a href="/${slugAr('طريقة جمع الاسعار')}/">كيف نجمع الأسعار</a></div><h2>أسئلة شائعة عن الأسعار في ${cityName[c]}</h2><div class="card">${gfaq.map(([q,a])=>`<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
   write(u,layout({title:`${h1} | قارن بين المتاجر | ${SITE}`,ld:[faqLd(gfaq)],desc:`${h1}: قارن أسعار الموبايلات والجوالات بين المتاجر في ${cityName[c]}. ${fr.length?`${fr.length} موبايل بأسعار محدثة الآن، و`:''}كل سعر مكتوب بجانبه تاريخ تجميعه.`,canonical:urlOf(u),body,gulf:true,cc:c,alts:ALTS,js:HEROJS+CMPJS}));
   urls.push({u,p:0.8}); contentLinks.push({u,t:h1});
 }
@@ -495,6 +496,71 @@ for(const c of ['sa','ae','kw']){
   <h2>أسئلة شائعة عن تقسيط الجوالات</h2><div class="card">${faq.map(([q,a])=>`<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
   write(u,layout({title:`حاسبة تقسيط الجوالات: قسط تابي وتمارا والبنوك | ${SITE}`,desc:'أمثلة حسابية لقسمة سعر الجوال على 4 أو 12 دفعة وخطة مخصصة. ليست عروض تمويل؛ تحقق من الرسوم والشروط لدى المتجر.',canonical:urlOf(u),body,ld:[faqLd(faq)],js:CALC2JS,gulf:true}));
   urls.push({u,p:0.7}); contentLinks.push({u,t:'حاسبة التقسيط (تابي وتمارا)'}); }
+// ---------- interactive phone finder ("رشح لي موبايل") ----------
+{ const u=FIND_URL; const h1='رشّح لي موبايل حسب الميزانية والاستخدام';
+  const FINDERJS=`(function(){
+    var C=document.getElementById('pf-c'),B=document.getElementById('pf-b'),BN=document.getElementById('pf-bn'),P=document.getElementById('pf-p'),BR=document.getElementById('pf-br'),OUT=document.getElementById('pf-out'),ST=document.getElementById('pf-st');
+    if(!C||!OUT)return;
+    var CFG={eg:{min:4000,max:120000,step:1000,def:20000,sym:'ج.م'},sa:{min:300,max:8000,step:100,def:2000,sym:'ر.س'},ae:{min:300,max:8000,step:100,def:2000,sym:'د.إ'},kw:{min:30,max:700,step:10,def:150,sym:'د.ك'}};
+    var DATA=null;
+    function syncCfg(resetVal){
+      var cfg=CFG[C.value]||CFG.eg;
+      B.min=cfg.min;B.max=cfg.max;B.step=cfg.step;BN.min=cfg.min;BN.max=cfg.max;BN.step=cfg.step;
+      if(resetVal){B.value=cfg.def;BN.value=cfg.def;}
+    }
+    function score(d,cc,pri,maxB){
+      var pr=d.p[cc].v, ram=d.ram||0, sto=d.sto||0, mah=d.mah||0, n5=d.n5?1:0;
+      if(pri==='battery') return mah*10+ram*20+(sto/8)-(pr/maxB)*5;
+      if(pri==='gaming') return ram*120+(d.s&&d.s.chip?60:0)+(mah/100)+(n5?40:0)+sto*0.2;
+      if(pri==='5g') return n5*10000+ram*80+sto*0.5+(mah/200);
+      if(pri==='storage') return sto*10+ram*50+(mah/200)-(pr/maxB)*5;
+      if(pri==='budget') return -pr+(ram*30+sto*0.3+mah/500);
+      return (ram*60+sto*0.4+mah/120+n5*50)+(pr/maxB)*80;
+    }
+    function render(){
+      if(!DATA)return;
+      var cc=C.value, maxB=parseFloat(BN.value)||CFG[cc].def, pri=P.value, br=BR.value;
+      var list=DATA.filter(function(d){return d.p&&d.p[cc]&&d.p[cc].v>0&&d.p[cc].v<=maxB&&(!br||d.b===br);});
+      if(pri==='5g') list.sort(function(a,b){return (b.n5-a.n5)||score(b,cc,pri,maxB)-score(a,cc,pri,maxB);});
+      else list.sort(function(a,b){return score(b,cc,pri,maxB)-score(a,cc,pri,maxB);});
+      var top=list.slice(0,6);
+      ST.textContent=top.length?('أفضل '+top.length+' ترشيحات من أصل '+list.length+' جوال ضمن ميزانيتك'):'لا توجد موديلات مطابقة لهذه الميزانية في الدولة المختارة — جرّب رفع الميزانية.';
+      OUT.textContent='';
+      top.forEach(function(d,idx){
+        var a=document.createElement('a'); a.className='dc'; a.href=d.u;
+        var rk=document.createElement('span'); rk.className='badge'; rk.textContent='#'+(idx+1)+' · '+d.b; a.appendChild(rk);
+        var nm=document.createElement('span'); nm.className='n'; nm.textContent=d.n; a.appendChild(nm);
+        var pr=document.createElement('span'); pr.className='p'; pr.textContent=d.p[cc].l; a.appendChild(pr);
+        var specs=[];
+        if(d.ram) specs.push('رام '+d.ram+' جيجا');
+        if(d.st) specs.push(d.st);
+        if(d.mah) specs.push(d.mah+' mAh');
+        if(d.n5) specs.push('5G');
+        var sp=document.createElement('span'); sp.className='s'; sp.textContent=specs.join(' · ')||(d.s&&d.s.screen||''); a.appendChild(sp);
+        var dt=document.createElement('span'); dt.className='note'; dt.textContent=d.p[cc].f?'سعر محدث':'مسجل '+d.p[cc].d; a.appendChild(dt);
+        OUT.appendChild(a);
+      });
+    }
+    syncCfg(true);
+    fetch('/compare-data.json').then(function(r){return r.json()}).then(function(j){
+      DATA=j;
+      var bs=[]; j.forEach(function(d){if(d.b&&bs.indexOf(d.b)<0)bs.push(d.b);});
+      bs.sort().forEach(function(b){var o=document.createElement('option');o.value=b;o.textContent=b;BR.appendChild(o);});
+      render();
+    });
+    C.addEventListener('change',function(){syncCfg(true);render();});
+    B.addEventListener('input',function(){BN.value=B.value;render();});
+    BN.addEventListener('input',function(){B.value=BN.value;render();});
+    P.addEventListener('change',render);
+    BR.addEventListener('change',render);
+  })();`;
+  const faq=[
+    ['كيف يرشّح الموقع أفضل موبايل لميزانيتي؟','تعتمد الأداة على بيانات الأسعار الفعلية المجمّعة من المتاجر والمواصفات الموثقة (الرام، البطارية، التخزين، ودعم 5G) داخل ميزانيتك دون أي ترشيح مدفوع.'],
+    ['هل الأسعار تشمل متاجر مصر والخليج؟','نعم، يمكنك التبديل بين مصر والسعودية والإمارات والكويت بعملة كل دولة، مع توضيح تاريخ وحالة تحديث كل سعر.']];
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › رشّح لي موبايل</nav><h1>${h1}</h1><p class="note">اختر الدولة والميزانية والأولوية (بطارية، ألعاب، 5G، مساحة، أو أفضل قيمة)، وسيرشّح لك الموقع أفضل 6 هواتف متوفرة فعلياً ببيانات المتاجر.</p><div class="calx"><div class="ctl2"><label>الدولة<select id="pf-c"><option value="eg">مصر (ج.م)</option><option value="sa">السعودية (ر.س)</option><option value="ae">الإمارات (د.إ)</option><option value="kw">الكويت (د.ك)</option></select></label><label>أولوية الاستخدام<select id="pf-p"><option value="balanced">أفضل توازن شامل</option><option value="battery">أقوى بطارية</option><option value="gaming">أداء وألعاب (رام ومعالج)</option><option value="5g">دعم شبكات 5G</option><option value="storage">أكبر سعة تخزين</option><option value="budget">الأرخص سعراً</option></select></label><label>الماركة (اختياري)<select id="pf-br"><option value="">كل الماركات</option></select></label><label>الحد الأقصى للميزانية<input id="pf-b" type="range" min="4000" max="120000" step="1000" value="20000"></label><input id="pf-bn" type="number" min="30" step="10" value="20000" inputmode="numeric" aria-label="الميزانية بالرقم"></div></div><p class="note" id="pf-st" role="status">جارٍ تحميل بيانات الموبايلات...</p><div class="grid" id="pf-out"></div><h2>أسئلة شائعة</h2><div class="card">${faq.map(([q,a])=>`<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
+  const appLd={'@context':'https://schema.org','@type':'WebApplication',name:h1,url:urlOf(u),applicationCategory:'UtilitiesApplication',operatingSystem:'Any',inLanguage:'ar',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}};
+  write(u,layout({title:`${h1} | ${SITE}`,desc:'أداة ذكية لترشيح أفضل موبايل حسب ميزانيتك في مصر والسعودية والإمارات والكويت بناءً على أسعار المتاجر الفعلية.',canonical:urlOf(u),body,ld:[appLd,faqLd(faq)],js:FINDERJS,gulf:true}));
+  urls.push({u,p:0.8}); contentLinks.push({u,t:'رشّح لي موبايل (أداة اختيار الهاتف)'}); }
 globalThis.__contentLinks=contentLinks;
 
 // ---------- guides hub (real pages only) ----------
@@ -524,6 +590,7 @@ fs.writeFileSync(path.join(OUT,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: 
 if(fs.existsSync('favicon.ico')) fs.copyFileSync('favicon.ico',path.join(OUT,'favicon.ico'));
 if(fs.existsSync('og-image.png')) fs.copyFileSync('og-image.png',path.join(OUT,'og-image.png'));
 fs.writeFileSync(path.join(OUT,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Strict-Transport-Security: max-age=15552000\n/search-index.json\n  Cache-Control: public, max-age=3600\n`);
+fs.writeFileSync(path.join(OUT,'ads.txt'),'google.com, pub-1982414703735990, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n`);
 fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>MaelumatiiBot</title><body style="font-family:sans-serif;max-width:600px;margin:40px auto"><h1>MaelumatiiBot</h1><p>زاحف أسعار موبايلات بيقرأ صفحات المنتجات العامة بس، بيحترم robots.txt وبيسيب فاصل 3 ثواني على الأقل بين الطلبات لكل موقع، وبيتشغل كام مرة في اليوم بالكتير.</p></body></html>`);
 const summary={devices:list.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};

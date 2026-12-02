@@ -1,0 +1,140 @@
+{
+ "updatedAt": "2026-12-02T08:18:15.209Z",
+ "drops": [
+  {
+   "name": "سامسونج A36 256 جيجا",
+   "pct": 27,
+   "prev": "30,000",
+   "cur": "21,900",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a36-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو رينو 15f 256 جيجا",
+   "pct": 23.1,
+   "prev": "33,999",
+   "cur": "26,155",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "فيفو Y31D 128 جيجا",
+   "pct": 17.3,
+   "prev": "14,999",
+   "cur": "12,400",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%81%D9%8A%D9%81%D9%88-y31d-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريلمي C100 256 جيجا",
+   "pct": 10.7,
+   "prev": "18,499",
+   "cur": "16,515",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-c100-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 15 برو بلس 256 جيجا",
+   "pct": 9.1,
+   "prev": "32,999",
+   "cur": "29,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-%D8%A8%D8%B1%D9%88-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريلمي C75 256 جيجا",
+   "pct": 6.7,
+   "prev": "14,990",
+   "cur": "13,990",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-c75-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج A18 128 جيجا",
+   "pct": 6.4,
+   "prev": "13,777",
+   "cur": "12,895",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a18-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريلمي C100 128 جيجا",
+   "pct": 5.3,
+   "prev": "10,799",
+   "cur": "10,222",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-c100-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج S26 الترا 256 جيجا",
+   "pct": 4,
+   "prev": "75,999",
+   "cur": "72,937",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج S26 FE 256 جيجا",
+   "pct": 3.3,
+   "prev": "40,541",
+   "cur": "39,190",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-fe-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "فيفو Y21 128 جيجا",
+   "pct": 3,
+   "prev": "13,999",
+   "cur": "13,585",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%81%D9%8A%D9%81%D9%88-y21-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج A56 256 جيجا",
+   "pct": 2.9,
+   "prev": "25,999",
+   "cur": "25,249",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a56-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "انفنكس جي تي 30 برو 512 جيجا",
+   "pct": 2.5,
+   "prev": "26,666",
+   "cur": "25,990",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D8%AC%D9%8A-%D8%AA%D9%8A-30-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 15 برو 256 جيجا",
+   "pct": 2.4,
+   "prev": "23,666",
+   "cur": "23,099",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو a6 256 جيجا",
+   "pct": 1.7,
+   "prev": "17,299",
+   "cur": "17,004",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a6-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  }
+ ]
+}

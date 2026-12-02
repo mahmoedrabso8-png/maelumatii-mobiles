@@ -1,0 +1,23 @@
+{
+  "name": "معلوماتي موبايلات",
+  "short_name": "موبايلات",
+  "description": "أسعار ومواصفات الموبايلات في مصر والسعودية والإمارات والكويت",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#020617",
+  "theme_color": "#0b6e4f",
+  "icons": [
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

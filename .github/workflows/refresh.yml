@@ -2,6 +2,8 @@ name: refresh-prices
 on:
   schedule:
     - cron: '23 5,17 * * *'
+    # fallback slots: GitHub often delays or drops scheduled runs; these only refresh when data is older than 6h
+    - cron: '47 */3 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,8 +22,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Stale check (scheduled fallback slots refresh only if data is older than 6h)
+        id: chk
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "47 */3 * * *" ]; then
+            skip=$(node -e "const fs=require('fs');let m=0;for(const f of fs.readdirSync('data/raw')){try{const t=Date.parse(JSON.parse(fs.readFileSync('data/raw/'+f,'utf8')).fetchedAt);if(t>m)m=t}catch{}}console.log((Date.now()-m)<6*36e5?'true':'false')")
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "skip=$skip"
       - name: Collect prices (polite, robots-aware)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: |
           rm -f data/raw/jumia_*.json
           ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true
@@ -34,10 +45,12 @@ jobs:
           AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}
           AMAZON_PA_SECRET_KEY: ${{ secrets.AMAZON_PA_SECRET_KEY }}
       - name: Freshness gate (skip publish on stale/failed collection)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: node gate.mjs
-      - run: BASE_URL=https://mobiles.maelumatii.com node build.mjs
+      - if: steps.chk.outputs.skip != 'true'
+        run: BASE_URL=https://mobiles.maelumatii.com node build.mjs
       - name: Commit data
+        if: steps.chk.outputs.skip != 'true'
         run: |
           git config user.name "prices-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -46,9 +59,11 @@ jobs:
           git pull --rebase -X theirs origin main || true
           git push
       - name: Deploy to Cloudflare Pages
+        if: steps.chk.outputs.skip != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy docs --project-name mobiles-maelumatii --branch main --commit-dirty=true
       - name: Notify IndexNow
+        if: steps.chk.outputs.skip != 'true'
         run: node scripts/indexnow.mjs mobiles.maelumatii.com docs/sitemap.xml || true

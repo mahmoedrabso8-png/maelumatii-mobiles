@@ -26,8 +26,13 @@ jobs:
           rm -f data/raw/jumia_*.json
           ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true
           ONLY=raya TAG=raya node collect.mjs || true
+          ONLY=twob TAG=twob TWOB_PAGES=6 node collect.mjs || true
           ONLY=xcite TAG=xcite node collect.mjs || true
+          node paapi.mjs || true
           ls -la data/raw
+        env:
+          AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}
+          AMAZON_PA_SECRET_KEY: ${{ secrets.AMAZON_PA_SECRET_KEY }}
       - name: Freshness gate (skip publish on stale/failed collection)
         if: github.event_name != 'push'
         run: node gate.mjs

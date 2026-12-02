@@ -73,8 +73,34 @@ async function amazon(cc,host,cur){
     }
   }
 }
-const only=(process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','xcite']).filter(k=>!/^amazon/.test(k)); // Amazon collection is disabled by decision
-const jobs={jumia,raya,xcite};
+async function twob(){
+  const P1=+process.env.TWOB_PAGES||5;
+  let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.twob_eg=st;
+  const seen=new Set();
+  for(let p=1;p<=P1;p++){
+    const r=await politeGet(`https://2b.com.eg/en/mobile-and-tablet/mobiles.html?p=${p}`,{delay:3000,lang:'en'}); st.pages++;
+    if(!r.ok){ st.errors.push(`p${p}:${r.status||r.skipped||r.error}`); if(st.errors.length>2) break; continue; }
+    st.ok++;
+    const cards=r.text.split(/class="item product product-item[^"]*"/).slice(1);
+    if(!cards.length) break;
+    let added=0;
+    for(const c of cards){
+      const m=c.match(/product-item-link"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+      const fp=c.match(/data-price-type="finalPrice"[^>]*data-price-amount="(\d+(?:\.\d+)?)"/)||c.match(/data-price-amount="(\d+(?:\.\d+)?)"/);
+      const op=c.match(/data-price-type="oldPrice"[^>]*data-price-amount="(\d+(?:\.\d+)?)"/);
+      const img=c.match(/class="product-image-photo[^"]*"[^>]*src="(https:[^"]+)"/);
+      const u=m?.[1]?.split('#')[0]; const t=m?.[2]?.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+      const pr=fp?num(fp[1]):0;
+      if(!u||!t||!(pr>500)||seen.has(u)) continue;
+      seen.add(u);
+      offers.push({store:'2B',storeId:'twob',country:'eg',currency:'EGP',title:unesc(t),url:u,price:pr,oldPrice:op&&num(op[1])>pr?num(op[1]):null,image:img?.[1]||null});
+      st.offers++; added++;
+    }
+    if(!added) break;
+  }
+}
+const only=(process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','twob','xcite']).filter(k=>!/^amazon/.test(k)); // Amazon scraping disabled; use official PA-API in paapi.mjs
+const jobs={jumia,raya,twob,xcite};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');

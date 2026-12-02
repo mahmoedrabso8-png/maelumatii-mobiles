@@ -574,6 +574,18 @@ globalThis.__contentLinks=contentLinks;
 // ---------- search index, sitemap, robots, headers ----------
 const sidx=list.map(d=>{const {c,o}=lowest(d); const pr={}; for(const x of d.countries){const ox=d.by[x][0]; pr[x]=`${fmt(ox.price)} ${CUR[x].sym}`;} return {t:devName(d),u:d.url,p:`${fmt(o.price)} ${CUR[c].sym}`,cs:d.countries,pr,k:(arClean(devName(d)).toLowerCase()+' '+d.model.nameEn.toLowerCase()+' '+d.storage+' '+BRANDS[d.model.brand].en.toLowerCase()+' '+BRANDS[d.model.brand].ar+' سعر').replace(/\s+/g,' ')};});
 fs.writeFileSync(path.join(OUT,'search-index.json'),JSON.stringify(sidx));
+{
+  const dropsFeed = list.filter(d => d.drop && d.drop.pct >= 1).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 20).map(d => ({
+    name: devName(d).replace(/ايفون/g, 'آيفون'),
+    pct: d.drop.pct,
+    prev: fmt(d.drop.prev),
+    cur: fmt(d.drop.cur),
+    sym: CUR[d.drop.c].sym,
+    country: CUR[d.drop.c].name,
+    url: urlOf(d.url) + (d.drop.c !== 'eg' ? '?c=' + d.drop.c : ''),
+  }));
+  fs.writeFileSync(path.join(OUT, 'drops.json'), JSON.stringify({ updatedAt: fetchedAt, drops: dropsFeed }, null, 1));
+}
 { const t=x=>x?String(x).slice(0,90):undefined; const cdat=list.map(d=>{const s=sp_of(d); const p={}; for(const c of d.countries){const o=d.by[c][0]; p[c]={v:Math.round(o.price),l:`${fmt(o.price)} ${CUR[c].sym}`,d:dlbl(o),f:o.state==='fresh'};} return {k:d.key,n:devName(d).replace(/ايفون/g,'آيفون'),u:d.url,im:d.image||'',b:BRANDS[d.model.brand].ar,st:stLabel(d.storage),sto:d.storage,ram:nRam(d,s)||0,n5:d.net5g?1:0,mah:nMah(s.battery)||0,p,s:{screen:nIn(s.screen)?nIn(s.screen)+' بوصة':undefined,chip:t(s.chip),camera:t(s.camera),front:t(s.front),battery:nMah(s.battery)?nMah(s.battery).toLocaleString('en-US')+' مللي أمبير':undefined,charging:t(s.charging),os:t(s.os),weight:nG(s.weight)?nG(s.weight)+' جرام':undefined}};}); fs.writeFileSync(path.join(OUT,'compare-data.json'),JSON.stringify(cdat)); }
 fs.writeFileSync(path.join(OUT,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(x=>`<url><loc>${urlOf(x.u)}</loc><lastmod>${x.lm&&x.lm!=='Invalid Date'&&/^\d{4}/.test(x.lm)?x.lm:new Date(fetchedAt).toISOString().slice(0,10)}</lastmod><priority>${x.p}</priority></url>`).join('')}</urlset>`);
 fs.writeFileSync(path.join(OUT,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);

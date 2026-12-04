@@ -1,6 +1,42 @@
 {
- "updatedAt": "2026-12-04T06:10:16.133Z",
+ "updatedAt": "2026-12-04T21:14:35.481Z",
  "drops": [
+  {
+   "name": "انفنكس نوت 60 256 جيجا",
+   "pct": 29,
+   "prev": "29,749",
+   "cur": "21,114",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%86%D9%88%D8%AA-60-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "هونر X6E 128 جيجا",
+   "pct": 13,
+   "prev": "11,920",
+   "cur": "10,370",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x6e-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو a6 برو 256 جيجا",
+   "pct": 10,
+   "prev": "26,000",
+   "cur": "23,400",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a6-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج A07 128 جيجا",
+   "pct": 2.9,
+   "prev": "12,499",
+   "cur": "12,138",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a07-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
   {
    "name": "انفنكس جي تي 50 برو 512 جيجا",
    "pct": 2.7,
@@ -18,6 +54,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D9%83%D8%A7%D9%85%D9%88%D9%86-50-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "آيفون 17 برو ماكس 256 جيجا",
+   "pct": 1.2,
+   "prev": "90,333",
+   "cur": "89,258",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

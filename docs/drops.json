@@ -1,4 +1,23 @@
 {
- "updatedAt": "2026-12-03T20:41:03.922Z",
- "drops": []
+ "updatedAt": "2026-12-04T06:10:16.133Z",
+ "drops": [
+  {
+   "name": "انفنكس جي تي 50 برو 512 جيجا",
+   "pct": 2.7,
+   "prev": "51,499",
+   "cur": "50,099",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D8%AC%D9%8A-%D8%AA%D9%8A-50-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "تيكنو كامون 50 256 جيجا",
+   "pct": 1.3,
+   "prev": "39,599",
+   "cur": "39,099",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D9%83%D8%A7%D9%85%D9%88%D9%86-50-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  }
+ ]
 }

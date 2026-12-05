@@ -121,12 +121,12 @@ const card = d => { const {c,o}=lowest(d); const b=brandOf(d); return `<a class=
 function chart(arr,c){
   const W=640,H=176,P=34;
   if(arr.length<2) return `<p class="note">بدأنا نتابع السعر اليوم (${fmt(arr[0][1])} ${CUR[c].sym}). الرسم البياني هيظهر بعد تحديث تاني للأسعار.</p>`;
-  const vs=arr.map(a=>a[1]); const mn=Math.min(...vs), mx=Math.max(...vs); const span=(mx-mn)||1;
-  const pts=arr.map((a,i)=>[P+i*(W-2*P)/(arr.length-1), H-P-(a[1]-mn)/span*(H-2*P)]);
+  const vs=arr.map(a=>a[1]); const mn=Math.min(...vs), mx=Math.max(...vs); const span=(mx-mn)||1; const flat=mx===mn;
+  const pts=arr.map((a,i)=>[P+i*(W-2*P)/(arr.length-1), flat?H/2:H-P-(a[1]-mn)/span*(H-2*P)]);
   const line=pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ');
   const area=`${P},${H-P} ${line} ${W-P},${H-P}`;
   const li=vs.indexOf(mn);
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="تاريخ السعر"><polygon fill="#38bdf81f" points="${area}"/><polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" points="${line}"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===li?5:3}" fill="#38bdf8"/>`).join('')}<text x="${W-4}" y="18" font-size="21" fill="#94a3b8" text-anchor="end">${fmt(mx)}</text><text x="${W-4}" y="${H-6}" font-size="21" fill="#94a3b8" text-anchor="end">${fmt(mn)}</text><text x="4" y="${H-6}" font-size="19" fill="#94a3b8">${dAr(arr[0][0])}</text><text x="${W/2}" y="${H-6}" font-size="19" fill="#94a3b8" text-anchor="middle">${dAr(arr[arr.length-1][0])}</text></svg>`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="تاريخ السعر"><polygon fill="#38bdf81f" points="${area}"/><polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" points="${line}"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===li?5:3}" fill="#38bdf8"/>`).join('')}<text x="${W-4}" y="18" font-size="21" fill="#94a3b8" text-anchor="end">${fmt(mx)}</text>${flat?'':`<text x="${W-4}" y="${H-6}" font-size="21" fill="#94a3b8" text-anchor="end">${fmt(mn)}</text>`}<text x="4" y="${H-6}" font-size="19" fill="#94a3b8">${dAr(arr[0][0])}</text><text x="${W/2}" y="${H-6}" font-size="19" fill="#94a3b8" text-anchor="middle">${dAr(arr[arr.length-1][0])}</text></svg>`;
 }
 
 const dAr=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'UTC'});

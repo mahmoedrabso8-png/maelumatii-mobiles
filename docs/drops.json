@@ -1,4 +1,14 @@
 {
- "updatedAt": "2026-12-05T00:00:58.043Z",
- "drops": []
+ "updatedAt": "2026-12-05T12:39:58.310Z",
+ "drops": [
+  {
+   "name": "سامسونج A36 256 جيجا",
+   "pct": 27.3,
+   "prev": "30,000",
+   "cur": "21,800",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a36-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  }
+ ]
 }

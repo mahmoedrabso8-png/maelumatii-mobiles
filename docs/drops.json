@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-05T14:34:29.384Z",
+ "updatedAt": "2026-12-05T20:56:33.313Z",
  "drops": [
   {
    "name": "سامسونج A27 128 جيجا",
@@ -29,13 +29,49 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a36-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "سامسونج A57 512 جيجا",
-   "pct": 2.8,
-   "prev": "39,305",
-   "cur": "38,199",
+   "name": "اوبو a6x 64 جيجا",
+   "pct": 9,
+   "prev": "10,990",
+   "cur": "9,999",
    "sym": "ج.م",
    "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a57-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a6x-64-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو رينو 15 F 256 جيجا",
+   "pct": 3.6,
+   "prev": "31,999",
+   "cur": "30,853",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو رينو 16f 256 جيجا",
+   "pct": 3.5,
+   "prev": "29,222",
+   "cur": "28,199",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-16f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريلمي 16 برو 256 جيجا",
+   "pct": 3.2,
+   "prev": "28,133",
+   "cur": "27,220",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-16-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج S26 الترا 256 جيجا",
+   "pct": 1.2,
+   "prev": "70,750",
+   "cur": "69,869",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

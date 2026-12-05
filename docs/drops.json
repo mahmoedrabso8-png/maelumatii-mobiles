@@ -1,6 +1,24 @@
 {
- "updatedAt": "2026-12-05T12:39:58.310Z",
+ "updatedAt": "2026-12-05T14:34:29.384Z",
  "drops": [
+  {
+   "name": "سامسونج A27 128 جيجا",
+   "pct": 40.3,
+   "prev": "31,799",
+   "cur": "18,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a27-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "تيكنو سبارك 40 برو 128 جيجا",
+   "pct": 39.1,
+   "prev": "20,299",
+   "cur": "12,355",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D8%B3%D8%A8%D8%A7%D8%B1%D9%83-40-%D8%A8%D8%B1%D9%88-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
   {
    "name": "سامسونج A36 256 جيجا",
    "pct": 27.3,
@@ -9,6 +27,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a36-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج A57 512 جيجا",
+   "pct": 2.8,
+   "prev": "39,305",
+   "cur": "38,199",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a57-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

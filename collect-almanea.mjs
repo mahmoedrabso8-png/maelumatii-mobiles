@@ -21,6 +21,12 @@ const DELAY = +(process.env.ALMANEA_DELAY_MS || 2500);
 const MAX_PAGES = +(process.env.ALMANEA_MAX_PAGES || 200);
 
 // the devices we already carry in Saudi: the ones with a Gulf row today
+// build.mjs throws away any offer whose title reads as used, refurbished or
+// pre-order, so the title we borrow from the Saudi file has to be a clean one.
+// If a device only ever shows up in a used listing there, the title is built
+// from the model itself instead - a dropped offer would be a price the page
+// claims not to have.
+const DIRTY = /(مجدد|مستعمل|renewed|refurbished|used|open box|اوبن بوكس|pre-?order|حجز مسبق|حافظة|حافظه|واقي|جراب|كفر)/i;
 function targets() {
   const map = new Map();
   for (const f of fs.readdirSync('data/raw')) {
@@ -29,13 +35,14 @@ function targets() {
     try { j = JSON.parse(fs.readFileSync(`data/raw/${f}`, 'utf8')); } catch { continue; }
     for (const o of j.offers || []) {
       const m = parseModel(o.title), st = parseStorage(o.title);
-      if (m && st) {
-        const key = `${m.key}-${st}`;
-        const prev = map.get(key);
-        if (!prev || String(o.title).length < String(prev.title).length) map.set(key, { key, nameEn: m.nameEn, storage: st, title: o.title });
-      }
+      if (!m || !st) continue;
+      const key = `${m.key}-${st}`;
+      const d = map.get(key) || { key, nameEn: m.nameEn, storage: st, title: null };
+      if (!DIRTY.test(String(o.title)) && (!d.title || String(o.title).length < d.title.length)) d.title = String(o.title);
+      map.set(key, d);
     }
   }
+  for (const d of map.values()) if (!d.title) d.title = `${d.nameEn} ${d.storage}GB`;
   return [...map.values()];
 }
 
@@ -114,7 +121,7 @@ for (const h of hits.values()) {
   // build.mjs groups offers by parsing the title into a device key, so the row
   // carries the device title we already parse; the store's own wording is kept
   // in storeTitle for anyone checking the listing.
-  const title = h.target.title;
+  const title = h.target.title || `${h.target.nameEn} ${h.target.storage}GB`;
   offers.push({
     store: 'المنيع',
     storeId: 'almanea',

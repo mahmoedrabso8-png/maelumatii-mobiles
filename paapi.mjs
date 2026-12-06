@@ -7,8 +7,16 @@ import fs from 'node:fs';
 const ACCESS = process.env.AMAZON_PA_ACCESS_KEY || '';
 const SECRET = process.env.AMAZON_PA_SECRET_KEY || '';
 if (!ACCESS || !SECRET) {
-  console.log('paapi.mjs: AMAZON_PA_ACCESS_KEY/SECRET_KEY not set — skipping official PA-API refresh.');
-  process.exit(0);
+  // Not "skip quietly": this is why every Amazon row on the site is frozen.
+  console.error('paapi: FAIL — AMAZON_PA_ACCESS_KEY / AMAZON_PA_SECRET_KEY are not set in the repo secrets, so Amazon prices cannot be refreshed at all.');
+  fs.mkdirSync('data', { recursive: true });
+  fs.writeFileSync('data/paapi-status.json', JSON.stringify({
+    at: new Date().toISOString(),
+    creds: false,
+    markets: {},
+    reason: 'AMAZON_PA_ACCESS_KEY / AMAZON_PA_SECRET_KEY are not set in the repo secrets',
+  }, null, 1));
+  process.exit(2);
 }
 
 const MARKETS = [
@@ -78,13 +86,16 @@ async function searchPaApi(m, keywords) {
 }
 
 fs.mkdirSync('data/raw', { recursive: true });
+const status = { at: new Date().toISOString(), creds: true, markets: {} };
 for (const m of MARKETS) {
   const offers = [];
+  const errors = [];
   for (const q of QUERIES) {
     try {
       offers.push(...(await searchPaApi(m, q)));
       await new Promise((r) => setTimeout(r, 1200));
     } catch (e) {
+      errors.push(`${q}: ${e.message}`);
       console.warn(m.cc, q, e.message);
     }
   }
@@ -92,4 +103,17 @@ for (const m of MARKETS) {
     fs.writeFileSync(m.file, JSON.stringify({ fetchedAt: new Date().toISOString(), offers }));
     console.log(`paapi ${m.cc}: saved ${offers.length} offers`);
   }
+  status.markets[m.cc] = { ok: offers.length > 0, offers: offers.length, errors: errors.slice(0, 5) };
 }
+fs.mkdirSync('data', { recursive: true });
+fs.writeFileSync('data/paapi-status.json', JSON.stringify(status, null, 1));
+
+const okCount = Object.values(status.markets).filter((x) => x.ok).length;
+if (!okCount) {
+  const detail = Object.entries(status.markets)
+    .map(([cc, v]) => `${cc}: ${(v.errors || []).slice(0, 2).join('; ') || 'no offers returned'}`)
+    .join(' | ');
+  console.error(`paapi: FAIL — all ${MARKETS.length} markets returned nothing. ${detail}`);
+  process.exit(3);
+}
+console.log(`paapi: ${okCount}/${MARKETS.length} markets refreshed`);

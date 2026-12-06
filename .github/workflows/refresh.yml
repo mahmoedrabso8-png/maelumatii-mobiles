@@ -39,7 +39,7 @@ jobs:
           ONLY=raya TAG=raya node collect.mjs || true
           ONLY=twob TAG=twob TWOB_PAGES=6 node collect.mjs || true
           ONLY=xcite TAG=xcite node collect.mjs || true
-          node paapi.mjs || true
+          node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"
           ls -la data/raw
         env:
           AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}
@@ -64,6 +64,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy docs --project-name mobiles-maelumatii --branch main --commit-dirty=true
+      - name: Amazon feed alarm (fails the run, not the publish)
+        # Deliberately last: a dead Amazon feed must turn the run red, but must
+        # not stop the Egypt collection that already deployed above.
+        if: always()
+        run: node check-amazon.mjs
       - name: Notify IndexNow
         if: steps.chk.outputs.skip != 'true'
         run: node scripts/indexnow.mjs mobiles.maelumatii.com docs/sitemap.xml || true

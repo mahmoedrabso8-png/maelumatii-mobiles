@@ -3,6 +3,7 @@
 // too old, or too thin, so a broken collection never publishes as "success".
 // The site keeps its last good deploy when this gate fails.
 import fs from 'fs';
+import { amazonStatus, apiCause } from './lib/amazon.mjs';
 
 const need = { jumia: { min: 100 }, raya: { min: 40 } }; // xcite is small, warn-only
 let fail = false;
@@ -27,5 +28,15 @@ try {
   const { h, n } = read('data/raw/xcite.json');
   console.log(`xcite: ${n} offers, ${h.toFixed(1)}h old (warn only)`);
 } catch { console.log('xcite: missing/unreadable (warn only)'); }
+
+// Amazon feed: reported here, failed in check-amazon.mjs, which runs after the
+// deploy. A dead Amazon feed must not also stop Egypt from publishing.
+const a = amazonStatus();
+if (a.stale) {
+  const age = isFinite(a.ageH) ? `${a.ageH.toFixed(0)}h old` : 'no Amazon files at all';
+  console.log(`::warning title=Amazon feed stale::newest Amazon file ${a.newestFile || 'missing'} (${age}). ${apiCause(a.api)}`);
+} else {
+  console.log(`amazon: ${a.offers} offers, newest ${a.newestFile} ${a.ageH.toFixed(1)}h old - OK`);
+}
 
 process.exit(fail ? 1 : 0);

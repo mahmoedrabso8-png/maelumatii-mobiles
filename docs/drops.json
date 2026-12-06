@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-06T15:08:54.185Z",
+ "updatedAt": "2026-12-06T15:57:12.239Z",
  "drops": [
   {
    "name": "آيفون 18 برو 2 تيرا",
@@ -9,6 +9,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-2-%D8%AA%D9%8A%D8%B1%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 15 برو 256 جيجا",
+   "pct": 38,
+   "prev": "39,499",
+   "cur": "24,500",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "ريدمي نوت 17 برو 256 جيجا",
@@ -65,6 +74,15 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D9%83%D8%A7%D9%85%D9%88%D9%86-50-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
+   "name": "آيفون 18 برو ماكس 256 جيجا",
+   "pct": 29.7,
+   "prev": "163,499",
+   "cur": "115,000",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
    "name": "ريلمي C75 128 جيجا",
    "pct": 29.4,
    "prev": "13,390",
@@ -99,15 +117,6 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s25-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7-1-%D8%AA%D9%8A%D8%B1%D8%A7/"
-  },
-  {
-   "name": "آيفون 18 برو ماكس 256 جيجا",
-   "pct": 28.4,
-   "prev": "163,499",
-   "cur": "116,999",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "فيفو X300 FE 256 جيجا",
@@ -171,15 +180,6 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-1-%D8%AA%D9%8A%D8%B1%D8%A7/"
-  },
-  {
-   "name": "اوبو رينو 15 F 256 جيجا",
-   "pct": 14.4,
-   "prev": "30,853",
-   "cur": "26,405",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

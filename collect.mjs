@@ -6,26 +6,53 @@ const offers=[]; const report={stores:{}};
 const stat=(k,o)=>report.stores[k]=Object.assign(report.stores[k]||{pages:0,ok:0,offers:0,errors:[]},o);
 const CAP = +process.env.CAP_PAGES || 1;
 
+const JBRANDS=(process.env.JUMIA_BRANDS||'apple,samsung,xiaomi,oppo,realme,infinix,honor,vivo,tecno,itel,nokia,oneplus,google,huawei,motorola,nothing').split(',').map(s=>s.trim()).filter(Boolean);
+const JBP=+process.env.JUMIA_BRAND_PAGES||8;
+function jumiaCards(text, st){
+  const out=[];
+  for(const a of text.split('<article class="prd').slice(1)){
+    const name=(a.match(/data-ga4-item_name="([^"]*)"/)||[])[1]; const brand=(a.match(/data-ga4-item_brand="([^"]*)"/)||[])[1]||'';
+    const href=(a.match(/<a href="([^"]+)"[^>]*class="core"/)||[])[1]; const pr=(a.match(/EGP\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)||[])[1];
+    const old=(a.match(/EGP\s*[0-9][0-9,.]*[^]*?EGP\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)||[])[1];
+    const img=(a.match(/data-src="(https:[^"]+)"/)||[])[1];
+    if(!name||!href||!pr) continue;
+    const sku=(a.match(/data-ga4-item_id="([^"]*)"/)||[])[1]||null;
+    // mpg pages are Jumia's multi-seller (marketplace) listings; they are not Jumia's own stock
+    const marketplace=/-mpg\d+\.html/i.test(href)||/offers from/i.test(a);
+    out.push({store:'Jumia',storeId:'jumia',country:'eg',currency:'EGP',title:`${brand} ${unesc(name)}`.trim(),url:'https://www.jumia.com.eg'+href.split('#')[0],price:num(pr),oldPrice:old?num(old):null,image:img||null,sku,marketplace});
+    st.offers++;
+  }
+  return out;
+}
 async function jumia(){
   const J0=+process.env.J0||1, J1=+process.env.J1||25;
-  let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.jumia_eg=st;
+  let st={pages:0,ok:0,offers:0,marketplace:0,unique:0,errors:[]}; report.stores.jumia_eg=st;
+  const local=[];
+  const take=t=>{ for(const o of jumiaCards(t,st)) local.push(o); };
+  // 1) main phones category
   for(let p=J0;p<=J1;p++){
     const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
     if(!r.ok){ st.errors.push(`p${p}:${r.status||r.skipped||r.error}`); if(st.errors.length>2) break; continue; }
     st.ok++;
-    const arts=r.text.split('<article class="prd').slice(1);
-    if(!arts.length) break;
-    for(const a of arts){
-      const name=(a.match(/data-ga4-item_name="([^"]*)"/)||[])[1]; const brand=(a.match(/data-ga4-item_brand="([^"]*)"/)||[])[1]||'';
-      const href=(a.match(/<a href="([^"]+)"[^>]*class="core"/)||[])[1]; const pr=(a.match(/EGP\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)||[])[1];
-      const old=(a.match(/EGP\s*[0-9][0-9,.]*[^]*?EGP\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)||[])[1];
-      const img=(a.match(/data-src="(https:[^"]+)"/)||[])[1];
-      if(!name||!href||!pr) continue;
-      offers.push({store:'Jumia',storeId:'jumia',country:'eg',currency:'EGP',title:`${brand} ${unesc(name)}`.trim(),url:'https://www.jumia.com.eg'+href.split('#')[0],price:num(pr),oldPrice:old?num(old):null,image:img||null});
-      st.offers++;
+    if(!r.text.includes('<article class="prd')) break;
+    take(r.text);
+  }
+  // 2) brand facets: the category page omits the marketplace (multi-seller) listings, these carry them
+  for(const b of JBRANDS){
+    for(let p=1;p<=JBP;p++){
+      const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
+      if(!r.ok){ st.errors.push(`${b}p${p}:${r.status||r.skipped||r.error}`); break; }
+      st.ok++;
+      const before=local.length; take(r.text);
+      if(local.length===before) break;
     }
   }
+  // one row per listing url
+  const seen=new Set();
+  for(const o of local){ if(seen.has(o.url)) continue; seen.add(o.url); offers.push(o); if(o.marketplace) st.marketplace++; }
+  st.unique=seen.size;
 }
+
 async function raya(){
   let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.raya_eg=st;
   for(const c of ['mobile-apple','mobile-samsung','mobile-xiaomi','mobile-oppo','mobile-realme','mobile-infinix','mobile-honor','mobile-vivo','mobile-itel']){

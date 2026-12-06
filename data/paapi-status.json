@@ -1,5 +1,5 @@
 {
- "at": "2026-12-06T12:43:10.324Z",
+ "at": "2026-12-06T13:21:31.883Z",
  "creds": false,
  "markets": {},
  "reason": "AMAZON_PA_ACCESS_KEY / AMAZON_PA_SECRET_KEY are not set in the repo secrets"

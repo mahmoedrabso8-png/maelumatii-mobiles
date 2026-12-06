@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-06T14:38:22.282Z",
+ "updatedAt": "2026-12-06T15:08:54.185Z",
  "drops": [
   {
    "name": "آيفون 18 برو 2 تيرا",
-   "pct": 39.1,
+   "pct": 39.4,
    "prev": "303,799",
-   "cur": "185,000",
+   "cur": "184,000",
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-2-%D8%AA%D9%8A%D8%B1%D8%A7/"
@@ -27,6 +27,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "انفنكس نوت 60 256 جيجا",
+   "pct": 35.8,
+   "prev": "31,599",
+   "cur": "20,290",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%86%D9%88%D8%AA-60-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "آيفون 18 برو ماكس 512 جيجا",
@@ -171,15 +180,6 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
-   "name": "سامسونج A57 256 جيجا",
-   "pct": 13.5,
-   "prev": "1,849",
-   "cur": "1,599",
-   "sym": "ر.س",
-   "country": "السعودية",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a57-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
   }
  ]
 }

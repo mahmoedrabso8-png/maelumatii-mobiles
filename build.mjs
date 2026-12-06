@@ -61,7 +61,16 @@ for(const d of devices.values()){
   for(const c in d.by) d.by[c].sort((a,b)=>rk[a.state]-rk[b.state]||a.price-b.price);
   d.countries=CORDER.filter(c=>d.by[c]).sort((a,b)=>rk[d.by[a][0].state]-rk[d.by[b][0].state]);
   d.image=(d.best.find(o=>imgOk(o.image)&&o.storeId==='amazon'&&!BUNDLE.test(o.title))||d.best.find(o=>imgOk(o.image)&&!BUNDLE.test(o.title))||{}).image||null;
-  d.ram=Object.entries(d.rams).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+  const ramEnt=Object.entries(d.rams).sort((a,b)=>b[1]-a[1]);
+  d.ram=ramEnt[0]?.[0]||null;
+  const mTok=String(d.model.nameEn||'').toLowerCase().split(/[^a-z0-9+]+/).filter(Boolean);
+  const mPhrase=mTok.join(' ');
+  const SUFFIX=new Set(['i','x','s','c','nfc','plus','pro','max','lite','se','fe','neo','prime']);
+  const sameModel=o=>{ if(!mPhrase) return false; const t=String(o.title||'').toLowerCase().replace(/[^a-z0-9.+]+/g,' ').replace(/\s+/g,' ').trim(); const i=t.indexOf(mPhrase); if(i<0) return false; if(i>0&&/[a-z0-9.+]/.test(t[i-1])) return false; const after=t.slice(i+mPhrase.length); if(after&&/[a-z0-9.+]/.test(after[0])) return false; const nxt=(after.trim().split(' ')[0]||''); return !SUFFIX.has(nxt); };
+  const altRam={};
+  const seenUrl=new Set();
+  for(const o of d.offers){ if(!o.url||seenUrl.has(o.url)) continue; seenUrl.add(o.url); if(!sameModel(o)) continue; const r=parseRam(o.title); if(r&&String(r)!==String(d.ram)) altRam[r]=(altRam[r]||0)+1; }
+  d.ramAlts=Object.entries(altRam).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).map(([r])=>r);
 }
 const modelImg=new Map();
 for(const d of devices.values()){ if(imgOk(d.image)&&!modelImg.has(d.model.key)) modelImg.set(d.model.key,d.image); }
@@ -200,7 +209,7 @@ for(const d of list){
   const HC=d.countries.filter(c=>(d.hist[c]||[]).length>=2&&(d.by[c]||[])[0].state!=='stale'); const HN=Math.max(0,...HC.map(c=>d.hist[c].length)); const H1=!HC.length&&d.countries.some(c=>(d.hist[c]||[]).length===1&&d.by[c][0].state!=='stale')?d.countries.find(c=>(d.hist[c]||[]).length===1&&d.by[c][0].state!=='stale'):null;
   const chs=c=>{const arr=d.hist[c]||[]; const st=histStat(arr); const statRow=`<div class="hst"><div class="hs"><span class="hs-l">${st.full30?'أقل سعر خلال 30 يوم':'أقل سعر مسجّل'}</span><span class="hs-v">${fmt(st.lo[1])} ${CUR[c].sym}</span><span class="hs-d">${dAr(st.lo[0])}</span></div><div class="hs"><span class="hs-l">أعلى سعر</span><span class="hs-v">${fmt(st.hi[1])} ${CUR[c].sym}</span><span class="hs-d">${dAr(st.hi[0])}</span></div></div>`; const note=st.full30?`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها خلال آخر 30 يوم.`:`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها. بنسجّل السعر من ${dAr(st.first)} (${daysAr(st.days)})، وأقل سعر لآخر 30 يوم هيظهر لما تكمل الفترة.`; return `<div data-c="${c}"${c!==HC[0]?' style="display:none"':''}>${statRow}${chart(arr,c)}<p class="note">${note}</p></div>`;};
   const tabs=d.countries.length>1?`<div class="tabs">${d.countries.map(c=>`<button data-c="${c}" class="${c===firstTab?'on':''}">${CUR[c].flag} ${CUR[c].name}</button>`).join('')}</div>`:'';
-  const specs=[['الماركة',b.ar+' ('+b.en+')'],['الموديل',d.model.nameEn],['سعة التخزين',stLabel(d.storage)],d.ram?['الرام',d.ram+' جيجا']:null,d.net5g?['شبكة الجيل الخامس','5G مدعومة']:null,(d.sim.dual?['الشرائح','شريحتين']:d.sim.esim?['الشرائح','شريحة + eSIM']:null)].filter(Boolean);
+  const specs=[['الماركة',b.ar+' ('+b.en+')'],['الموديل',d.model.nameEn],['سعة التخزين',stLabel(d.storage)],d.ram?['الرام',d.ram+' جيجا'+(d.ramAlts&&d.ramAlts.length?'، وبيتوفر '+d.ramAlts.join(' أو ')+' في بعض المتاجر':'')]:null,d.net5g?['شبكة الجيل الخامس','5G مدعومة']:null,(d.sim.dual?['الشرائح','شريحتين']:d.sim.esim?['الشرائح','شريحة + eSIM']:null)].filter(Boolean);
   const NS=NSP[d.model.key]; const RR=rayaRows(d.model.key); const FULL=RR.length?RR.concat(specRows(NS).filter(r=>SUPP.includes(r[0]))):specRows(NS); if(RR.length&&NS){NS.sources=NS.sources.filter(x=>!/rayashop/.test(x.url)); NS.sources.unshift({url:RS[d.model.key].source,name:'راية شوب'});} const NSX=NS||(RR.length?{sources:[{url:RS[d.model.key].source,name:'راية شوب'}]}:null); const MISSING=['الشاشة','المعالج','البطارية','الكاميرا الخلفية الرئيسية','الشحن السريع','نظام التشغيل','الوزن','الأبعاد','تاريخ الإصدار'].filter(k=>!FULL.some(r=>r[0]===k));
   const NEED=needBlock(d,nm,b);
   const loDate=new Date(lo.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'});

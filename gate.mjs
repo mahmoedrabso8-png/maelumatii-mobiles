@@ -5,7 +5,64 @@
 import fs from 'fs';
 import { amazonStatus, apiCause } from './lib/amazon.mjs';
 
-const need = { jumia: { min: 100 }, raya: { min: 40 } }; // xcite is small, warn-only
+// ---- per-country freshness -------------------------------------------------
+// The Egypt gate below answers "is the backbone alive?". This answers "is any
+// country dark?", one country at a time: the newest fetchedAt across all raw
+// files hides a dead country behind a live one, which is how Kuwait sat on
+// 2 December prices for five days with every run green.
+const COUNTRY_MAXH = 40;
+const CN = { eg: 'مصر (eg)', sa: 'السعودية (sa)', ae: 'الإمارات (ae)', kw: 'الكويت (kw)' };
+function countryFreshness() {
+  const by = new Map();
+  let files = 0;
+  for (const f of fs.readdirSync('data/raw')) {
+    let j;
+    try { j = JSON.parse(fs.readFileSync(`data/raw/${f}`, 'utf8')); } catch { continue; }
+    const t = Date.parse(j.fetchedAt);
+    if (!isFinite(t)) continue;
+    files++;
+    for (const o of (j.offers || [])) {
+      const c = o.country;
+      if (!c) continue;
+      const cur = by.get(c);
+      if (!cur || t > cur.t) by.set(c, { t, f });
+    }
+  }
+  const rows = [...by].map(([c, { t, f }]) => ({ c, f, h: (Date.now() - t) / 36e5 }))
+    .sort((x, y) => x.c.localeCompare(y.c));
+  return { files, rows };
+}
+
+// `node gate.mjs --countries` is the post-deploy country alarm: it runs after
+// the publish, so a dark country turns the run red without stopping Egypt (or
+// any other live country) from deploying. Same shape as check-amazon.mjs.
+if (process.argv.includes('--countries')) {
+  const { files, rows } = countryFreshness();
+  if (!rows.length) {
+    console.error(`::error title=Country freshness::no country found in data/raw (${files} files read) - every country is dark`);
+    process.exit(1);
+  }
+  let dark = 0;
+  for (const { c, f, h } of rows) {
+    const label = CN[c] || c;
+    if (h > COUNTRY_MAXH) {
+      console.error(`::error title=Stale country prices::${label}: newest price is ${h.toFixed(0)}h old (>${COUNTRY_MAXH}h), newest file data/raw/${f}`);
+      dark++;
+    } else {
+      console.log(`country ${label}: newest price ${h.toFixed(1)}h old (data/raw/${f}) - OK`);
+    }
+  }
+  // A country that vanishes from the data entirely is the same silent gap as a
+  // stale one, so the four countries we publish are expected by name.
+  const seen = new Set(rows.map(r => r.c));
+  for (const c of Object.keys(CN)) {
+    if (!seen.has(c)) { console.error(`::error title=Missing country prices::${CN[c]}: no offer at all in data/raw`); dark++; }
+  }
+  if (dark) console.error(`GATE FAIL: ${dark} country/countries with no price newer than ${COUNTRY_MAXH}h`);
+  process.exit(dark ? 1 : 0);
+}
+
+const need = { jumia: { min: 100 }, raya: { min: 40 } }; // xcite is small; the country alarm below covers it
 let fail = false;
 
 const read = f => {
@@ -28,6 +85,13 @@ try {
   const { h, n } = read('data/raw/xcite.json');
   console.log(`xcite: ${n} offers, ${h.toFixed(1)}h old (warn only)`);
 } catch { console.log('xcite: missing/unreadable (warn only)'); }
+
+// Per-country freshness, informational here. The alarm step after the deploy
+// fails the run on a dark country; this run only reports it.
+for (const { c, f, h } of countryFreshness().rows) {
+  const label = CN[c] || c;
+  console.log(`country ${label}: newest price ${h.toFixed(1)}h old (data/raw/${f})${h > COUNTRY_MAXH ? ' - STALE, the country alarm will fail this run' : ''}`);
+}
 
 // Amazon feed: reported here, failed in check-amazon.mjs, which runs after the
 // deploy. A dead Amazon feed must not also stop Egypt from publishing.

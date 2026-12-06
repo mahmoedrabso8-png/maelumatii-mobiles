@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','build.mjs','lib/**']
+    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','build.mjs','lib/**','gate.mjs','.github/workflows/**']
 permissions:
   contents: write
 concurrency:
@@ -38,7 +38,7 @@ jobs:
           ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true
           ONLY=raya TAG=raya node collect.mjs || true
           ONLY=twob TAG=twob TWOB_PAGES=6 node collect.mjs || true
-          ONLY=xcite TAG=xcite node collect.mjs || true
+          ONLY=xcite TAG=xcite node collect.mjs || echo "xcite exited $? (Kuwait source failed - see the country freshness alarm)"
           node collect-almanea.mjs || echo "almanea exited $? (Saudi source skipped this run - see data/almanea-status.json)"
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
           node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"
@@ -66,6 +66,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy docs --project-name mobiles-maelumatii --branch main --commit-dirty=true
+      - name: Country freshness alarm (fails the run, not the publish)
+        # Deliberately after the deploy: a dark country must turn the run red
+        # without stopping the countries that do have fresh prices from shipping.
+        if: always()
+        run: node gate.mjs --countries
       - name: Amazon feed alarm (fails the run, not the publish)
         # Deliberately last: a dead Amazon feed must turn the run red, but must
         # not stop the Egypt collection that already deployed above.

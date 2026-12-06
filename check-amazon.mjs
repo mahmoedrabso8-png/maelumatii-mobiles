@@ -1,7 +1,9 @@
-// Amazon feed alarm. Runs last in the refresh workflow, after the deploy, so a
-// dead Amazon feed turns the run red without stopping the Egypt collection
-// from publishing. Before this, a dead Amazon feed and a healthy one produced
-// identical green runs.
+// Amazon feed alarm. Runs last in the refresh workflow, after the deploy. It
+// WARNS (annotation + step summary naming the cause and the age of the newest
+// file) and does not fail the job: the PA-API keys cannot be obtained on demand,
+// so a failing step would email the owner "All jobs have failed" twice a day for
+// a deploy that landed fine. Stale Amazon rows are already dated and tagged on
+// the site. Set AMAZON_ALARM_FATAL=1 to make it fail the run again.
 import fs from 'fs';
 import { amazonStatus, apiCause, MAX_AGE_H } from './lib/amazon.mjs';
 
@@ -29,12 +31,12 @@ if (a.stale) {
   const msg = `Amazon price feed is dead: newest Amazon file is ${a.newestFile || 'missing'}`
     + (ageH === null ? '' : ` at ${ageH.toFixed(0)}h old (limit ${MAX_AGE_H}h)`)
     + `. Cause: ${cause}.`;
-  console.error(`::error title=Amazon feed stale::${msg}`);
-  summary.push(`**FAIL: ${msg}**`);
+  console.log(`::warning title=Amazon feed stale::${msg}`);
+  summary.push(`**WARNING: ${msg}**`);
   summary.push('');
   summary.push('Every Amazon row on the site, and therefore every Saudi / UAE device page, is running on saved prices. Do not quote SA/AE numbers as current until this is fixed.');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
-  process.exit(1);
+  process.exit(process.env.AMAZON_ALARM_FATAL === '1' ? 1 : 0);
 }
 
 console.log(`amazon: ${a.offers} offers, newest ${a.newestFile} ${ageH.toFixed(1)}h old - OK`);

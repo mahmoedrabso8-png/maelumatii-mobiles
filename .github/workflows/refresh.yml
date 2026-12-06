@@ -74,10 +74,11 @@ jobs:
         # that matters. The daily scheduled run still goes red until it is fixed.
         if: always() && github.event_name == 'schedule'
         run: node gate.mjs --countries
-      - name: Amazon feed alarm (scheduled runs only, fails the run not the publish)
-        # Deliberately last: a dead Amazon feed must turn the run red, but must
-        # not stop the Egypt collection that already deployed above. Scheduled
-        # runs only, for the same reason as the country alarm above.
+      - name: Amazon feed alarm (warns, does not fail the run - PA-API keys not set)
+        # Deliberately last. Annotates the cause and the age of the newest Amazon
+        # file but does not fail the job: keys cannot be obtained on demand, so a
+        # red step would email the owner twice a day for a deploy that landed fine.
+        # Scheduled runs only. Set AMAZON_ALARM_FATAL=1 to make it fail again.
         if: always() && github.event_name == 'schedule'
         run: node check-amazon.mjs
       - name: Notify IndexNow

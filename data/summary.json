@@ -3,20 +3,20 @@
  "pages": 424,
  "brands": 11,
  "skippedOffers": 3130,
- "offers": 5688,
+ "offers": 5691,
  "byCountry": {
   "ae": 145,
-  "eg": 430,
-  "sa": 147,
+  "eg": 432,
+  "sa": 148,
   "kw": 4
  },
  "byStore": {
   "amazon_ae": 145,
   "amazon_eg": 25,
-  "almanea_sa": 25,
+  "almanea_sa": 26,
   "amazon_sa": 122,
-  "jumia_eg": 267,
-  "raya_eg": 41,
+  "jumia_eg": 268,
+  "raya_eg": 42,
   "twob_eg": 97,
   "xcite_kw": 4
  }

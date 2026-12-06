@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-06T13:26:18.254Z",
+ "updatedAt": "2026-12-06T13:33:18.501Z",
  "drops": [
   {
    "name": "آيفون 18 برو 2 تيرا",
@@ -56,6 +56,15 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-16-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
+   "name": "تيكنو كامون 50 256 جيجا",
+   "pct": 30.4,
+   "prev": "39,099",
+   "cur": "27,199",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D9%83%D8%A7%D9%85%D9%88%D9%86-50-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
    "name": "ريلمي C75 128 جيجا",
    "pct": 29.4,
    "prev": "13,390",
@@ -99,15 +108,6 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
-   "name": "تيكنو كامون 50 256 جيجا",
-   "pct": 28.4,
-   "prev": "39,099",
-   "cur": "27,999",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D9%83%D8%A7%D9%85%D9%88%D9%86-50-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "فيفو X300 FE 256 جيجا",
@@ -155,6 +155,15 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
+   "name": "ريلمي 15 256 جيجا",
+   "pct": 19,
+   "prev": "20,990",
+   "cur": "16,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-15-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
    "name": "آيفون 18 برو ماكس 1 تيرا",
    "pct": 15.8,
    "prev": "189,999",
@@ -171,15 +180,6 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
-   "name": "سامسونج A57 256 جيجا",
-   "pct": 13.5,
-   "prev": "1,849",
-   "cur": "1,599",
-   "sym": "ر.س",
-   "country": "السعودية",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a57-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
   }
  ]
 }

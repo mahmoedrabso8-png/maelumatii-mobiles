@@ -12,6 +12,11 @@ import { amazonStatus, apiCause } from './lib/amazon.mjs';
 // 2 December prices for five days with every run green.
 const COUNTRY_MAXH = 40;
 const CN = { eg: 'مصر (eg)', sa: 'السعودية (sa)', ae: 'الإمارات (ae)', kw: 'الكويت (kw)' };
+// Explicit list of countries with an ACTIVE collector. Never inferred from data/raw:
+// a file left behind by a dead collector would otherwise keep a country in the alarm forever.
+const ALARM = ['eg', 'sa', 'ae'];
+const EXCLUDED = { kw: 'no live source (xcite dropped 6 Dec 2026: 1 in-stock phone of 133 phone pages; rows kept as recorded prices with their dates)' };
+const logExcluded = () => { for (const [c, why] of Object.entries(EXCLUDED)) console.log(`${c}: excluded from the country alarm, ${why}`); };
 function countryFreshness() {
   const by = new Map();
   let files = 0;
@@ -37,8 +42,10 @@ function countryFreshness() {
 // the publish, so a dark country turns the run red without stopping Egypt (or
 // any other live country) from deploying. Same shape as check-amazon.mjs.
 if (process.argv.includes('--countries')) {
-  const { files, rows } = countryFreshness();
-  if (!rows.length) {
+  const { files, rows: allRows } = countryFreshness();
+  logExcluded();
+  const rows = allRows.filter(r => ALARM.includes(r.c));
+  if (!allRows.length) {
     console.error(`::error title=Country freshness::no country found in data/raw (${files} files read) - every country is dark`);
     process.exit(1);
   }
@@ -55,7 +62,7 @@ if (process.argv.includes('--countries')) {
   // A country that vanishes from the data entirely is the same silent gap as a
   // stale one, so the four countries we publish are expected by name.
   const seen = new Set(rows.map(r => r.c));
-  for (const c of Object.keys(CN)) {
+  for (const c of ALARM) {
     if (!seen.has(c)) { console.error(`::error title=Missing country prices::${CN[c]}: no offer at all in data/raw`); dark++; }
   }
   if (dark) console.error(`GATE FAIL: ${dark} country/countries with no price newer than ${COUNTRY_MAXH}h`);
@@ -88,7 +95,8 @@ try {
 
 // Per-country freshness, informational here. The alarm step after the deploy
 // fails the run on a dark country; this run only reports it.
-for (const { c, f, h } of countryFreshness().rows) {
+logExcluded();
+for (const { c, f, h } of countryFreshness().rows.filter(r => ALARM.includes(r.c))) {
   const label = CN[c] || c;
   console.log(`country ${label}: newest price ${h.toFixed(1)}h old (data/raw/${f})${h > COUNTRY_MAXH ? ' - STALE, the country alarm will fail this run' : ''}`);
 }

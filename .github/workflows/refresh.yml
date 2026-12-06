@@ -38,7 +38,6 @@ jobs:
           ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true
           ONLY=raya TAG=raya node collect.mjs || true
           ONLY=twob TAG=twob TWOB_PAGES=6 node collect.mjs || true
-          ONLY=xcite TAG=xcite node collect.mjs || echo "xcite exited $? (Kuwait source failed - see the country freshness alarm)"
           node collect-almanea.mjs || echo "almanea exited $? (Saudi source skipped this run - see data/almanea-status.json)"
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
           node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"

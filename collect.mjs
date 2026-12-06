@@ -70,17 +70,26 @@ async function raya(){
   }
 }
 async function xcite(){
-  let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.xcite_kw=st;
+  let st={pages:0,ok:0,offers:0,skipped:{preorder:0,accessory:0,nostock:0,noprice:0,unknown:0},errors:[]}; report.stores.xcite_kw=st;
   let urls=[]; try{ urls=JSON.parse(fs.readFileSync('data/xcite_urls.json','utf8')); }catch{}
   for(const u of urls){
-    if(/pre-order|pre-booking/i.test(u)) continue;
+    if(/pre-?order|pre-?booking/i.test(u)){ st.skipped.preorder++; continue; }
     const r=await politeGet(u,{delay:3000,lang:'en'}); st.pages++;
     if(!r.ok){ st.errors.push(`${u.slice(-40)}:${r.status||r.skipped||r.error}`); continue; } st.ok++;
     const x=r.text; const g=re=>(x.match(re)||[])[1];
-    const title=unesc(g(/itemProp="name"[^>]*content="([^"]+)/)||''); const price=parseFloat(g(/itemProp="price" content="([^"]+)/)); const cur=g(/itemProp="priceCurrency" content="([^"]+)/);
-    const avail=g(/itemProp="availability" (?:href|content)="([^"]+)/)||''; const img=g(/itemProp="image" content="\[?&quot;([^&"]+)/);
-    if(!title||!(price>0)||cur!=='KWD'||!/InStock/.test(avail)) continue;
-    offers.push({store:'اكسايت',storeId:'xcite',country:'kw',currency:'KWD',title,url:u,price,oldPrice:null,image:img||null}); st.offers++;
+    // The product JSON on the page is authoritative about what the item is; the
+    // URL slug is not. Only the phone product type may enter the file, so an
+    // accessory can never appear again even if a future URL list contains one.
+    const nd=g(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+    let p=null; if(nd){ try{ p=JSON.parse(nd).props.pageProps.meta.product; }catch{} }
+    if(!p){ st.skipped.unknown++; continue; }
+    if(p.productType!=='product-type-phones-final'){ st.skipped.accessory++; continue; }
+    if(p.status!=='InStock'){ st.skipped.nostock++; continue; }
+    const price=+(p.price&&p.price.value); const cur=p.price&&p.price.currency;
+    if(!(price>0)||cur!=='KWD'){ st.skipped.noprice++; continue; }
+    const title=unesc(String(p.name||'')).replace(/\s+/g,' ').trim();
+    if(!title){ st.skipped.unknown++; continue; }
+    offers.push({store:'اكسايت',storeId:'xcite',country:'kw',currency:'KWD',title,url:u,price,oldPrice:null,image:null}); st.offers++;
   }
 }
 const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
@@ -131,7 +140,45 @@ const jobs={jumia,raya,twob,xcite};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');
-if(!offers.length){ console.log('0 offers, keeping previous file for',tag); process.exit(0); }
-try{const old=JSON.parse(fs.readFileSync(`data/raw/${tag}.json`,'utf8')).offers.length; if(offers.length<old*0.7){console.log('partial collect',offers.length,'<',old,'keeping previous for',tag);process.exit(0);}}catch{}
-fs.writeFileSync(`data/raw/${tag}.json`,JSON.stringify({fetchedAt:new Date().toISOString(),offers,report}));
+// ---- write guard -----------------------------------------------------------
+// An errored pass is not a smaller pass: it is refused and the previous file is
+// kept. A complete pass that is simply smaller IS written - a guard that refuses
+// every smaller pass freezes the country forever and hides a dead source instead
+// of protecting data. The previous file is backed up and the drop is logged.
+const errs=[]; let pages=0, unparsed=0;
+for(const [k,s] of Object.entries(report.stores)){
+  for(const e of (s.errors||[])) errs.push(`${k}:${e}`);
+  pages+=(s.pages||0);
+  unparsed+=(s.skipped&&s.skipped.unknown)||0;
+}
+if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); process.exit(0); }
+// A partial pass is refused: page errors, or pages that answered but carried no
+// product data, above 10% of the pages attempted. A smaller but complete pass is
+// written below - freezing a country forever is not protecting data.
+const partial=unparsed>Math.max(0,pages*0.1);
+if(errs.length||partial){
+  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data), keeping previous file`);
+  for(const e of errs.slice(0,5)) console.log(`  error: ${e}`);
+  process.exit(0);
+}
+const outPath=`data/raw/${tag}.json`;
+let prev=null; try{ prev=JSON.parse(fs.readFileSync(outPath,'utf8')); }catch{}
+if(prev){
+  const prevUrls=new Set((prev.offers||[]).map(o=>o.url));
+  const nowUrls=new Set(offers.map(o=>o.url));
+  const dropped=(prev.offers||[]).filter(o=>!nowUrls.has(o.url));
+  const added=offers.filter(o=>!prevUrls.has(o.url));
+  if(dropped.length||added.length){
+    const bdir='data/backup'; fs.mkdirSync(bdir,{recursive:true});
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+    const bpath=`${bdir}/${tag}-${stamp}.json`;
+    fs.writeFileSync(bpath,JSON.stringify(prev));
+    const kept=fs.readdirSync(bdir).filter(f=>f.startsWith(tag+'-')).sort();
+    for(const f of kept.slice(0,Math.max(0,kept.length-5))) fs.unlinkSync(`${bdir}/${f}`);
+    console.log(`::warning title=${tag} pass changed::${(prev.offers||[]).length} -> ${offers.length} offers (dropped ${dropped.length}, added ${added.length}). Previous file backed up to ${bpath}`);
+    for(const o of dropped.slice(0,10)) console.log(`  dropped: ${o.title} (${o.price} ${o.currency}) ${o.url}`);
+    if(dropped.length>10) console.log(`  ... and ${dropped.length-10} more dropped`);
+  }
+}
+fs.writeFileSync(outPath,JSON.stringify({fetchedAt:new Date().toISOString(),offers,report}));
 console.log(JSON.stringify(report,null,1), 'total', offers.length);

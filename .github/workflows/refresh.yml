@@ -66,15 +66,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy docs --project-name mobiles-maelumatii --branch main --commit-dirty=true
-      - name: Country freshness alarm (fails the run, not the publish)
+      - name: Country freshness alarm (scheduled runs only, fails the run not the publish)
         # Deliberately after the deploy: a dark country must turn the run red
         # without stopping the countries that do have fresh prices from shipping.
-        if: always()
+        # Scheduled runs only: a push run does not collect, so it has nothing to
+        # alarm about, and a red push run emails the owner "All jobs have failed"
+        # for a deploy that landed fine. That teaches him to ignore the one email
+        # that matters. The daily scheduled run still goes red until it is fixed.
+        if: always() && github.event_name == 'schedule'
         run: node gate.mjs --countries
-      - name: Amazon feed alarm (fails the run, not the publish)
+      - name: Amazon feed alarm (scheduled runs only, fails the run not the publish)
         # Deliberately last: a dead Amazon feed must turn the run red, but must
-        # not stop the Egypt collection that already deployed above.
-        if: always()
+        # not stop the Egypt collection that already deployed above. Scheduled
+        # runs only, for the same reason as the country alarm above.
+        if: always() && github.event_name == 'schedule'
         run: node check-amazon.mjs
       - name: Notify IndexNow
         if: steps.chk.outputs.skip != 'true'

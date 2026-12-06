@@ -142,6 +142,12 @@ function chart(arr,c){
 }
 
 const dAr=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'UTC'});
+// A headline "lowest price" is only allowed for a row collected today (Cairo day).
+// Anything older is quoted as the last recorded price, with its own date inline.
+const DAYK=ts=>new Date(ts||fetchedAt).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const isToday=o=>DAYK(o.fetchedAt||fetchedAt)===new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const dLab=o=>new Date(o.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'});
+let STRIP_PAGES=0, STRIP_OLD=0;
 const daysAr=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?n+' أيام':n+' يوم';
 function histStat(arr){
   const cut=new Date(today+'T00:00:00Z'); cut.setUTCDate(cut.getUTCDate()-29);
@@ -177,13 +183,15 @@ function needBlock(d,nm,b){
   const pts=[];
   const cs=d.countries.filter(c=>FR(d,c).length);
   for(const c of cs){const arr=FR(d,c);const lo=arr[0],hi=arr[arr.length-1];
-    pts.push(`أقل سعر في ${CUR[c].name} هو ${fmt(lo.price)} ${CUR[c].sym} من ${esc(lo.store)}${MKT(lo)}`+(arr.length>1&&hi.price>lo.price?` وأغلى عرض ${fmt(hi.price)} ${CUR[c].sym} من ${esc(hi.store)}، بفرق ${Math.round((hi.price-lo.price)/hi.price*100)}%.`:'، ومتجر واحد بس بيعرضه حاليا.'));}
+    const lead=isToday(lo)?`أقل سعر في ${CUR[c].name} هو ${fmt(lo.price)} ${CUR[c].sym} من ${esc(lo.store)}${MKT(lo)}`:`آخر سعر مسجل في ${CUR[c].name}: ${fmt(lo.price)} ${CUR[c].sym} من ${esc(lo.store)}${MKT(lo)} · ${dLab(lo)}`;
+    pts.push(lead+(arr.length>1&&hi.price>lo.price?` وأغلى عرض ${fmt(hi.price)} ${CUR[c].sym} من ${esc(hi.store)}، بفرق ${Math.round((hi.price-lo.price)/hi.price*100)}%.`:'، ومتجر واحد بس بيعرضه.'));}
   const c0=cs[0];
   if(!c0) pts.push('مفيش سعر مسجل لسه للموديل ده في المتاجر اللي بنتابعها، فمبنحسبش مقارنات سعر له.');
   if(c0){const mine=FR(d,c0)[0].price; const same=list.filter(x=>x.model.brand===d.model.brand&&x.key!==d.key&&x.model.key!==d.model.key); const sim=same.filter(x=>FR(x,c0).length&&Math.abs(FR(x,c0)[0].price-mine)/mine<=0.15);
     if(sim.length)pts.push(`موبايلات ${esc(b.ar)} قريبة في السعر (±15%) في ${CUR[c0].name}: ${sim.slice(0,3).map(x=>`<a href="${x.url}">${esc(devName(x))}</a>`).join('، ')}`);
     const all=list.filter(x=>FR(x,c0).length).map(x=>FR(x,c0)[0].price).sort((a,b)=>a-b); const rank=all.filter(p=>p<=mine).length; { const pc=rank/all.length; pts.push(pc<=0.25?`ده من أقل أسعار الموبايلات اللي عندنا لها سعر محدث في ${CUR[c0].name}`:pc>=0.75?`ده من أعلى أسعار الموبايلات اللي عندنا لها سعر محدث في ${CUR[c0].name}`:`سعره في منتصف أسعار الموبايلات اللي عندنا لها سعر محدث في ${CUR[c0].name}`); }}
-  const faq=c0?[[`كام سعر ${nm}؟`,`أقل سعر لـ${nm} حاليا ${fmt(FR(d,c0)[0].price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${FR(d,c0)[0].store}${MKTT(FR(d,c0)[0])}.`]]:[];
+  const f0=c0?FR(d,c0)[0]:null;
+  const faq=c0?[[`كام سعر ${nm}؟`,isToday(f0)?`أقل سعر لـ${nm} حاليا ${fmt(f0.price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${f0.store}${MKTT(f0)}.`:`آخر سعر مسجل لـ${nm} هو ${fmt(f0.price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${f0.store}${MKTT(f0)} · ${dLab(f0)}.`]]:[];
   return `<h2>اللي لازم تعرفه عن ${esc(nm)}</h2><div class="card"><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul><p class="note">الكلام ده محسوب من الأسعار اللي عندنا، مش رأي.</p></div>`+(faq.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})}</script>`:'');
 }
 import {loadSpecs,rows as specRows} from './lib/specnorm.mjs';
@@ -199,13 +207,13 @@ for(const d of list){
   const liveC=d.countries.filter(c=>d.by[c][0].state!=='stale'); const cnames=(liveC.length?liveC:d.countries).map(c=>CUR[c].name).join(' و');
   const {c:lc,o:lo}=lowest(d);
   const title=`سعر ${nm.replace(/ايفون/g,'آيفون')} في ${cnames} اليوم | ${SITE}`;
-  const desc=`سعر ${nm.replace(/ايفون/g,'آيفون')} في ${cnames}: ${lo.state==='fresh'?'أقل سعر':'آخر سعر معروف'} ${fmt(lo.price)} ${CUR[lc].sym} من ${lo.store}${MKTT(lo)}. قارن الأسعار بين المتاجر وشوف تاريخ السعر والمواصفات.`;
+  const desc=`سعر ${nm.replace(/ايفون/g,'آيفون')} في ${cnames}: ${isToday(lo)?'أقل سعر':'آخر سعر مسجل'} ${fmt(lo.price)} ${CUR[lc].sym} من ${lo.store}${MKTT(lo)}${isToday(lo)?'':' · '+dLab(lo)}. قارن الأسعار بين المتاجر وشوف تاريخ السعر والمواصفات.`;
   const others=list.filter(x=>x.model.key===d.model.key&&x.key!==d.key);
   const rel=list.filter(x=>x.model.brand===d.model.brand&&x.model.key!==d.model.key).slice(0,8);
   const alts3=list.filter(x=>x.model.brand!==d.model.brand&&x.by[lc]&&lo.price>0&&Math.abs(x.by[lc][0].price-lo.price)/lo.price<=0.25).sort((a,b)=>Math.abs(a.by[lc][0].price-lo.price)-Math.abs(b.by[lc][0].price-lo.price)).slice(0,3);
   const firstTab=liveC[0]||d.countries[0];
   const h1Map=Object.fromEntries(d.countries.map(c=>[c,`سعر ${nm.replace(/ايفون/g,'آيفون')} في ${CUR[c].name}`]));
-  const best=d.countries.map(c=>{const o=d.by[c][0]; const isFirst=c===firstTab; return `<div class="best${isFirst?' active-cc':''}" data-cc="${c}"><div class="l">${CUR[c].flag} أقل سعر في ${CUR[c].name}</div><div class="pr">${fmt(o.price)} ${CUR[c].sym}</div><div class="st-nm">من <b>${esc(o.store)}</b>${MKT(o)}</div><a class="${isFirst?'btn-buy':'btn-sec'}" href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">شوف العرض في ${esc(o.store)}</a></div>`;}).join('');
+  const best=d.countries.map(c=>{const o=d.by[c][0]; const isFirst=c===firstTab; const tday=isToday(o); return `<div class="best${isFirst?' active-cc':''}" data-cc="${c}"><div class="l">${CUR[c].flag} ${tday?'أقل سعر في':'آخر سعر مسجل في'} ${CUR[c].name}</div><div class="pr">${fmt(o.price)} ${CUR[c].sym}</div><div class="st-nm">من <b>${esc(o.store)}</b>${MKT(o)}${tday?'':' · '+dLab(o)}</div><a class="${isFirst?'btn-buy':'btn-sec'}" href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">شوف العرض في ${esc(o.store)}</a></div>`;}).join('');
   const stc=d.countries.filter(c=>d.by[c][0].state==='stale'); const stl2=d.countries.flatMap(c=>d.by[c].filter(o=>o.state==='stale').slice(0,1)).map(o=>[o,d.countries.find(c=>d.by[c].includes(o))]); const staleRow=stl2.length?`<p class="note" style="margin:10px 0;font-size:.85em">متاجر تانية بتوفر الموديل (السعر والتوفر عند المتجر): ${stl2.map(([o,c])=>`<a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">${esc(o.store)} ${CUR[c].name}</a>`).join(' · ')}</p>`:'';
   const noonL=NOON[d.key]; const ext=extBtns(d); const noonBlock=ext.length?`<div class="card" style="margin-top:12px"><b>شوف السعر في متاجر أخرى:</b><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${ext.join('')}</div></div>`:'';
   const tbl=c=>`<table data-c="${c}"${c!==firstTab?' style="display:none"':''}><caption style="text-align:right;font-weight:700;padding:4px 0">الأسعار في ${CUR[c].name}</caption><thead><tr><th>المتجر</th><th>السعر</th><th>الرابط</th></tr></thead><tbody>${d.by[c].map((o,i)=>`<tr${i===0&&o.state==='fresh'?' class="lo"':''}${o.state==='stale'?' style="opacity:.82"':''}><td>${esc(o.store)}${MKT(o)}${/pre-order/i.test(o.url)?' <b class="stl">طلب مسبق</b>':''}${o.state==='recheck'?' <b class="stl">'+STL.recheck+'</b>':''}${o.state==='stale'?' <span class="note">(مسجل)</span>':''}<br><span class="note">بتاريخ ${new Date(o.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})}</span></td><td>${fmt(o.price)+' '+CUR[c].sym}${o.state!=='stale'&&o.oldPrice&&o.oldPrice>o.price?` <small class="note"><s>${fmt(o.oldPrice)}</s></small>`:''}</td><td><a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">افتح</a></td></tr>`).join('')}</tbody></table>`;
@@ -218,7 +226,13 @@ for(const d of list){
   const loDate=new Date(lo.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'});
   const frN=d.best.filter(o=>o.state==='fresh').length;
   const ccSummaries={}; const gsbMap={}; const buyMap={};
-  for(const c of d.countries){ const oc=d.by[c][0]; const cfr=d.by[c].filter(x=>x.state==='fresh').length; ccSummaries[c]=oc.state==='fresh'?`أقل سعر محدث لـ${nm} في ${CUR[c].name} هو ${fmt(oc.price)} ${CUR[c].sym} من ${oc.store}${MKTT(oc)}${cfr>1?` (${cfr} عروض متاحة للمقارنة)`:''}.`:`أقل سعر في ${CUR[c].name} لـ${nm} هو ${fmt(oc.price)} ${CUR[c].sym} من ${oc.store}${MKTT(oc)}. تأكد من السعر الحالي في صفحة المتجر.`; gsbMap[c]=`${fmt(oc.price)} ${CUR[c].sym} · ${oc.store}${MKTT(oc)}`; buyMap[c]={url:oc.url,store:oc.store}; }
+  for(const c of d.countries){ const oc=d.by[c][0]; const cfr=d.by[c].filter(x=>x.state==='fresh').length; const tday=isToday(oc);
+    ccSummaries[c]=tday
+      ? `أقل سعر محدث لـ${nm} في ${CUR[c].name} هو ${fmt(oc.price)} ${CUR[c].sym} من ${oc.store}${MKTT(oc)}${cfr>1?` (${cfr} عروض متاحة للمقارنة)`:''}.`
+      : `آخر سعر مسجل في ${CUR[c].name}: ${fmt(oc.price)} ${CUR[c].sym} من ${oc.store}${MKTT(oc)} · ${dLab(oc)}.`;
+    if(!tday) STRIP_OLD++;
+    gsbMap[c]=`${fmt(oc.price)} ${CUR[c].sym} · ${oc.store}${MKTT(oc)}${tday?'':' · '+dLab(oc)}`; buyMap[c]={url:oc.url,store:oc.store}; }
+  if(Object.keys(ccSummaries).some(c=>ccSummaries[c].startsWith('آخر سعر مسجل'))) STRIP_PAGES++;
   const GVB=`<div class="gvb" data-summaries="${esc(JSON.stringify(ccSummaries))}"><div class="gvb-top"><span class="gvb-label">خلاصة سريعة</span><span class="note">تحديث ${loDate}</span></div><p class="gvb-sum">${esc(ccSummaries[lc])}</p><div class="gvb-actions"><a class="btn-sec" href="#prices">قارن الأسعار في المتاجر</a></div></div>`;
   const GSB=`<div class="gsb" data-gsb="${esc(JSON.stringify(gsbMap))}" data-buy="${esc(JSON.stringify(buyMap))}"><div><div class="n">${esc(nm)}</div><div class="p">${esc(gsbMap[lc])}</div></div><div style="display:flex;gap:6px"><a class="b buy" href="${esc(lo.url)}" target="_blank" rel="nofollow sponsored noopener">شوف ${esc(lo.store)}</a><a class="b" href="#prices">الأسعار</a></div></div>`;
   const freshPrimary=d.best.filter(o=>o.state==='fresh'&&o.currency===CUR[lc].code);
@@ -631,12 +645,12 @@ fs.writeFileSync(path.join(OUT,'search-index.json'),JSON.stringify(sidx));
       pubDate: new Date(fetchedAt).toUTCString(),
     });
   }
-  for (const d of list.filter(x => lowest(x).o.state === 'fresh').slice(0, 20)) {
+  for (const d of list.filter(x => isToday(lowest(x).o)).slice(0, 20)) {
     const { c, o } = lowest(d);
     rssEntries.push({
       title: `سعر ${devName(d).replace(/ايفون/g, 'آيفون')} اليوم: ${fmt(o.price)} ${CUR[c].sym} (${CUR[c].name})`,
       link: urlOf(d.url),
-      desc: `أقل سعر متاح الآن لـ${devName(d)} في ${CUR[c].name} هو ${fmt(o.price)} ${CUR[c].sym} من ${o.store}.`,
+      desc: `أقل سعر مسجل اليوم لـ${devName(d)} في ${CUR[c].name} هو ${fmt(o.price)} ${CUR[c].sym} من ${o.store}.`,
       pubDate: new Date(o.fetchedAt || fetchedAt).toUTCString(),
     });
   }
@@ -657,6 +671,7 @@ fs.writeFileSync(path.join(OUT,'sw.js'),`const C='mob-v1';self.addEventListener(
 fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n`);
 fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>MaelumatiiBot</title><body style="font-family:sans-serif;max-width:600px;margin:40px auto"><h1>MaelumatiiBot</h1><p>زاحف أسعار موبايلات بيقرأ صفحات المنتجات العامة بس، بيحترم robots.txt وبيسيب فاصل 3 ثواني على الأقل بين الطلبات لكل موقع، وبيتشغل كام مرة في اليوم بالكتير.</p></body></html>`);
 const summary={devices:list.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};
+console.log(`strip: ${STRIP_PAGES} product pages now lead with آخر سعر مسجل instead of أقل سعر (${STRIP_OLD} country strips)`);
 for(const d of list){ for(const o of d.best){ summary.byCountry[o.country]=(summary.byCountry[o.country]||0)+1; summary.byStore[o.storeId+'_'+o.country]=(summary.byStore[o.storeId+'_'+o.country]||0)+1; } }
 fs.writeFileSync('data/summary.json',JSON.stringify(summary,null,1));
 console.log(JSON.stringify(summary,null,1)); console.log(list.slice(0,10).map(d=>devName(d)+' '+d.demand.toFixed(0)+' '+d.countries).join('\n'));

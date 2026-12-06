@@ -1,14 +1,185 @@
 {
- "updatedAt": "2026-12-06T08:48:41.897Z",
+ "updatedAt": "2026-12-06T12:07:29.088Z",
  "drops": [
   {
-   "name": "سامسونج S26 FE 256 جيجا",
-   "pct": 3.3,
-   "prev": "40,541",
-   "cur": "39,190",
+   "name": "آيفون 18 برو 2 تيرا",
+   "pct": 39.1,
+   "prev": "303,799",
+   "cur": "185,000",
    "sym": "ج.م",
    "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-fe-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-2-%D8%AA%D9%8A%D8%B1%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 17 برو 256 جيجا",
+   "pct": 37,
+   "prev": "38,799",
+   "cur": "24,444",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-17-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 15 برو 512 جيجا",
+   "pct": 36.8,
+   "prev": "40,299",
+   "cur": "25,467",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "انفنكس نوت 60 256 جيجا",
+   "pct": 35.8,
+   "prev": "31,599",
+   "cur": "20,290",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%86%D9%88%D8%AA-60-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "آيفون 18 برو ماكس 512 جيجا",
+   "pct": 34.4,
+   "prev": "205,399",
+   "cur": "134,666",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "آيفون 16 بلس 256 جيجا",
+   "pct": 31.3,
+   "prev": "113,499",
+   "cur": "77,990",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-16-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريلمي C75 128 جيجا",
+   "pct": 29.4,
+   "prev": "13,390",
+   "cur": "9,449",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-c75-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو a7 برو 128 جيجا",
+   "pct": 29.3,
+   "prev": "35,299",
+   "cur": "24,949",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a7-%D8%A8%D8%B1%D9%88-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو a7 برو 256 جيجا",
+   "pct": 29.3,
+   "prev": "38,099",
+   "cur": "26,949",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a7-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج S25 الترا 1 تيرا",
+   "pct": 29.2,
+   "prev": "119,999",
+   "cur": "84,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s25-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7-1-%D8%AA%D9%8A%D8%B1%D8%A7/"
+  },
+  {
+   "name": "آيفون 18 برو ماكس 256 جيجا",
+   "pct": 28.4,
+   "prev": "163,499",
+   "cur": "116,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "تيكنو كامون 50 256 جيجا",
+   "pct": 28.4,
+   "prev": "39,099",
+   "cur": "27,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D9%83%D8%A7%D9%85%D9%88%D9%86-50-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "فيفو X300 FE 256 جيجا",
+   "pct": 27.7,
+   "prev": "73,349",
+   "cur": "52,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%81%D9%8A%D9%81%D9%88-x300-fe-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريلمي C75 256 جيجا",
+   "pct": 26.5,
+   "prev": "13,990",
+   "cur": "10,289",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-c75-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "تيكنو سبارك 50 128 جيجا",
+   "pct": 26.4,
+   "prev": "13,999",
+   "cur": "10,299",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%AA%D9%8A%D9%83%D9%86%D9%88-%D8%B3%D8%A8%D8%A7%D8%B1%D9%83-50-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "شاومي 17T برو 512 جيجا",
+   "pct": 26.4,
+   "prev": "74,749",
+   "cur": "54,990",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B4%D8%A7%D9%88%D9%85%D9%8A-17t-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 15 128 جيجا",
+   "pct": 19.4,
+   "prev": "20,350",
+   "cur": "16,398",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "آيفون 18 برو ماكس 1 تيرا",
+   "pct": 15.8,
+   "prev": "189,999",
+   "cur": "159,990",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-18-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-1-%D8%AA%D9%8A%D8%B1%D8%A7/"
+  },
+  {
+   "name": "اوبو رينو 15 F 256 جيجا",
+   "pct": 14.4,
+   "prev": "30,853",
+   "cur": "26,405",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "سامسونج A57 256 جيجا",
+   "pct": 12.5,
+   "prev": "34,000",
+   "cur": "29,750",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a57-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

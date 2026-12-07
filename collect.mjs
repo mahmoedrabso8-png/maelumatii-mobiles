@@ -93,12 +93,23 @@ async function xcite(){
   }
 }
 const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
+// One retry per page on a transport error or a 5xx, same polite delay. robots skips and 4xx are not retried.
+const RETRIES={n:0};
+async function getRetry(url,opts){
+  let r=await politeGet(url,opts);
+  if(!r.ok&&!r.skipped&&(r.status===0||r.status>=500)){ RETRIES.n++; console.log(`retry: ${url.slice(0,90)} (${r.status||r.error})`); r=await politeGet(url,opts); }
+  return r;
+}
 async function amazon(cc,host,cur){
-  const key='amazon_'+cc; let st={pages:0,ok:0,offers:0,errors:[]}; report.stores[key]=st; const seen=new Set();
+  const key='amazon_'+cc; let st={pages:0,ok:0,offers:0,skipped:{unknown:0,blocked:0},errors:[]}; report.stores[key]=st; const seen=new Set();
   const PART=process.env.AQ_PART?+process.env.AQ_PART:null; for(const q of AQ.filter((_,i)=>PART===null||i%3===PART)){
-    const r=await politeGet(`https://www.${host}/s?k=${encodeURIComponent(q)}`,{delay:3500,lang:'ar'}); st.pages++;
+    const r=await getRetry(`https://www.${host}/s?k=${encodeURIComponent(q)}`,{delay:3500,lang:'ar'}); st.pages++;
     if(!r.ok){ st.errors.push(`${q}:${r.status||r.skipped||r.error}`); if(st.errors.length>4) break; continue; } st.ok++;
     const parts=r.text.split(/<div[^>]+data-asin="(B[0-9A-Z]{9})"/);
+    // A block/captcha page answers 200 with no result cards. Count it as a page with no
+    // product data so the write guard refuses the pass instead of committing an empty set.
+    if(/validateCaptcha|Type the characters you see|Enter the characters you see|api-services-support@amazon|automated access/i.test(r.text)){ st.skipped.blocked++; st.skipped.unknown++; continue; }
+    if(parts.length<3 || !/a-price-whole">[0-9,]+/.test(r.text)){ st.skipped.unknown++; continue; }
     for(let i=1;i<parts.length;i+=2){
       const asin=parts[i]; if(seen.has(asin)) continue; const b=parts[i+1];
       const t=(b.match(/<h2[^>]*aria-label="([^"]+)"/)||[])[1]; const p=(b.match(/a-price-whole">([0-9,]+)/)||[])[1];
@@ -135,8 +146,10 @@ async function twob(){
     if(!added) break;
   }
 }
-const only=(process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','twob','xcite']).filter(k=>!/^amazon/.test(k)); // Amazon scraping disabled; use official PA-API in paapi.mjs
-const jobs={jumia,raya,twob,xcite};
+// Amazon search-page scraping was re-enabled by the owner's decision on 7 December 2026 (he accepted the
+// affiliate-account risk). paapi.mjs stays the preferred path whenever PA-API keys exist.
+const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','twob','xcite','amazon_eg','amazon_ae','amazon_sa'];
+const jobs={jumia,raya,twob,xcite,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');
@@ -145,19 +158,23 @@ const tag=process.env.TAG||only.join('+');
 // kept. A complete pass that is simply smaller IS written - a guard that refuses
 // every smaller pass freezes the country forever and hides a dead source instead
 // of protecting data. The previous file is backed up and the drop is logged.
-const errs=[]; let pages=0, unparsed=0;
+const errs=[]; let pages=0, unparsed=0, blocked=0;
 for(const [k,s] of Object.entries(report.stores)){
   for(const e of (s.errors||[])) errs.push(`${k}:${e}`);
   pages+=(s.pages||0);
   unparsed+=(s.skipped&&s.skipped.unknown)||0;
+  blocked+=(s.skipped&&s.skipped.blocked)||0;
 }
 if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); process.exit(0); }
 // A partial pass is refused: page errors, or pages that answered but carried no
 // product data, above 10% of the pages attempted. A smaller but complete pass is
 // written below - freezing a country forever is not protecting data.
-const partial=unparsed>Math.max(0,pages*0.1);
-if(errs.length||partial){
-  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data), keeping previous file`);
+// Page errors (after the one retry) and pages with no product data are each tolerated up to
+// 10% of attempted pages. A block/captcha page is never tolerated: the file is refused.
+const lim=Math.max(0,pages*0.1);
+const partial=unparsed>lim||errs.length>lim||blocked>0;
+if(partial){
+  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data, ${blocked} block pages; retries used: ${RETRIES.n}), keeping previous file`);
   for(const e of errs.slice(0,5)) console.log(`  error: ${e}`);
   process.exit(0);
 }

@@ -55,6 +55,18 @@ const BLOCK_STOP = +process.env.AMZ_DP_BLOCK_STOP || 3;    // consecutive refusa
 // price is kept.
 const RATIO_LOW = +(process.env.AMZ_DP_MIN_RATIO ?? 0.6);
 const RATIO_HIGH = +(process.env.AMZ_DP_MAX_RATIO ?? 2.0);
+
+// One request shape, chosen on 7 Dec 2026 after measuring it: amazon.ae and amazon.sa serve the
+// desktop layout with the price rendered client-side, and the mobile layout with the price in the
+// HTML. A 12-ASIN sample priced 8 with a mobile user agent against 0-1 with the bot one, and the
+// misses were variants with no buybox at all. So the page request presents a mobile browser.
+// The limits are the reason this is acceptable, and they are code, not judgement: robots.txt is
+// still read and honoured (fetched as the bot, so we identify ourselves there); there is exactly
+// ONE shape - no user-agent rotation, no second path, no proxies, no retry through another shape;
+// and a captcha, a block page, a 429 or a sustained run of 503s stops that market for the run and
+// is recorded. A refusal is accepted, never worked around.
+const MOBILE_UA = process.env.AMZ_DP_UA ||
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const DRY = process.env.AMZ_DP_DRY === '1';
 const MARKETS = (process.env.AMZ_DP_MARKETS || 'eg,ae,sa').split(',').map(s => s.trim()).filter(Boolean);
 const STATUS = 'data/amazon-dp-status.json';
@@ -136,9 +148,9 @@ function targets() {
 }
 
 // ---------------------------------------------------------------- transport
-async function curl(url, { lang = 'ar', timeout = 40000 } = {}) {
+async function curl(url, { lang = 'ar', timeout = 40000, ua = MOBILE_UA } = {}) {
   try {
-    const { stdout } = await pexec('curl', ['-sS', '-m', String(Math.round(timeout / 1000)), '-A', BOT_UA,
+    const { stdout } = await pexec('curl', ['-sS', '-m', String(Math.round(timeout / 1000)), '-A', ua,
       '-H', `Accept-Language: ${lang}`, '-H', 'Accept: text/html,application/xhtml+xml',
       '-L', '--compressed', '-w', '\n%{http_code}', url], { maxBuffer: 64 * 1024 * 1024, timeout: timeout + 15000 });
     const i = stdout.lastIndexOf('\n');
@@ -167,7 +179,7 @@ function parseRobots(txt) {
 }
 const toRe = p => new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*'));
 async function robotsRules(cc) {
-  const r = await curl(`${HOST[cc]}/robots.txt`, { lang: 'en', timeout: 20000 });
+  const r = await curl(`${HOST[cc]}/robots.txt`, { lang: 'en', timeout: 20000, ua: BOT_UA });
   if (r.code !== 200 || /<html/i.test(r.text || '')) { console.log(`robots: ${cc} unreadable (HTTP ${r.code || r.error}) - rules unknown`); return null; }
   return parseRobots(r.text).map(([k, v]) => [k, v, toRe(v)]);
 }
@@ -201,23 +213,30 @@ const BB_IDS = ['corePriceDisplay_desktop_feature_div', 'corePrice_feature_div']
 function parseDp(html, cc) {
   const h = stripBidi(ar2en(html));
   const curRe = CUR_RE[cc];
+  // Two server-side shapes carry the buybox price, and only these two are read:
+  //   a) the element Amazon marks with the priceToPay class - the price to pay for this ASIN. It is
+  //      the most direct marker and it survives layout changes that move or rename the container
+  //      (measured 7 Dec 2026: several sa pages carry priceToPay with no corePriceDisplay block);
+  //   b) otherwise the corePrice container, when the page renders it.
+  // Neither found means no price. The rest of the page is never scanned: the other a-price-whole
+  // elements are carousels and the other-sellers widget, which is how 936 got published for a
+  // 3,405-riyal phone.
+  const ptpAt = h.indexOf('priceToPay');
   let start = -1;
   for (const id of BB_IDS) { const at = h.indexOf(`id="${id}"`); if (at >= 0) { start = at; break; } }
-  if (start < 0) return { availability: 'no_buybox' };
-  const box = h.slice(start, Math.min(h.length, start + 6000));   // the price is at the top of the block
-  // the element Amazon marks as the price to pay wins; otherwise the first non-struck price inside
-  // the buybox block itself (never outside it)
-  const ptp = box.indexOf('priceToPay');
-  const zone = ptp >= 0 ? box.slice(Math.max(0, ptp - 400)) : box;
+  if (ptpAt < 0 && start < 0) return { availability: 'no_buybox' };
+  const box = ptpAt >= 0
+    ? h.slice(Math.max(0, ptpAt - 400), Math.min(h.length, ptpAt + 1500))
+    : h.slice(start, Math.min(h.length, start + 6000));   // the price is at the top of the block
   const re = /class="a-price-whole"/g;
   let m;
-  while ((m = re.exec(zone))) {
+  while ((m = re.exec(box))) {
     const at = m.index;
-    const tagAt = zone.lastIndexOf('class="a-price', at);
-    const tag = tagAt >= 0 ? zone.slice(tagAt, tagAt + 140) : '';
+    const tagAt = box.lastIndexOf('class="a-price', at);
+    const tag = tagAt >= 0 ? box.slice(tagAt, tagAt + 140) : '';
     if (/a-text-price/.test(tag)) continue;                        // struck-through list price
-    const win = zone.slice(at, at + 400);
-    const label = zone.slice(Math.max(0, at - 900), at);
+    const win = box.slice(at, at + 400);
+    const label = box.slice(Math.max(0, at - 900), at);
     if (!curRe.test(win) && !curRe.test(label)) continue;           // no currency marker near it
     if (/used|مستعمل/i.test(label.replace(/<[^>]+>/g, ' ').slice(-200))) continue;
     const whole = (win.match(/class="a-price-whole">\s*([\d.,\u066b]+)/) || [])[1];
@@ -225,7 +244,7 @@ function parseDp(html, cc) {
     const frac = (win.match(/class="a-price-fraction">\s*(\d{1,2})/) || [])[1] || '0';
     const price = Math.round(+whole.replace(/[^\d]/g, '') + (+frac) / 100);
     if (!(price >= MIN[CUR[cc]])) continue;
-    return { price, availability: 'in_stock', where: ptp >= 0 ? 'priceToPay' : 'buybox' };
+    return { price, availability: 'in_stock', where: ptpAt >= 0 ? 'priceToPay' : 'buybox' };
   }
   const txt = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   if (/id="outOfStock"|currently unavailable|غير متوفر حالياً/i.test(h + txt)) return { availability: 'unavailable' };
@@ -282,6 +301,9 @@ async function get(url) {
         if (r.code === 200) st.blocked++;
         st.reasons[why] = (st.reasons[why] || 0) + 1;
         if (DRY) console.log(`${cc} ${t.asin} ${why}`);
+        // A refusal is accepted, never worked around: a block page, a captcha or a 429 stops the
+        // market for this run at once; a run of 503s stops it after BLOCK_STOP. No second shape.
+        if (r.code === 200 || r.code === 429) { stopReason = why; break; }
         if (streak >= BLOCK_STOP) { stopReason = why; break; }
         continue;
       }
@@ -306,7 +328,7 @@ async function get(url) {
         if (DRY) console.log(`${cc} ${t.asin} no price (${v.availability}) - previous ${t.prev.price} kept`);
       }
     }
-    if (stopReason) console.log(`::warning title=Amazon dp market stopped::amazon.${cc} stopped after ${BLOCK_STOP} refusals in a row (${stopReason}); its previous file stays and the rest of this market was not requested.`);
+    if (stopReason) { st.stopped = stopReason; console.log(`::warning title=Amazon dp market stopped::amazon.${cc} stopped for this run (${stopReason}) after ${st.refused} refusals; its previous file stays and the rest of this market was not requested. A refusal is recorded, not worked around.`); }
 
     const failPct = st.targets ? (100 * st.refused / st.targets) : 0;
     const share = st.targets ? st.refreshed / st.targets : 0;

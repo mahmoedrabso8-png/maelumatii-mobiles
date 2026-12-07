@@ -93,11 +93,12 @@ jobs:
         # that matters. The daily scheduled run still goes red until it is fixed.
         if: always() && github.event_name == 'schedule'
         run: node gate.mjs --countries
-      - name: Amazon feed alarm (fails the run when the product-page collector produced nothing)
-        # Deliberately last, and after the deploy, so a red run never blocks prices that did land.
-        # Fails the run when the product-page collector produced nothing usable or stopped writing:
-        # Amazon is the only live source behind every Saudi and UAE device page, so silence there is
-        # worse than an email. A thin market warns instead of failing. Scheduled runs only.
+      - name: Amazon feed alarm (red only when the served price is outside the site's window)
+        # Two facts, one verdict: coverage of this run per market, and the age of the file the site is
+        # actually serving per market. Red means the served file is outside the 36h window the site
+        # advertises; amber means this run priced little but the served file is still inside it; green
+        # means both are fine. Deliberately last and after the deploy, so a red run never blocks prices
+        # that did land. Scheduled runs only.
         if: always() && github.event_name == 'schedule'
         run: node check-amazon.mjs
       - name: Notify IndexNow

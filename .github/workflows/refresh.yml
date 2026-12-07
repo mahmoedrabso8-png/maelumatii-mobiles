@@ -37,7 +37,9 @@ jobs:
           rm -f data/raw/jumia_*.json
           ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true
           ONLY=raya TAG=raya node collect.mjs || true
-          ONLY=twob TAG=twob TWOB_PAGES=6 node collect.mjs || true
+          # 2B is not collected: since 7 Dec 2026 the site answers 403 to cloud addresses and its
+          # robots.txt carries an AI-and-scraper blocking section. The last snapshot stays in
+          # data/raw/twob.json and the build shows it as a recorded price with its date.
           node collect-almanea.mjs || echo "almanea exited $? (Saudi source skipped this run - see data/almanea-status.json)"
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
           ONLY=amazon_eg TAG=aeg0 AQ_PART=0 node collect.mjs || echo "amazon_eg part 0 exited $? (Amazon EG not refreshed this run - previous file kept, see the Amazon feed alarm)"

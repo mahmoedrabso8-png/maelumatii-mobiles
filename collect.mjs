@@ -175,6 +175,9 @@ async function amazon(cc,host,cur){
     }
   }
 }
+// 2B is retired from the refresh (7 Dec 2026): the site answers 403 to cloud addresses and its
+// robots.txt blocks scrapers. Kept here only so nobody re-adds it without reading this. The last
+// snapshot in data/raw/twob.json stays in the build as a recorded price with its collection date.
 async function twob(){
   const P1=+process.env.TWOB_PAGES||5;
   let st={pages:0,ok:0,offers:0,errors:[]}; report.stores.twob_eg=st;
@@ -203,8 +206,8 @@ async function twob(){
 }
 // Amazon search-page scraping was re-enabled by the owner's decision on 7 December 2026 (he accepted the
 // affiliate-account risk). paapi.mjs stays the preferred path whenever PA-API keys exist.
-const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','twob','amazon_eg','amazon_ae','amazon_sa'];
-const jobs={jumia,raya,twob,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
+const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','amazon_eg','amazon_ae','amazon_sa'];
+const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');

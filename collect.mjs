@@ -29,10 +29,19 @@ async function jumia(){
   let st={pages:0,ok:0,offers:0,marketplace:0,unique:0,errors:[]}; report.stores.jumia_eg=st;
   const local=[];
   const take=t=>{ for(const o of jumiaCards(t,st)) local.push(o); };
+  // Jumia answers 404 for the page after a listing's last page. That is the end of the
+  // listing, not a broken pass: name it, stop paging that listing, and keep it out of the
+  // error count so one short listing cannot refuse the whole pass (same shape as the
+  // Amazon tolerance). Any other page error still counts and can still refuse the pass.
+  const endOfListing=st.endOfListing=[];
+  const end=what=>{ endOfListing.push(what); console.log(`jumia: ${what} -> 404, end of listing (skipped, not an error)`); };
   // 1) main phones category
   for(let p=J0;p<=J1;p++){
     const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
-    if(!r.ok){ st.errors.push(`p${p}:${r.status||r.skipped||r.error}`); if(st.errors.length>2) break; continue; }
+    if(!r.ok){
+      if(r.status===404){ end(`main page ${p}`); break; }
+      st.errors.push(`p${p}:${r.status||r.skipped||r.error}`); if(st.errors.length>2) break; continue;
+    }
     st.ok++;
     if(!r.text.includes('<article class="prd')) break;
     take(r.text);
@@ -41,7 +50,10 @@ async function jumia(){
   for(const b of JBRANDS){
     for(let p=1;p<=JBP;p++){
       const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
-      if(!r.ok){ st.errors.push(`${b}p${p}:${r.status||r.skipped||r.error}`); break; }
+      if(!r.ok){
+        if(r.status===404){ end(`${b} page ${p}`); break; }
+        st.errors.push(`${b}p${p}:${r.status||r.skipped||r.error}`); break;
+      }
       st.ok++;
       const before=local.length; take(r.text);
       if(local.length===before) break;

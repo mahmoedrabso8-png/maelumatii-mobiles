@@ -3,7 +3,7 @@
 // too old, or too thin, so a broken collection never publishes as "success".
 // The site keeps its last good deploy when this gate fails.
 import fs from 'fs';
-import { amazonStatus, apiCause } from './lib/amazon.mjs';
+import { amazonStatus, apiCause, dpStatus, dpCounts, DP_MIN_SHARE } from './lib/amazon.mjs';
 
 // ---- per-country freshness -------------------------------------------------
 // The Egypt gate below answers "is the backbone alive?". This answers "is any
@@ -20,11 +20,20 @@ const logExcluded = () => { for (const [c, why] of Object.entries(EXCLUDED)) con
 function countryFreshness() {
   const by = new Map();
   let files = 0;
+  const st = dpStatus();
+  const dp = [];
   for (const f of fs.readdirSync('data/raw')) {
     let j;
     try { j = JSON.parse(fs.readFileSync(`data/raw/${f}`, 'utf8')); } catch { continue; }
     const t = Date.parse(j.fetchedAt);
     if (!isFinite(t)) continue;
+    // An Amazon dp file counts towards a country's freshness only when the dp run priced a real
+    // share of that market's pages. A thin file must not turn a country green.
+    const c = dpCounts(f, st);
+    if (c.dp) {
+      dp.push({ file: f, cc: c.cc, share: c.share, counted: !!c.counted, why: c.why });
+      if (!c.counted) { console.log(`dp ${f}: not counted for ${CN[c.cc] || c.cc} freshness - ${c.why}${c.share === undefined ? '' : ` (${(c.share * 100).toFixed(0)}% of its pages priced)`}`); continue; }
+    }
     files++;
     for (const o of (j.offers || [])) {
       const c = o.country;
@@ -35,15 +44,16 @@ function countryFreshness() {
   }
   const rows = [...by].map(([c, { t, f }]) => ({ c, f, h: (Date.now() - t) / 36e5 }))
     .sort((x, y) => x.c.localeCompare(y.c));
-  return { files, rows };
+  return { files, rows, dp };
 }
 
 // `node gate.mjs --countries` is the post-deploy country alarm: it runs after
 // the publish, so a dark country turns the run red without stopping Egypt (or
 // any other live country) from deploying. Same shape as check-amazon.mjs.
 if (process.argv.includes('--countries')) {
-  const { files, rows: allRows } = countryFreshness();
+  const { files, rows: allRows, dp } = countryFreshness();
   logExcluded();
+  for (const d of dp.filter(x => x.counted)) console.log(`dp ${d.file}: counts for ${CN[d.cc] || d.cc} freshness - ${(d.share * 100).toFixed(0)}% of its target pages priced (a market needs ${DP_MIN_SHARE * 100}% to count)`);
   const rows = allRows.filter(r => ALARM.includes(r.c));
   if (!allRows.length) {
     console.error(`::error title=Country freshness::no country found in data/raw (${files} files read) - every country is dark`);

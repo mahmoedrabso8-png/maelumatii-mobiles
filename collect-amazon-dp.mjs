@@ -43,6 +43,7 @@ const DELAY = +process.env.AMZ_DP_DELAY || 3500;          // ms between requests
 const PER_SLOT = +process.env.AMZ_DP_PER_SLOT || 2;        // cheapest N offers per device+country
 const LIMIT = +process.env.AMZ_DP_LIMIT || 0;              // cap pages per market (smoke test)
 const MAX_FAIL_PCT = +process.env.AMZ_DP_MAX_FAIL_PCT || 10;
+const MIN_SHARE = +(process.env.AMZ_DP_MIN_SHARE ?? 0.5);   // a market writes only if this share of its pages priced
 const BLOCK_STOP = +process.env.AMZ_DP_BLOCK_STOP || 3;    // consecutive refusals before a market stops
 const DRY = process.env.AMZ_DP_DRY === '1';
 const MARKETS = (process.env.AMZ_DP_MARKETS || 'eg,ae,sa').split(',').map(s => s.trim()).filter(Boolean);
@@ -291,14 +292,18 @@ async function get(url) {
     if (stopReason) console.log(`::warning title=Amazon dp market stopped::amazon.${cc} stopped after ${BLOCK_STOP} refusals in a row (${stopReason}); its previous file stays and the rest of this market was not requested.`);
 
     const failPct = st.targets ? (100 * st.refused / st.targets) : 0;
-    const thin = failPct > MAX_FAIL_PCT;
-    if (!mk.length) { st.wrote = false; console.log(`::warning title=Amazon dp::amazon.${cc}: nothing refreshed, previous file kept.`); }
-    else if (thin) { st.wrote = false; console.log(`::warning title=Amazon dp::amazon.${cc}: ${st.refused} of ${st.targets} pages refused (${failPct.toFixed(0)}% > ${MAX_FAIL_PCT}%), so the whole market keeps its previous file rather than a thin one.`); }
+    const share = st.targets ? st.refreshed / st.targets : 0;
+    st.share = +share.toFixed(3);
+    const tooManyRefused = failPct > MAX_FAIL_PCT;
+    const thin = share < MIN_SHARE;
+    if (!mk.length) { st.wrote = false; st.verdict = 'nothing priced'; console.log(`::warning title=Amazon dp::amazon.${cc}: nothing refreshed, previous file kept.`); }
+    else if (tooManyRefused) { st.wrote = false; st.verdict = 'too many refused'; console.log(`::warning title=Amazon dp::amazon.${cc}: ${st.refused} of ${st.targets} pages refused (${failPct.toFixed(0)}% > ${MAX_FAIL_PCT}%), so the whole market keeps its previous file rather than a thin one.`); }
+    else if (thin) { st.wrote = false; st.verdict = 'thin'; console.log(`::warning title=Amazon dp thin::amazon.${cc}: only ${st.refreshed} of ${st.targets} pages priced (${(share * 100).toFixed(0)}% < ${MIN_SHARE * 100}%), so this market keeps its previous file and does not count as fresh.`); }
     else if (!DRY) {
       const out = { fetchedAt: new Date().toISOString(), source: 'amazon-dp', country: cc, currency: CUR[cc], offers: mk };
       fs.writeFileSync(`${RAW}/${st.file}`, JSON.stringify(out, null, 1));
-      st.wrote = true;
-      console.log(`amazon.${cc}: ${st.refreshed} of ${st.targets} pages priced -> ${RAW}/${st.file}`);
+      st.wrote = true; st.verdict = 'fresh';
+      console.log(`amazon.${cc}: ${st.refreshed} of ${st.targets} pages priced (${(share * 100).toFixed(0)}%) -> ${RAW}/${st.file}`);
     }
   }
 
@@ -306,7 +311,7 @@ async function get(url) {
   status.durationMin = +mins.toFixed(1);
   const line = MARKETS.map(cc => {
     const s = status.markets[cc]; if (!s) return `${cc} none`;
-    return `${cc} ${s.refreshed}/${s.targets} priced${s.wrote ? ' written' : ' kept previous'}${s.refused ? `, ${s.refused} refused` : ''}${s.noPrice ? `, ${s.noPrice} no price` : ''}`;
+    return `${cc} ${s.refreshed}/${s.targets} priced (${((s.share || 0) * 100).toFixed(0)}%)${s.wrote ? ' written' : ` kept previous (${s.verdict || 'thin'})`}${s.refused ? `, ${s.refused} refused` : ''}${s.noPrice ? `, ${s.noPrice} no price` : ''}`;
   }).join(' | ');
   console.log(`amazon dp: ${line} in ${mins.toFixed(1)} min`);
   if (!DRY) fs.writeFileSync(STATUS, JSON.stringify(status, null, 1));

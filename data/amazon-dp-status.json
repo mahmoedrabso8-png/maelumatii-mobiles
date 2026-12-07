@@ -1,0 +1,106 @@
+{
+ "at": "2026-12-07T09:41:45.059Z",
+ "delayMs": 3500,
+ "perSlot": 2,
+ "markets": {
+  "eg": {
+   "targets": 38,
+   "refreshed": 30,
+   "noPrice": 8,
+   "refused": 0,
+   "blocked": 0,
+   "wrote": true,
+   "file": "amazon_dp_eg.json",
+   "noPriceAsins": [
+    "B0DGJ6JS1D",
+    "B0HJ9QJ673",
+    "B0FQFJJTHG",
+    "B0DGJ7TGDR",
+    "B0DGHN7913",
+    "B0DGHXBKRW",
+    "B0DGHMSMST",
+    "B0HJ9W97RR"
+   ],
+   "reasons": {
+    "no_price": 7,
+    "unavailable": 1
+   },
+   "share": 0.789,
+   "verdict": "fresh"
+  },
+  "ae": {
+   "targets": 202,
+   "refreshed": 180,
+   "noPrice": 20,
+   "refused": 2,
+   "blocked": 0,
+   "wrote": true,
+   "file": "amazon_dp_ae.json",
+   "noPriceAsins": [
+    "B0FQF4TX9K",
+    "B0FV7WL5Y8",
+    "B0FQFJ25NM",
+    "B0HJB5C2ZQ",
+    "B0HJB96YQF",
+    "B09V4MBCDK",
+    "B0FQFHD1MG",
+    "B08L5P1T76",
+    "B0GQVF9R1G",
+    "B0GQVF1PTJ",
+    "B0HJB8YBHW",
+    "B0FQF5RDGJ",
+    "B0DXR5X82K",
+    "B0HJ9SDYSY",
+    "B0HJB1QL11",
+    "B0BDHR554F",
+    "B0BDJPV9DC",
+    "B0HJ9XQLDX",
+    "B0CQ3144NP",
+    "B09G937QLL"
+   ],
+   "reasons": {
+    "unavailable": 19,
+    "no_price": 1,
+    "http503": 2
+   },
+   "share": 0.891,
+   "verdict": "fresh"
+  },
+  "sa": {
+   "targets": 175,
+   "refreshed": 154,
+   "noPrice": 17,
+   "refused": 4,
+   "blocked": 0,
+   "wrote": true,
+   "file": "amazon_dp_sa.json",
+   "noPriceAsins": [
+    "B0FQG24QM8",
+    "B0FQF4TX9K",
+    "B0HJ9ZPPYK",
+    "B0HJB12K5S",
+    "B0FQFYV565",
+    "B0GQVF1PTJ",
+    "B0GQVBZQKV",
+    "B0HJ9ZYZQR",
+    "B0DXR22LVC",
+    "B0DXR4ZKFS",
+    "B0DPHMWDZN",
+    "B0HJ9WLQ29",
+    "B0DGJMB8ZF",
+    "B0F5X56PHZ",
+    "B0CHXS73N7",
+    "B0CHXQNNJ7",
+    "B08L5NZHK6"
+   ],
+   "reasons": {
+    "no_price": 15,
+    "unavailable": 2,
+    "http503": 4
+   },
+   "share": 0.88,
+   "verdict": "fresh"
+  }
+ },
+ "durationMin": 24.1
+}

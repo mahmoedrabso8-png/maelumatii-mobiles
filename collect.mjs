@@ -84,29 +84,6 @@ async function raya(){
     }
   }
 }
-async function xcite(){
-  let st={pages:0,ok:0,offers:0,skipped:{preorder:0,accessory:0,nostock:0,noprice:0,unknown:0},errors:[]}; report.stores.xcite_kw=st;
-  let urls=[]; try{ urls=JSON.parse(fs.readFileSync('data/xcite_urls.json','utf8')); }catch{}
-  for(const u of urls){
-    if(/pre-?order|pre-?booking/i.test(u)){ st.skipped.preorder++; continue; }
-    const r=await politeGet(u,{delay:3000,lang:'en'}); st.pages++;
-    if(!r.ok){ st.errors.push(`${u.slice(-40)}:${r.status||r.skipped||r.error}`); continue; } st.ok++;
-    const x=r.text; const g=re=>(x.match(re)||[])[1];
-    // The product JSON on the page is authoritative about what the item is; the
-    // URL slug is not. Only the phone product type may enter the file, so an
-    // accessory can never appear again even if a future URL list contains one.
-    const nd=g(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-    let p=null; if(nd){ try{ p=JSON.parse(nd).props.pageProps.meta.product; }catch{} }
-    if(!p){ st.skipped.unknown++; continue; }
-    if(p.productType!=='product-type-phones-final'){ st.skipped.accessory++; continue; }
-    if(p.status!=='InStock'){ st.skipped.nostock++; continue; }
-    const price=+(p.price&&p.price.value); const cur=p.price&&p.price.currency;
-    if(!(price>0)||cur!=='KWD'){ st.skipped.noprice++; continue; }
-    const title=unesc(String(p.name||'')).replace(/\s+/g,' ').trim();
-    if(!title){ st.skipped.unknown++; continue; }
-    offers.push({store:'اكسايت',storeId:'xcite',country:'kw',currency:'KWD',title,url:u,price,oldPrice:null,image:null}); st.offers++;
-  }
-}
 const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
 // One retry per page on a transport error or a 5xx, same polite delay. robots skips and 4xx are not retried.
 const RETRIES={n:0};
@@ -226,8 +203,8 @@ async function twob(){
 }
 // Amazon search-page scraping was re-enabled by the owner's decision on 7 December 2026 (he accepted the
 // affiliate-account risk). paapi.mjs stays the preferred path whenever PA-API keys exist.
-const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','twob','xcite','amazon_eg','amazon_ae','amazon_sa'];
-const jobs={jumia,raya,twob,xcite,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
+const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','twob','amazon_eg','amazon_ae','amazon_sa'];
+const jobs={jumia,raya,twob,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));
 fs.mkdirSync('data/raw',{recursive:true});
 const tag=process.env.TAG||only.join('+');
@@ -243,7 +220,7 @@ for(const [k,s] of Object.entries(report.stores)){
   unparsed+=(s.skipped&&s.skipped.unknown)||0;
   blocked+=(s.skipped&&s.skipped.blocked)||0;
 }
-if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); process.exit(0); }
+if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); console.log(JSON.stringify(report,null,1)); process.exit(0); }
 // A partial pass is refused: page errors, or pages that answered but carried no
 // product data, above 10% of the pages attempted. A smaller but complete pass is
 // written below - freezing a country forever is not protecting data.

@@ -15,7 +15,7 @@ const CN = { eg: 'مصر (eg)', sa: 'السعودية (sa)', ae: 'الإمارا
 // Explicit list of countries with an ACTIVE collector. Never inferred from data/raw:
 // a file left behind by a dead collector would otherwise keep a country in the alarm forever.
 const ALARM = ['eg', 'sa', 'ae'];
-const EXCLUDED = { kw: 'no live source (xcite dropped 6 Dec 2026: 1 in-stock phone of 133 phone pages; rows kept as recorded prices with their dates)' };
+const EXCLUDED = { kw: 'no live source (the Kuwait source was dropped on 6 Dec 2026: 1 in-stock phone out of 133 phone pages; removed from the site on 7 Dec 2026)' };
 const logExcluded = () => { for (const [c, why] of Object.entries(EXCLUDED)) console.log(`${c}: excluded from the country alarm, ${why}`); };
 function countryFreshness() {
   const by = new Map();
@@ -69,7 +69,7 @@ if (process.argv.includes('--countries')) {
   process.exit(dark ? 1 : 0);
 }
 
-const need = { jumia: { min: 100 }, raya: { min: 40 } }; // xcite is small; the country alarm below covers it
+const need = { jumia: { min: 100 }, raya: { min: 40 } };
 let fail = false;
 
 const read = f => {
@@ -88,10 +88,6 @@ for (const [tag, { min }] of Object.entries(need)) {
   else console.log(`${tag}: ${n} offers, ${h.toFixed(1)}h old - OK`);
 }
 
-try {
-  const { h, n } = read('data/raw/xcite.json');
-  console.log(`xcite: ${n} offers, ${h.toFixed(1)}h old (warn only)`);
-} catch { console.log('xcite: missing/unreadable (warn only)'); }
 
 // Per-country freshness, informational here. The alarm step after the deploy
 // fails the run on a dark country; this run only reports it.

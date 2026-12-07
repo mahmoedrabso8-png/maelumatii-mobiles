@@ -45,6 +45,14 @@ const LIMIT = +process.env.AMZ_DP_LIMIT || 0;              // cap pages per mark
 const MAX_FAIL_PCT = +process.env.AMZ_DP_MAX_FAIL_PCT || 10;
 const MIN_SHARE = +(process.env.AMZ_DP_MIN_SHARE ?? 0.5);   // a market writes only if this share of its pages priced
 const BLOCK_STOP = +process.env.AMZ_DP_BLOCK_STOP || 3;    // consecutive refusals before a market stops
+// A /dp/ read that lands far from the price this same offer carried is not a price change, it is
+// the wrong element on the page: the "New (N) from X" line quotes the cheapest third-party new
+// offer, which can be a different seller, a different variant or an add-on. Measured 7 Dec 2026:
+// 16 of ~330 reads came back under 60% of the offer's previous price, and five of them put a
+// 3,405-riyal phone on the site at 936. Outside this band the read is dropped and the previous
+// price is kept.
+const RATIO_LOW = +(process.env.AMZ_DP_MIN_RATIO ?? 0.6);
+const RATIO_HIGH = +(process.env.AMZ_DP_MAX_RATIO ?? 2.0);
 const DRY = process.env.AMZ_DP_DRY === '1';
 const MARKETS = (process.env.AMZ_DP_MARKETS || 'eg,ae,sa').split(',').map(s => s.trim()).filter(Boolean);
 const STATUS = 'data/amazon-dp-status.json';
@@ -256,7 +264,7 @@ async function get(url) {
   for (const cc of MARKETS) {
     let tg = (byM[cc] || []).slice();
     if (LIMIT) tg = tg.slice(0, LIMIT);
-    const st = { targets: tg.length, refreshed: 0, noPrice: 0, refused: 0, blocked: 0, wrote: false, file: `amazon_dp_${cc}.json`, noPriceAsins: [], reasons: {} };
+    const st = { targets: tg.length, refreshed: 0, noPrice: 0, refused: 0, blocked: 0, wrote: false, file: `amazon_dp_${cc}.json`, noPriceAsins: [], implausibleAsins: [], reasons: {} };
     status.markets[cc] = st;
     if (!tg.length) { console.log(`${cc}: no targets`); continue; }
 
@@ -278,9 +286,17 @@ async function get(url) {
       }
       streak = 0;
       const v = parseDp(r.text, cc);
+      const prev = t.prev;
+      const ratio = v.price && prev.price ? v.price / prev.price : 1;
+      if (v.price && prev.price && (ratio < RATIO_LOW || ratio > RATIO_HIGH)) {
+        st.implausible = (st.implausible || 0) + 1;
+        st.implausibleAsins.push(`${t.asin}:${v.price}/${prev.price}`);
+        st.reasons.implausible = (st.reasons.implausible || 0) + 1;
+        if (DRY) console.log(`${cc} ${t.asin} implausible ${v.price} ${CUR[cc]} vs previous ${prev.price} - kept previous`);
+        continue;
+      }
       if (v.price) {
         st.refreshed++;
-        const prev = t.prev;
         mk.push({ ...prev, price: v.price, dpPrice: true, dpAt: new Date().toISOString(), dpOfferCount: v.offerCount || undefined, dpAvailability: v.availability });
         if (DRY) console.log(`${cc} ${t.asin} ${v.price} ${CUR[cc]} (was ${prev.price}, ${v.offerCount} offers)`);
       } else {
@@ -311,7 +327,7 @@ async function get(url) {
   status.durationMin = +mins.toFixed(1);
   const line = MARKETS.map(cc => {
     const s = status.markets[cc]; if (!s) return `${cc} none`;
-    return `${cc} ${s.refreshed}/${s.targets} priced (${((s.share || 0) * 100).toFixed(0)}%)${s.wrote ? ' written' : ` kept previous (${s.verdict || 'thin'})`}${s.refused ? `, ${s.refused} refused` : ''}${s.noPrice ? `, ${s.noPrice} no price` : ''}`;
+    return `${cc} ${s.refreshed}/${s.targets} priced (${((s.share || 0) * 100).toFixed(0)}%)${s.wrote ? ' written' : ` kept previous (${s.verdict || 'thin'})`}${s.refused ? `, ${s.refused} refused` : ''}${s.noPrice ? `, ${s.noPrice} no price` : ''}${s.implausible ? `, ${s.implausible} implausible` : ''}`;
   }).join(' | ');
   console.log(`amazon dp: ${line} in ${mins.toFixed(1)} min`);
   if (!DRY) fs.writeFileSync(STATUS, JSON.stringify(status, null, 1));

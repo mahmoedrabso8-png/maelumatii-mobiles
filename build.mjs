@@ -106,10 +106,26 @@ for(const d of devices.values()){
   // The chart is labelled «أقل سعر يومي», so the day's point is the CHEAPEST live offer, not the freshest
   // one. It used to take d.by[c][0], which ranks freshness first, so a fresh but pricier offer could become
   // the day's point (owner decision, 7 Dec 2026).
-  for(const c of d.countries){ const live=d.by[c].filter(o=>o.state!=='stale'); if(!live.length) continue; const arr=h[c]=h[c]||[]; const cheap=live.reduce((a,b)=>b.price<a.price?b:a); const p=cheap.price; const last=arr[arr.length-1]; if(last&&last[0]===today){ last[1]=p; last[2]=cheap.storeId; } else arr.push([today,p,cheap.storeId]); }
+  for(const c of d.countries){
+    const live=d.by[c].filter(o=>o.state!=='stale'); if(!live.length) continue;
+    const arr=h[c]=h[c]||[]; const cheap=live.reduce((a,b)=>b.price<a.price?b:a); const p=cheap.price;
+    const last=arr[arr.length-1];
+    // A point is only written when it can be compared honestly. If the cheapest offer has switched
+    // store since the last point and the price has moved implausibly, the new number is a different
+    // offer on the same key, not a price for this phone: that is how this file came to hold a 3,435
+    // point beside a 936 point for the same device on 7 Dec 2026 (dp feed reading a third-party
+    // "New from" price). The day's point stays what it was rather than recording a false step.
+    if(last && last[0]!==today && last[2] && cheap.storeId && last[2]!==cheap.storeId && Math.abs(p-last[1])>last[1]*0.4) continue;
+    if(last&&last[0]===today){ last[1]=p; last[2]=cheap.storeId; } else arr.push([today,p,cheap.storeId]);
+  }
   d.hist=h;
-  // price drop vs previous distinct entry
-  d.drop=null; for(const c of d.countries){ const arr=h[c]; if(arr.length>=2){ const prev=arr[arr.length-2][1], cur=arr[arr.length-1][1]; if(cur<prev*0.995){ const pct=Math.round((prev-cur)/prev*100*10)/10; if(!d.drop||pct>d.drop.pct) d.drop={c,prev,cur,pct}; } } }
+  // price drop: only a like-for-like move counts — same store on both points, and no gap in the series
+  d.drop=null; for(const c of d.countries){ const arr=h[c]; if(!arr||arr.length<2) continue;
+    const a=arr[arr.length-2], b=arr[arr.length-1];
+    if(!a[2]||!b[2]||a[2]!==b[2]) continue;                        // different or unknown store: not a price change
+    const days=(Date.parse(b[0])-Date.parse(a[0]))/86400000;
+    if(!(days>=0&&days<=2)) continue;                              // a gap in the series is not a drop
+    const prev=a[1], cur=b[1]; if(cur<prev*0.995){ const pct=Math.round((prev-cur)/prev*100*10)/10; if(!d.drop||pct>d.drop.pct) d.drop={c,prev,cur,pct}; } }
 }
 fs.writeFileSync('data/history.json',JSON.stringify(hist));
 

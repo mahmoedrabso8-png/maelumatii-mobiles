@@ -9,12 +9,14 @@
 // picks from. Two, not one, because a refreshed price that rises would otherwise let a
 // stale sibling offer become "the cheapest" and put a too-low price on the page.
 //
-// What a /dp/ page actually gives us (measured 7 Dec 2026 on ae, sa and eg pages):
-// the buybox price is rendered by JavaScript and is NOT in the HTML. The one price in
-// the response is the "New (3) from AED4,499.00" offer-listing block, i.e. the lowest
-// price among that ASIN's new offers, next to "See All Buying Options". This collector
-// records exactly that, and only that: it never reads a "New & used" price, never reads
-// a struck-through list price, and never writes a zero or a blank.
+// What a /dp/ page actually gives us (re-measured 7 Dec 2026, ae/sa/eg): the buybox price IS in
+// the server-side HTML, inside corePriceDisplay_desktop_feature_div, in the element carrying the
+// priceToPay class. That is the only price this collector reads. An earlier version fell back to
+// the first price on the page when it could not find the buybox block, and that fallback read the
+// "New (3) from X" third-party line: it put a 3,405-riyal phone on the site at 936. The fallback is
+// gone. No buybox, no price - the page is recorded as no_buybox in data/amazon-dp-status.json and
+// the offer keeps its previous price. A missing price is honest; a plausible price from the wrong
+// element is the bug that has cost this site twice in one day.
 //
 // Debug flags (no effect on a normal run): AMZ_DP_LIST=1 prints the target list and stops,
 // AMZ_DP_PARSE=<file>:<cc> parses one saved page and prints what was read, AMZ_DP_DRY=1 fetches
@@ -183,52 +185,51 @@ function blocked(html) {
   return BLOCK_SIGNS.some(re => re.test(html));
 }
 
-// Price reading. Two shapes seen on real pages (7 Dec 2026):
-//  - the offer-listing block, "New (3) from AED4,499.00" (Arabic: "(3) جديد من"), next to
-//    "See All Buying Options" - the lowest price among the new offers;
-//  - a real buybox price, when the page renders one server-side, as "درهم 3,989".
-// Both are read the same way: find a price element, keep it only if the market's currency is
-// in the surrounding text, skip struck-through list prices, and never read a "New & used"
-// (used) price. When a buybox price exists it wins; otherwise the offer-listing price is used.
-// Bidi marks (U+200E/U+200F and friends) sit inside these spans in the Arabic pages, so they
-// are stripped before matching.
+// Price reading. Only the BUYBOX is read: the price Amazon is actually selling this ASIN for.
+// Server-side that price lives in corePriceDisplay_desktop_feature_div (or corePrice_feature_div),
+// inside the element Amazon marks with the priceToPay class. Nothing else on the page is a
+// candidate. The other a-price-whole elements are carousels ("similar items") and the
+// "New (3) from X" third-party line, and reading those is how a 3,405-riyal phone was published
+// at 936 on 7 Dec 2026. There is no fallback: no buybox, no price. The collector then records
+// nothing for that page and the previous price stands. A missing price is honest; a plausible
+// price read from the wrong element is not.
+//
+// Bidi marks (U+200E/U+200F and friends) sit inside these spans on the Arabic pages, so they are
+// stripped before matching.
 const stripBidi = s => String(s).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+const BB_IDS = ['corePriceDisplay_desktop_feature_div', 'corePrice_feature_div'];
 function parseDp(html, cc) {
   const h = stripBidi(ar2en(html));
   const curRe = CUR_RE[cc];
-  const bbAt = h.indexOf('id="buybox"');
-  const bbEnd = bbAt >= 0 ? bbAt + 80000 : -1;
-  const cands = [];
-  let usedOnly = false;
+  let start = -1;
+  for (const id of BB_IDS) { const at = h.indexOf(`id="${id}"`); if (at >= 0) { start = at; break; } }
+  if (start < 0) return { availability: 'no_buybox' };
+  const box = h.slice(start, Math.min(h.length, start + 6000));   // the price is at the top of the block
+  // the element Amazon marks as the price to pay wins; otherwise the first non-struck price inside
+  // the buybox block itself (never outside it)
+  const ptp = box.indexOf('priceToPay');
+  const zone = ptp >= 0 ? box.slice(Math.max(0, ptp - 400)) : box;
   const re = /class="a-price-whole"/g;
   let m;
-  while ((m = re.exec(h))) {
+  while ((m = re.exec(zone))) {
     const at = m.index;
-    const tagAt = h.lastIndexOf('class="a-price', at);
-    const tag = tagAt >= 0 ? h.slice(tagAt, tagAt + 140) : '';
-    if (/a-text-price/.test(tag)) continue;                    // struck-through list price
-    const label = h.slice(Math.max(0, at - 900), at).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    const win = h.slice(at, at + 400);
-    if (!curRe.test(label) && !curRe.test(win)) continue;      // another currency, or no marker at all
-    const isUsed = /used|مستعمل/i.test(label.slice(-200));
-    if (isUsed) { usedOnly = true; continue; }
+    const tagAt = zone.lastIndexOf('class="a-price', at);
+    const tag = tagAt >= 0 ? zone.slice(tagAt, tagAt + 140) : '';
+    if (/a-text-price/.test(tag)) continue;                        // struck-through list price
+    const win = zone.slice(at, at + 400);
+    const label = zone.slice(Math.max(0, at - 900), at);
+    if (!curRe.test(win) && !curRe.test(label)) continue;           // no currency marker near it
+    if (/used|مستعمل/i.test(label.replace(/<[^>]+>/g, ' ').slice(-200))) continue;
     const whole = (win.match(/class="a-price-whole">\s*([\d.,\u066b]+)/) || [])[1];
     if (!whole) continue;
     const frac = (win.match(/class="a-price-fraction">\s*(\d{1,2})/) || [])[1] || '0';
     const price = Math.round(+whole.replace(/[^\d]/g, '') + (+frac) / 100);
     if (!(price >= MIN[CUR[cc]])) continue;
-    const count = +(label.match(/\((\d+)\)\s*(?:from|جديد|New)/i) || label.match(/(?:New|جديد)\D{0,12}\((\d+)\)/i) || [])[1] || 0;
-    cands.push({ price, offerCount: count, inBuybox: bbAt >= 0 && at > bbAt && at < bbEnd });
-    if (cands.length >= 12) break;
-  }
-  if (cands.length) {
-    const best = cands.find(c => c.inBuybox) || cands[0];
-    return { price: best.price, offerCount: best.offerCount, availability: best.offerCount ? 'new_offers' : 'in_stock', where: best.inBuybox ? 'buybox' : 'page' };
+    return { price, availability: 'in_stock', where: ptp >= 0 ? 'priceToPay' : 'buybox' };
   }
   const txt = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   if (/id="outOfStock"|currently unavailable|غير متوفر حالياً/i.test(h + txt)) return { availability: 'unavailable' };
-  if (usedOnly) return { availability: 'used_only' };
-  return { availability: 'no_price' };
+  return { availability: 'no_buybox_price' };
 }
 
 // ---------------------------------------------------------------- run

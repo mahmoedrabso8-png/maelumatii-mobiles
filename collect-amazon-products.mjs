@@ -1,10 +1,8 @@
 // Amazon product-page collection for the video descriptions.
 //
-// The site no longer shows Amazon prices (see the 2838cc9 commit on build.mjs): Amazon only
-// allows a price to be shown through a link it serves or through its API. The video
-// descriptions are a different surface and the owner decided they keep the Amazon price, so
-// this script fetches the specific product pages an episode features - three to six pages,
-// not a search sweep - and records each price with the moment it was read.
+// The video descriptions quote an Amazon Egypt price for each device an episode features, so
+// this script fetches the specific product pages that episode names - one request per device,
+// three to six pages, not a search sweep - and records each price with the moment it was read.
 //
 // Input:  data/video-episodes.json  [{ep, title, devices:[{name, asin, cc}]}]
 // Output: data/amazon-products.json {updatedAt, devices:{"ep3/B0HH...":{...}}}

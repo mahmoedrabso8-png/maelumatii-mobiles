@@ -120,7 +120,7 @@ const RETRIES={n:0};
 // fetch would be blocked too), same 3.5s spacing per host, same single retry on 5xx, same
 // write guard and tolerance. If curl is missing or cannot be spawned the pass fails loudly:
 // it must never fall back to fetch and look like an ordinary page refusal.
-const AMZ_DELAY=3500;
+const AMZ_DELAY=+process.env.AMZ_DELAY||3500;
 const amzLastHit=new Map(), amzRobotsCache=new Map();
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 async function amzExec(url,{lang='ar',timeout=30000}={}){

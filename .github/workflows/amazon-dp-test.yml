@@ -1,0 +1,42 @@
+name: amazon-dp-test
+# Throwaway probe: does Amazon serve product pages (/dp/) to this runner while the
+# search pages (/s) answer 503? Same curl transport and headers as collect.mjs, so a
+# result here means the same thing it would mean in the collector. Delete after reading.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Probe Amazon product pages from the runner
+        run: |
+          set -u
+          UA='MaelumatiiBot/1.0 (+https://maelumatii.com/bot)'
+          echo "curl: $(curl --version | head -1)"
+          for host in www.amazon.eg www.amazon.ae www.amazon.sa; do
+            echo "--- robots $host ---"
+            curl -sS -m 20 -A "$UA" -H 'Accept-Language: ar' "https://$host/robots.txt" -o /tmp/robots.txt -w 'robots http=%{http_code} bytes=%{size_download}\n' || true
+            echo "disallow lines: $(grep -c -i 'disallow' /tmp/robots.txt || true)"
+            grep -i 'dp' /tmp/robots.txt | head -5 || echo "no /dp/ mention in robots.txt"
+          done
+          probe() {
+            url="$1"
+            body=$(mktemp)
+            code=$(curl -sS -m 30 -A "$UA" -H 'Accept-Language: ar' -H 'Accept: text/html,application/xhtml+xml' -L --compressed -o "$body" -w '%{http_code}' "$url" 2>/dev/null || echo ERR)
+            size=$(wc -c < "$body" | tr -d ' ')
+            price=$(grep -o -m1 -E 'a-price-whole|priceAmount|EGP|SAR|AED' "$body" | head -1)
+            wall=$(grep -o -m1 -iE 'validateCaptcha|Type the characters|automated access|api-services-support@amazon|Robot Check|Enter the characters' "$body" | head -1)
+            title=$(sed -n 's:.*<title>\([^<]\{0,90\}\).*:\1:p' "$body" | head -1)
+            echo "PROBE url=$url http=$code bytes=$size price_marker=${price:-none} bot_wall=${wall:-none} title=${title:-none}"
+            rm -f "$body"
+            sleep 4
+          }
+          for u in \
+            https://www.amazon.eg/dp/B0FQFK93TR \
+            https://www.amazon.eg/dp/B0FQFH63DX \
+            https://www.amazon.eg/dp/B0FQF9QTMC \
+            https://www.amazon.ae/dp/B0FQFLYVYH \
+            https://www.amazon.sa/dp/B0FQFHZF6L; do probe "$u"; done

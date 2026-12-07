@@ -58,15 +58,18 @@ const RATIO_HIGH = +(process.env.AMZ_DP_MAX_RATIO ?? 2.0);
 
 // One request shape, chosen on 7 Dec 2026 after measuring it: amazon.ae and amazon.sa serve the
 // desktop layout with the price rendered client-side, and the mobile layout with the price in the
-// HTML. A 12-ASIN sample priced 8 with a mobile user agent against 0-1 with the bot one, and the
-// misses were variants with no buybox at all. So the page request presents a mobile browser.
-// The limits are the reason this is acceptable, and they are code, not judgement: robots.txt is
-// still read and honoured (fetched as the bot, so we identify ourselves there); there is exactly
-// ONE shape - no user-agent rotation, no second path, no proxies, no retry through another shape;
-// and a captcha, a block page, a 429 or a sustained run of 503s stops that market for the run and
-// is recorded. A refusal is accepted, never worked around.
-const MOBILE_UA = process.env.AMZ_DP_UA ||
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+// HTML. On 7 Dec 2026 this request was switched to an iPhone Safari user agent because a
+// 12-ASIN sample priced 8 with it against 0-1 with the bot one. Reverted the same evening, on
+// the owner's instruction, after the evidence went the other way: run 47877008178 at 17:17Z,
+// with the honest bot user agent, priced eg 37/38, ae 24/202, sa 7/175; run 47885938427 at
+// 18:02Z, the first run after the switch, was walled on its first request in all three markets,
+// and a second run from a different runner was walled the same way. Same addresses, same repo,
+// forty minutes apart: the variable was the user agent, not the address. A datacenter claiming
+// to be a phone is what gets refused; a declared bot from a datacenter is tolerated.
+// So the page request identifies as the bot. There is exactly ONE shape: no user-agent
+// rotation, no second path, no proxies, no retry through another shape. robots.txt is read and
+// honoured as the bot. A captcha, a block page, a 429 or a sustained run of 503s stops that
+// market for the run and is recorded. A refusal is accepted, never worked around.
 const DRY = process.env.AMZ_DP_DRY === '1';
 const MARKETS = (process.env.AMZ_DP_MARKETS || 'eg,ae,sa').split(',').map(s => s.trim()).filter(Boolean);
 const STATUS = 'data/amazon-dp-status.json';
@@ -148,7 +151,7 @@ function targets() {
 }
 
 // ---------------------------------------------------------------- transport
-async function curl(url, { lang = 'ar', timeout = 40000, ua = MOBILE_UA } = {}) {
+async function curl(url, { lang = 'ar', timeout = 40000, ua = BOT_UA } = {}) {
   try {
     const { stdout } = await pexec('curl', ['-sS', '-m', String(Math.round(timeout / 1000)), '-A', ua,
       '-H', `Accept-Language: ${lang}`, '-H', 'Accept: text/html,application/xhtml+xml',

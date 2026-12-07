@@ -17,7 +17,7 @@ const PAGES = (process.env.APPLE_PAGES || 'iphone-18-pro,iphone-17,iphone-17e,ip
 const BASE = 'https://www.apple.com/ae/shop/buy-iphone/';
 const OUT = 'data/raw/apple_ae.json';
 const STATUS = 'data/apple-status.json';
-const MIN_HOURS = +(process.env.APPLE_MIN_HOURS || 20);
+const MIN_HOURS = +(process.env.APPLE_MIN_HOURS || 10);
 const DELAY = +(process.env.APPLE_DELAY_MS || 2000);
 
 // the UAE devices we already carry, with a title build.mjs can parse

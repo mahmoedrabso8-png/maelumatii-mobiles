@@ -16,7 +16,7 @@ import { parseModel, parseStorage, normTitle } from './lib/norm.mjs';
 const SITEMAP = process.env.ALMANEA_SITEMAP || 'https://www.almanea.sa/mobiles-tablets-c-7423-sitemap.xml';
 const OUT = 'data/raw/almanea_sa.json';
 const STATUS = 'data/almanea-status.json';
-const MIN_HOURS = +(process.env.ALMANEA_MIN_HOURS || 20); // one pass a day at most
+const MIN_HOURS = +(process.env.ALMANEA_MIN_HOURS || 10); // twice a day: the workflow has 05:23 and 17:23 slots, so a 10h floor lets both collect
 const DELAY = +(process.env.ALMANEA_DELAY_MS || 2500);
 const MAX_PAGES = +(process.env.ALMANEA_MAX_PAGES || 200);
 

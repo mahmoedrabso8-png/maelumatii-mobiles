@@ -706,7 +706,22 @@ fs.writeFileSync(path.join(OUT,'ads.txt'),'google.com, pub-1982414703735990, DIR
 fs.writeFileSync(path.join(OUT,'e4a9f2c8b1d047e6a3c58f12d9e7b401.txt'),'e4a9f2c8b1d047e6a3c58f12d9e7b401\n');
 fs.writeFileSync(path.join(OUT,'manifest.json'),JSON.stringify({name:'معلوماتي موبايلات',short_name:'موبايلات',description:'أسعار ومواصفات الموبايلات في مصر والسعودية والإمارات والكويت',start_url:'/',display:'standalone',dir:'rtl',lang:'ar',background_color:'#f4f6fb',theme_color:'#1d4ed8',icons:[{src:'/og-image.png',sizes:'1200x630',type:'image/png'},{src:'/favicon.ico',sizes:'any',type:'image/x-icon'}]},null,2));
 fs.writeFileSync(path.join(OUT,'sw.js'),`const C='mob-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cl=r.clone();caches.open(C).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`);
-fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n`);
+// 2B was the only store for these devices, so their pages no longer exist. A URL that may already be
+// indexed should not become a dead end: 301 each one to its brand hub (owner decision, 7 Dec 2026).
+const GONE_2B=[
+  ['/سعر-انفنكس-جي-تي-50-برو-256-جيجا/', brandSlug(BRANDS.infinix)],
+  ['/سعر-انفنكس-جي-تي-50-برو-512-جيجا/', brandSlug(BRANDS.infinix)],
+  ['/سعر-سامسونج-s26-الترا-1-تيرا/', brandSlug(BRANDS.samsung)],
+  ['/سعر-سامسونج-زد-فولد-8-256-جيجا/', brandSlug(BRANDS.samsung)],
+  ['/سعر-سامسونج-زد-فولد-8-512-جيجا/', brandSlug(BRANDS.samsung)],
+  ['/سعر-سامسونج-زد-فولد-8-الترا-1-تيرا/', brandSlug(BRANDS.samsung)],
+  ['/سعر-سامسونج-زد-فولد-8-الترا-256-جيجا/', brandSlug(BRANDS.samsung)],
+  ['/سعر-هونر-magic-8-برو-1-تيرا/', brandSlug(BRANDS.honor)],
+  ['/سعر-هونر-magic-8-برو-512-جيجا/', brandSlug(BRANDS.honor)],
+  ['/الفرق-بين-فيفو-v80-و-فيفو-x300-الترا/', brandSlug(BRANDS.vivo)],
+];
+const GONE_RULES=GONE_2B.map(([from,to])=>`${encodeURI(from)} ${encodeURI(to)} 301`).join('\n');
+fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n${GONE_RULES}\n`);
 fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>MaelumatiiBot</title><body style="font-family:sans-serif;max-width:600px;margin:40px auto"><h1>MaelumatiiBot</h1><p>زاحف أسعار موبايلات بيقرأ صفحات المنتجات العامة بس، بيحترم robots.txt وبيسيب فاصل 3 ثواني على الأقل بين الطلبات لكل موقع، وبيتشغل كام مرة في اليوم بالكتير.</p></body></html>`);
 const summary={devices:list.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};
 for(const c of ['eg','sa','ae','kw']){ const s=covStats(c); if(!s.n) continue; console.log(`h1 ${c}: ${s.thin?'بدون اليوم':'مع اليوم'} (${s.fr}/${s.n} بأسعار اليوم، ${s.stores} متجر)`); }

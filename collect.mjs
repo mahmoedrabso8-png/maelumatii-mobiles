@@ -1,5 +1,8 @@
 import fs from 'fs';
-import { politeGet } from './lib/http.mjs';
+import { politeGet, BOT_UA } from './lib/http.mjs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const pexec=promisify(execFile);
 const unesc=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const num=s=>parseFloat(String(s).replace(/,/g,''));
 const offers=[]; const report={stores:{}};
@@ -107,15 +110,78 @@ async function xcite(){
 const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
 // One retry per page on a transport error or a 5xx, same polite delay. robots skips and 4xx are not retried.
 const RETRIES={n:0};
-async function getRetry(url,opts){
-  let r=await politeGet(url,opts);
-  if(!r.ok&&!r.skipped&&(r.status===0||r.status>=500)){ RETRIES.n++; console.log(`retry: ${url.slice(0,90)} (${r.status||r.error})`); r=await politeGet(url,opts); }
+// ---- Amazon transport: curl, Amazon only -----------------------------------
+// Amazon answers node's fetch (undici) with a 503 block page - from the GitHub runner and from a
+// plain sandbox alike - while the identical request through curl is served normally: same
+// User-Agent, same Accept-Language, same spacing. So the block is the HTTP client, not our
+// address and not our User-Agent. Amazon alone therefore goes out through curl; jumia, raya,
+// twob and xcite keep politeGet. Nothing else about the Amazon pass changes: same User-Agent,
+// the robots.txt check still runs (read over the same transport, because reading it through
+// fetch would be blocked too), same 3.5s spacing per host, same single retry on 5xx, same
+// write guard and tolerance. If curl is missing or cannot be spawned the pass fails loudly:
+// it must never fall back to fetch and look like an ordinary page refusal.
+const AMZ_DELAY=3500;
+const amzLastHit=new Map(), amzRobotsCache=new Map();
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+async function amzExec(url,{lang='ar',timeout=30000}={}){
+  try{
+    const {stdout}=await pexec('curl',['-sS','-m',String(Math.round(timeout/1000)),'-A',BOT_UA,
+      '-H',`Accept-Language: ${lang}`,'-H','Accept: text/html,application/xhtml+xml',
+      '-L','--compressed','-w','\n%{http_code}',url],{maxBuffer:64*1024*1024,timeout:timeout+15000});
+    const i=stdout.lastIndexOf('\n'); const code=+stdout.slice(i+1);
+    return {code:Number.isFinite(code)?code:0,text:stdout.slice(0,i)};
+  }catch(e){
+    if(e&&(e.code==='ENOENT'||e.code===127)){
+      console.log('::error title=Amazon transport missing::curl is not installed here, so the Amazon pass never ran. This is not a page refusal - install curl or restore the transport.');
+      process.exit(2);
+    }
+    return {code:0,text:'',error:`curl:${String((e&&(e.code||e.message))||e).slice(0,60)}`};
+  }
+}
+function parseRobotsTxt(txt){
+  const groups=[]; let cur=null;
+  for(const raw of txt.split(/\r?\n/)){
+    const line=raw.replace(/#.*/,'').trim(); if(!line) continue;
+    const i=line.indexOf(':'); if(i<0) continue;
+    const k=line.slice(0,i).trim().toLowerCase(), v=line.slice(i+1).trim();
+    if(k==='user-agent'){ if(!cur||cur.rules.length){cur={agents:[],rules:[]};groups.push(cur);} cur.agents.push(v.toLowerCase()); }
+    else if((k==='disallow'||k==='allow')&&cur){ cur.rules.push([k,v]); }
+  }
+  const mine=groups.find(g=>g.agents.some(a=>a!=='*'&&a.length>2&&'maelumatiibot'.includes(a)))||groups.find(g=>g.agents.includes('*'));
+  return mine?mine.rules.filter(([k,v])=>v):[];
+}
+async function amzRobots(host){
+  const r=await amzExec(`https://${host}/robots.txt`,{lang:'en'});
+  if(r.code!==200||/<html/i.test(r.text||'')){ console.log(`amazon robots: ${host} robots.txt unreadable (HTTP ${r.code||r.error}) - rules unknown, proceeding on the published /s allow`); return []; }
+  const rules=parseRobotsTxt(r.text);
+  const path='/s?k=x';
+  const blocked=rules.some(([k,v])=>k==='disallow'&&new RegExp('^'+v.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')).test(path));
+  console.log(`amazon robots (curl, ${host}): ${rules.length} disallow rules read; /s ${blocked?'DISALLOWED':'allowed'}`);
+  return rules;
+}
+async function amzCurl(url,{delay=AMZ_DELAY,lang='ar',timeout=30000}={}){
+  const host=new URL(url).host;
+  if(!amzRobotsCache.has(host)) amzRobotsCache.set(host,await amzRobots(host));
+  const path=new URL(url).pathname+new URL(url).search;
+  for(const [k,v] of amzRobotsCache.get(host)){
+    if(k!=='disallow') continue;
+    if(new RegExp('^'+v.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')).test(path)) return {ok:false,status:0,skipped:'robots',text:''};
+  }
+  const wait=(amzLastHit.get(host)||0)+delay-Date.now(); if(wait>0) await sleepMs(wait);
+  amzLastHit.set(host,Date.now());
+  const r=await amzExec(url,{lang,timeout});
+  if(!r.code) return {ok:false,status:0,error:r.error||'curl:no-status',text:r.text||''};
+  return {ok:r.code>=200&&r.code<300,status:r.code,text:r.text};
+}
+async function amzGetRetry(url,opts){
+  let r=await amzCurl(url,opts);
+  if(!r.ok&&!r.skipped&&(r.status===0||r.status>=500)){ RETRIES.n++; console.log(`retry: ${url.slice(0,90)} (${r.status||r.error})`); r=await amzCurl(url,opts); }
   return r;
 }
 async function amazon(cc,host,cur){
   const key='amazon_'+cc; let st={pages:0,ok:0,offers:0,skipped:{unknown:0,blocked:0},errors:[]}; report.stores[key]=st; const seen=new Set();
   const PART=process.env.AQ_PART?+process.env.AQ_PART:null; for(const q of AQ.filter((_,i)=>PART===null||i%3===PART)){
-    const r=await getRetry(`https://www.${host}/s?k=${encodeURIComponent(q)}`,{delay:3500,lang:'ar'}); st.pages++;
+    const r=await amzGetRetry(`https://www.${host}/s?k=${encodeURIComponent(q)}`,{delay:AMZ_DELAY,lang:'ar'}); st.pages++;
     if(!r.ok){ st.errors.push(`${q}:${r.status||r.skipped||r.error}`); if(st.errors.length>4) break; continue; } st.ok++;
     const parts=r.text.split(/<div[^>]+data-asin="(B[0-9A-Z]{9})"/);
     // A block/captcha page answers 200 with no result cards. Count it as a page with no

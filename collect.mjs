@@ -206,6 +206,11 @@ async function twob(){
 }
 // Amazon search-page scraping was re-enabled by the owner's decision on 7 December 2026 (he accepted the
 // affiliate-account risk). paapi.mjs stays the preferred path whenever PA-API keys exist.
+// NOTE (7 Dec 2026): the Amazon sources below are no longer scheduled. Amazon's /s?k= search
+// pages answer HTTP 503 to every request from a cloud address, so the refresh workflow stopped
+// calling amazon_eg / amazon_ae / amazon_sa. Prices come from collect-amazon-dp.mjs, which reads
+// /dp/<ASIN> product pages. The code stays here (ONLY=amazon_eg still runs it by hand) because the
+// search endpoints may answer again one day; check that before re-adding the workflow lines.
 const only=process.env.ONLY?process.env.ONLY.split(','):['jumia','raya','amazon_eg','amazon_ae','amazon_sa'];
 const jobs={jumia,raya,amazon_eg:()=>amazon('eg','amazon.eg','EGP'),amazon_ae:()=>amazon('ae','amazon.ae','AED'),amazon_sa:()=>amazon('sa','amazon.sa','SAR')};
 await Promise.all(only.map(k=>jobs[k]().catch(e=>{report.stores[k]={...(report.stores[k]||{}),fatal:String(e)}})));

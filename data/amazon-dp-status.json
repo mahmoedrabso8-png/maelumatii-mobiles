@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T18:09:40.569Z",
+ "at": "2026-12-07T18:45:27.516Z",
  "delayMs": 3500,
  "perSlot": 2,
  "markets": {
@@ -40,14 +40,17 @@
   "sa": {
    "targets": 175,
    "refreshed": 0,
-   "noPrice": 0,
+   "noPrice": 1,
    "refused": 1,
    "blocked": 1,
    "wrote": false,
    "file": "amazon_dp_sa.json",
-   "noPriceAsins": [],
+   "noPriceAsins": [
+    "B0FQFHZF6L"
+   ],
    "implausibleAsins": [],
    "reasons": {
+    "no_buybox": 1,
     "block": 1
    },
    "stopped": "block",
@@ -55,5 +58,5 @@
    "verdict": "nothing priced"
   }
  },
- "durationMin": 0
+ "durationMin": 0.1
 }

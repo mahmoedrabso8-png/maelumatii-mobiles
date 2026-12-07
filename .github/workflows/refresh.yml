@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','build.mjs','lib/**','gate.mjs','.github/workflows/**']
+    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','data/amazon-products.json','data/video-episodes.json','collect-amazon-products.mjs','build.mjs','lib/**','gate.mjs','.github/workflows/**']
 permissions:
   contents: write
 concurrency:
@@ -44,6 +44,7 @@ jobs:
           # nine parts collected numbers nothing could show. The video descriptions get their prices
           # from collect-amazon-products.mjs, one product page per device.
           node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"
+          node collect-amazon-products.mjs || echo "amazon products exited $? (video prices not refreshed this run - previous values kept)"
           ls -la data/raw
         env:
           AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}

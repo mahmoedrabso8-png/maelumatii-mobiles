@@ -1,0 +1,27 @@
+{
+ "updatedAt": "2026-12-07T06:52:54.441Z",
+ "devices": {
+  "ep3/B0HHNYVPRH": {
+   "name": "سامسونج S26 FE 256 جيجا",
+   "cc": "eg",
+   "asin": "B0HHNYVPRH",
+   "url": "https://www.amazon.eg/dp/B0HHNYVPRH",
+   "tagged": "https://www.amazon.eg/dp/B0HHNYVPRH?tag=zezo008-21",
+   "currency": "EGP",
+   "price": 39899,
+   "title": "موبايل سامسونج جالاكسي S26 FE بذاكرة رام 8 جيجابايت وذاكرة تخزين 256 جيجابايت، لون جرافيت",
+   "state": "ok",
+   "fetchedAt": "2026-12-07T06:52:54.439Z"
+  },
+  "ep3/شاومي 17T 256 جيجا": {
+   "name": "شاومي 17T 256 جيجا",
+   "cc": "eg",
+   "state": "no-listing"
+  },
+  "ep3/ريلمي 16 برو بلس 256 جيجا": {
+   "name": "ريلمي 16 برو بلس 256 جيجا",
+   "cc": "eg",
+   "state": "no-listing"
+  }
+ }
+}

@@ -44,13 +44,13 @@ jobs:
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
           # Amazon: nine parts, spaced out instead of fired in one burst. A part counts as done only if
           # its file was rewritten (collect.mjs exits 0 when it keeps the previous file, so the exit code
-          # cannot tell). A part that was refused waits AMZ_BACKOFF seconds and is tried once more. Two parts
-          # in a row refused after their retry in one market means that Amazon site is refusing us: stop that
+          # cannot tell). A part that was refused waits AMZ_BACKOFF seconds and is tried once more. One part
+          # refused after its retry in one market means that Amazon site is refusing us: stop that
           # market (the others are separate hosts and still run), and leave a visible warning. The previous files stay in place either way.
-          AMZ_GAP=${AMZ_GAP:-60}; AMZ_BACKOFF=${AMZ_BACKOFF:-180}; amz_fail=0; amz_ok=0; amz_stop=0
+          AMZ_GAP=${AMZ_GAP:-15}; AMZ_BACKOFF=${AMZ_BACKOFF:-45}; amz_fail=0; amz_ok=0; amz_stop=0
           amz_part() { # market tag part
             local m=$1 t=$2 i=$3 f="data/raw/$2.json" b a
-            [ "$amz_stop" = 1 ] && { echo "::warning title=Amazon part skipped::amazon_$m part $i not attempted: two parts in a row were refused, so the pass stopped. Previous $t.json kept."; return 0; }
+            [ "$amz_stop" = 1 ] && { echo "::warning title=Amazon part skipped::amazon_$m part $i not attempted: the first part of this market was refused, so the market stopped. Previous $t.json kept."; return 0; }
             b=$(stat -c %Y "$f" 2>/dev/null || echo 0)
             ONLY=amazon_$m TAG=$t AQ_PART=$i node collect.mjs || echo "amazon_$m part $i exited $? (previous file kept)"
             a=$(stat -c %Y "$f" 2>/dev/null || echo 0)
@@ -60,7 +60,7 @@ jobs:
               a=$(stat -c %Y "$f" 2>/dev/null || echo 0)
             fi
             if [ "$a" = "$b" ]; then
-              amz_fail=$((amz_fail+1)); [ "$amz_fail" -ge 2 ] && amz_stop=1
+              amz_fail=$((amz_fail+1)); amz_stop=1
               echo "::warning title=Amazon part refused::amazon_$m part $i was refused twice (see the page statuses above); $t.json is unchanged"
             else
               amz_fail=0; amz_ok=$((amz_ok+1)); echo "amazon_$m part $i refreshed $t.json"

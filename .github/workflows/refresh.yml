@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','data/amazon-products.json','data/video-episodes.json','collect-amazon-products.mjs','build.mjs','lib/**','gate.mjs','.github/workflows/**']
+    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','data/amazon-products.json','data/video-episodes.json','collect-amazon-products.mjs','collect-amazon-dp.mjs','build.mjs','lib/**','gate.mjs','.github/workflows/**']
 permissions:
   contents: write
 concurrency:
@@ -76,6 +76,15 @@ jobs:
         env:
           AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}
           AMAZON_PA_SECRET_KEY: ${{ secrets.AMAZON_PA_SECRET_KEY }}
+      - name: Collect Amazon product pages (dp - only the ASINs the built pages show)
+        # Amazon's /s?k= search pages answer 503 from the runner; /dp/<ASIN> answers 200 (probe, 7 Dec 2026).
+        # This collects the two cheapest offers per device and country, which is what build picks from:
+        # 415 pages, roughly 30-45 minutes at 3.5s per page per host. It writes data/raw/amazon_dp_<cc>.json
+        # holding only the offers it refreshed (every other offer keeps its own date) plus
+        # data/amazon-dp-status.json. A host that starts refusing stops that market and keeps its previous
+        # file. Never fails the run: Amazon is reported by the Amazon feed alarm, not by a red step.
+        if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
+        run: node collect-amazon-dp.mjs || echo "amazon dp exited $? (previous dp files kept - see data/amazon-dp-status.json)"
       - name: Freshness gate (skip publish on stale/failed collection)
         if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: node gate.mjs

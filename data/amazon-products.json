@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T06:52:54.441Z",
+ "updatedAt": "2026-12-07T07:01:47.353Z",
  "devices": {
   "ep3/B0HHNYVPRH": {
    "name": "سامسونج S26 FE 256 جيجا",
@@ -20,6 +20,35 @@
   },
   "ep3/ريلمي 16 برو بلس 256 جيجا": {
    "name": "ريلمي 16 برو بلس 256 جيجا",
+   "cc": "eg",
+   "state": "no-listing"
+  },
+  "ep4/B0GSVQJ1XX": {
+   "name": "سامسونج A57 256 جيجا",
+   "cc": "eg",
+   "asin": "B0GSVQJ1XX",
+   "url": "https://www.amazon.eg/dp/B0GSVQJ1XX",
+   "tagged": "https://www.amazon.eg/dp/B0GSVQJ1XX?tag=zezo008-21",
+   "currency": "EGP",
+   "price": 30980,
+   "title": "موبايل سامسونج جالاكسي A57 5G ذكي بنظام أندرويد، سعة تخزين 256 جيجابايت، ذاكرة رام 8 جيجابايت، 6 تحديثات لنظام التشغيل، شاشة كبيرة، كاميرا بدقة 50 ميجابكسل، عمر بطارية طويل، كحلي (Awesome Navy)",
+   "state": "ok",
+   "fetchedAt": "2026-12-07T07:01:34.772Z"
+  },
+  "ep4/B0GCP1PLDP": {
+   "name": "ريدمي نوت 15 برو بلس 256 جيجا",
+   "cc": "eg",
+   "asin": "B0GCP1PLDP",
+   "url": "https://www.amazon.eg/dp/B0GCP1PLDP",
+   "tagged": "https://www.amazon.eg/dp/B0GCP1PLDP?tag=zezo008-21",
+   "currency": "EGP",
+   "price": 28300,
+   "title": "شاومي هاتف ذكي ريدمي نوت 15 برو بلس 5G (12+256 GB) - بطارية 6500mAh، حماية من الغبار والماء IP66/IP68، كاميرا جديدة 200 ميجابكسل، شاشة اموليد 6.8 انش، اسود، ضمان محلي لمدة 18 شهر",
+   "state": "ok",
+   "fetchedAt": "2026-12-07T07:01:47.353Z"
+  },
+  "ep4/ريلمي 15 برو 256 جيجا": {
+   "name": "ريلمي 15 برو 256 جيجا",
    "cc": "eg",
    "state": "no-listing"
   }

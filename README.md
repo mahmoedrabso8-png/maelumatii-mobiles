@@ -17,5 +17,12 @@ Phone prices for Egypt and the Gulf. Site: https://mobiles.maelumatii.com (Cloud
 Amazon (Egypt, UAE, Saudi) is collected from the product pages the built site itself shows: `collect-amazon-dp.mjs` reads `/dp/<ASIN>` for the two cheapest offers per device and country (415 pages), one request per page at 3.5s, price and availability only, and writes `data/raw/amazon_dp_<cc>.json` with `dpPrice` and `dpAt`. The Amazon row shows the lowest new-offer price and is labelled «أمازون · أقل عرض جديد».
 The old search path (`/s?k=`) answers 503 to cloud addresses and was retired on 7 Dec 2026: `collect-amazon-products.mjs`, `paapi.mjs` and the `amazon_*`, `aae*`, `asa*`, `aeg*` files are history and are never counted for freshness. `check-amazon.mjs` is red when the dp collector wrote nothing or stopped writing for 72h, and warns when a market priced under half its target pages. Do not re-add the search path without first checking that `/s` answers.
 
+## Price history: what can be trusted and from when
+`data/history.json` holds one point per device and country per day: `[date, price, storeId]`. The store is present from 7 Dec 2026; older points carry `[date, price]` only.
+- A point means the **cheapest live offer** that day under the rules in force at the time. That is what the chart's «أقل سعر يومي» label promises, but the rule that wrote the points before 7 Dec 2026 ranked offers by freshness first, so an older point can be the freshest offer rather than the cheapest.
+- The 28 Nov to 7 Dec 2026 points were replayed from the git snapshots on 7 Dec 2026. 67 were corrected to the day's cheapest live offer, and 124 were removed because they were 2B compare-at prices with no legitimate offer that day.
+- 279 points could not be replayed: on those days the only offers on record were Amazon search-era rows, which are no longer treated as live. They are left exactly as recorded. They are not proof of anything beyond what the store said that day, and one of them may not even reproduce from that day's final snapshot, because two collection runs a day overwrite each other.
+- So: treat a point before 7 Dec 2026 as a recorded observation under older rules, not as a number today's pipeline would produce. Nothing before 28 Nov 2026 exists.
+
 ## Specs
 Specs: see specs2.mjs (Jumia product pages). The Amazon-based spec collector was removed.

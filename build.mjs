@@ -103,7 +103,10 @@ for(const d of devices.values()){
   // Each point is [date, price, storeId]: the store that produced the day's price. Added 7 Dec 2026, after
   // 2B's compare-at prices sat in this file with no way to tell which store they came from. Older points
   // carry only [date, price]; the store is unknown for those and must not be guessed.
-  for(const c of d.countries){ if(d.by[c][0].state==='stale') continue; const arr=h[c]=h[c]||[]; const top=d.by[c][0]; const p=top.price; const last=arr[arr.length-1]; if(last&&last[0]===today){ last[1]=p; last[2]=top.storeId; } else arr.push([today,p,top.storeId]); }
+  // The chart is labelled «أقل سعر يومي», so the day's point is the CHEAPEST live offer, not the freshest
+  // one. It used to take d.by[c][0], which ranks freshness first, so a fresh but pricier offer could become
+  // the day's point (owner decision, 7 Dec 2026).
+  for(const c of d.countries){ const live=d.by[c].filter(o=>o.state!=='stale'); if(!live.length) continue; const arr=h[c]=h[c]||[]; const cheap=live.reduce((a,b)=>b.price<a.price?b:a); const p=cheap.price; const last=arr[arr.length-1]; if(last&&last[0]===today){ last[1]=p; last[2]=cheap.storeId; } else arr.push([today,p,cheap.storeId]); }
   d.hist=h;
   // price drop vs previous distinct entry
   d.drop=null; for(const c of d.countries){ const arr=h[c]; if(arr.length>=2){ const prev=arr[arr.length-2][1], cur=arr[arr.length-1][1]; if(cur<prev*0.995){ const pct=Math.round((prev-cur)/prev*100*10)/10; if(!d.drop||pct>d.drop.pct) d.drop={c,prev,cur,pct}; } } }

@@ -42,15 +42,34 @@ jobs:
           # data/raw/twob.json and the build shows it as a recorded price with its date.
           node collect-almanea.mjs || echo "almanea exited $? (Saudi source skipped this run - see data/almanea-status.json)"
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
-          ONLY=amazon_eg TAG=aeg0 AQ_PART=0 node collect.mjs || echo "amazon_eg part 0 exited $? (Amazon EG not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_eg TAG=aeg1 AQ_PART=1 node collect.mjs || echo "amazon_eg part 1 exited $? (Amazon EG not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_eg TAG=aeg2 AQ_PART=2 node collect.mjs || echo "amazon_eg part 2 exited $? (Amazon EG not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_ae TAG=aae0 AQ_PART=0 node collect.mjs || echo "amazon_ae part 0 exited $? (Amazon AE not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_ae TAG=aae1 AQ_PART=1 node collect.mjs || echo "amazon_ae part 1 exited $? (Amazon AE not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_ae TAG=aae2 AQ_PART=2 node collect.mjs || echo "amazon_ae part 2 exited $? (Amazon AE not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_sa TAG=asa0 AQ_PART=0 node collect.mjs || echo "amazon_sa part 0 exited $? (Amazon SA not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_sa TAG=asa1 AQ_PART=1 node collect.mjs || echo "amazon_sa part 1 exited $? (Amazon SA not refreshed this run - previous file kept, see the Amazon feed alarm)"
-          ONLY=amazon_sa TAG=asa2 AQ_PART=2 node collect.mjs || echo "amazon_sa part 2 exited $? (Amazon SA not refreshed this run - previous file kept, see the Amazon feed alarm)"
+          # Amazon: nine parts, spaced out instead of fired in one burst. A part counts as done only if
+          # its file was rewritten (collect.mjs exits 0 when it keeps the previous file, so the exit code
+          # cannot tell). A part that was refused waits AMZ_BACKOFF seconds and is tried once more. Two parts
+          # in a row refused after their retry in one market means that Amazon site is refusing us: stop that
+          # market (the others are separate hosts and still run), and leave a visible warning. The previous files stay in place either way.
+          AMZ_GAP=${AMZ_GAP:-60}; AMZ_BACKOFF=${AMZ_BACKOFF:-180}; amz_fail=0; amz_ok=0; amz_stop=0
+          amz_part() { # market tag part
+            local m=$1 t=$2 i=$3 f="data/raw/$2.json" b a
+            [ "$amz_stop" = 1 ] && { echo "::warning title=Amazon part skipped::amazon_$m part $i not attempted: two parts in a row were refused, so the pass stopped. Previous $t.json kept."; return 0; }
+            b=$(stat -c %Y "$f" 2>/dev/null || echo 0)
+            ONLY=amazon_$m TAG=$t AQ_PART=$i node collect.mjs || echo "amazon_$m part $i exited $? (previous file kept)"
+            a=$(stat -c %Y "$f" 2>/dev/null || echo 0)
+            if [ "$a" = "$b" ]; then
+              echo "amazon_$m part $i refused, waiting ${AMZ_BACKOFF}s before one retry"; sleep "$AMZ_BACKOFF"
+              ONLY=amazon_$m TAG=$t AQ_PART=$i node collect.mjs || echo "amazon_$m part $i retry exited $? (previous file kept)"
+              a=$(stat -c %Y "$f" 2>/dev/null || echo 0)
+            fi
+            if [ "$a" = "$b" ]; then
+              amz_fail=$((amz_fail+1)); [ "$amz_fail" -ge 2 ] && amz_stop=1
+              echo "::warning title=Amazon part refused::amazon_$m part $i was refused twice (see the page statuses above); $t.json is unchanged"
+            else
+              amz_fail=0; amz_ok=$((amz_ok+1)); echo "amazon_$m part $i refreshed $t.json"
+            fi
+            sleep "$AMZ_GAP"
+          }
+          for m in eg ae sa; do case $m in eg) pre=aeg;; ae) pre=aae;; sa) pre=asa;; esac; amz_fail=0; amz_stop=0; for i in 0 1 2; do amz_part $m $pre$i $i; done; done
+          echo "amazon: $amz_ok of 9 parts refreshed this run"
+          [ "$amz_ok" -eq 0 ] && echo "::warning title=Amazon not refreshed::0 of 9 Amazon parts were refreshed this run; every Amazon row keeps its earlier date"
           node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"
           node collect-amazon-products.mjs || echo "amazon products exited $? (video prices not refreshed this run - previous values kept)"
           ls -la data/raw

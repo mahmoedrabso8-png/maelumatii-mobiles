@@ -42,7 +42,15 @@ for(const f of fs.readdirSync(rawDir)){
   let j; try{ j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); }catch{ continue; }
   for(const o of j.offers||[]){ const m=parseModel(o.title), st=parseStorage(o.title); if(!m||!st) continue; const k=`${m.key}-${st}`; (AMZ[k]=AMZ[k]||{})[o.country]={url:o.url}; }
 }
-{ const uniq=new Map(); for(const o of offers){ const p=uniq.get(o.url); if(!p||String(o.fetchedAt)>String(p.fetchedAt)) uniq.set(o.url,o); } offers=[...uniq.values()]; }
+// Dedupe on the device and the store, never on the offer URL: Apple publishes every storage variant
+// of a model on one buy page, so eleven UAE offers share five URLs, and keying on the URL threw six
+// devices with a real price out of the build (8 Dec 2026). One row per device per store, cheapest
+// wins; the other rows stay in data/raw for the history.
+{ const groups=new Map(); for(const o of offers){ const m=parseModel(o.title), st=parseStorage(o.title); const k=(m&&st)?`${o.storeId}|${o.country}|${m.key}-${st}`:o.url; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(o); }
+  const uniq=[]; for(const g of groups.values()){ let best=g[0]; for(const o of g){ if(String(o.fetchedAt)>String(best.fetchedAt)) best=o; } // newest collection wins
+    for(const o of g){ if(String(o.fetchedAt)===String(best.fetchedAt)&&o.price<best.price) best=o; } // cheapest within that collection
+    uniq.push(best); }
+  offers=uniq; }
 // 2B (storeId 'twob') is out of the comparison as of 7 Dec 2026. Their product pages show a compare-at
 // "was" price next to the selling price, and the collector stored the "was" figure: iPhone 18 Pro Max
 // 256GB was stored at 163,499 while 2B's selling price was 115,799, and the same pattern ran across all

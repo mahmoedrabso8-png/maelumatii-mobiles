@@ -110,14 +110,4 @@ for (const { c, f, h } of countryFreshness().rows.filter(r => ALARM.includes(r.c
   console.log(`country ${label}: newest price ${h.toFixed(1)}h old (data/raw/${f})${h > COUNTRY_MAXH ? ' - STALE, the country alarm will fail this run' : ''}`);
 }
 
-// Amazon feed: reported here, failed in check-amazon.mjs, which runs after the
-// deploy. A dead Amazon feed must not also stop Egypt from publishing.
-const a = amazonStatus();
-if (a.stale) {
-  const age = isFinite(a.ageH) ? `${a.ageH.toFixed(0)}h old` : 'no Amazon files at all';
-  console.log(`::warning title=Amazon feed stale::newest Amazon file ${a.newestFile || 'missing'} (${age}). ${apiCause(a.api)}`);
-} else {
-  console.log(`amazon: ${a.offers} offers, newest ${a.newestFile} ${a.ageH.toFixed(1)}h old - OK`);
-}
-
 process.exit(fail ? 1 : 0);

@@ -36,11 +36,11 @@ for(const f of fs.readdirSync(rawDir)){ const j=JSON.parse(fs.readFileSync(path.
 // their prices only where Amazon serves the display or the data comes from their Product Advertising
 // / Creators API, and neither is open to us. The dp files still hold the ASIN per device and country,
 // so the Amazon row becomes a tagged product link instead of a number.
-const AMZ={};
+const AMZ={}; const AMZT={};
 for(const f of fs.readdirSync(rawDir)){
   if(!/^amazon_dp_/.test(f)) continue;
   let j; try{ j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); }catch{ continue; }
-  for(const o of j.offers||[]){ const m=parseModel(o.title), st=parseStorage(o.title); if(!m||!st) continue; const k=`${m.key}-${st}`; (AMZ[k]=AMZ[k]||{})[o.country]={url:o.url}; }
+  for(const o of j.offers||[]){ const m=parseModel(o.title), st=parseStorage(o.title); if(!m||!st) continue; const k=`${m.key}-${st}`; (AMZ[k]=AMZ[k]||{})[o.country]={url:o.url}; AMZT[k]=o.title; }
 }
 // Dedupe on the device and the store, never on the offer URL: Apple publishes every storage variant
 // of a model on one buy page, so eleven UAE offers share five URLs, and keying on the URL threw six
@@ -149,6 +149,17 @@ for(const d of devices.values()){
     const prev=a[1], cur=b[1]; if(cur<prev*0.995){ const pct=Math.round((prev-cur)/prev*100*10)/10; if(!d.drop||pct>d.drop.pct) d.drop={c,prev,cur,pct}; } }
 }
 fs.writeFileSync('data/history.json',JSON.stringify(hist));
+// ---------- catalogue devices with no readable price ----------
+// The retired dp files still list one device per key, so they seed identity and nothing else: the model,
+// the storage, the specs, the fact that the device is in our catalogue. They never seed a price, an old
+// price or a "last seen at" figure a reader could take for today's (Main, 8 Dec 2026). These devices keep
+// their page at 200 with the name, the specs and the tagged store links, and they stay out of the strip,
+// the hub lists, the drops feed and the comparisons, because every one of those reads `list`, which still
+// holds only devices with a readable price.
+const NO_PRICE=[];
+{ const keys=new Set([...Object.keys(AMZ),...Object.keys(hist)]);
+  for(const k of keys){ if(devices.has(k)) continue; const t=AMZT[k]; if(!t) continue; const m=parseModel(t), st=parseStorage(t); if(!m||!st) continue;
+    NO_PRICE.push({key:k,model:m,storage:st,offers:[],best:[],by:{},countries:[],rams:{},net5g:0,sim:{},demand:demand.get(m.key)||0,hist:hist[k]||{},noPrice:true}); } }
 
 // ---------- naming ----------
 const stLabel = s => s>=1024? `${s/1024} تيرا`: `${s} جيجا`;
@@ -309,6 +320,32 @@ for(const d of list){
   const lmPool=allStale?d.best:d.offers.filter(o=>o.state==='fresh'||o.state==='recheck');
   const lmTs=Math.max(...lmPool.map(o=>new Date(o.fetchedAt||fetchedAt).getTime()).filter(Number.isFinite));
   urls.push({u:d.url,p:allStale?0.7:0.8,lm:new Date(Number.isFinite(lmTs)?lmTs:Date.now()).toISOString().replace(/\.\d+Z$/,'+00:00')});
+}
+// ---------- pages for catalogue devices we have no price for ----------
+// A device in the catalogue without a readable price keeps its page. It shows its name, its specs, the
+// tagged Amazon and noon links, and the prices we recorded before, each with its own date and labelled as
+// recorded. It never shows a number as a current price, and it is not in `list`, so no cheapest claim
+// anywhere on the site can pick it up.
+const STOREN={jumia:'جوميا',raya:'راية',extra:'إكسترا',almanea:'المنيع',apple:'آبل',samsung:'سامسونج'};
+const LIVE_STORES=new Set(Object.keys(STOREN));
+for(const d of NO_PRICE){
+  d.url=devSlug(d); const b=brandOf(d); const nm=devName(d);
+  const NS=NSP[d.model.key]; const RR=rayaRows(d.model.key); const FULL=RR.length?RR.concat(specRows(NS).filter(r=>SUPP.includes(r[0]))):specRows(NS); if(RR.length&&NS){NS.sources=NS.sources.filter(x=>!/rayashop/.test(x.url)); NS.sources.unshift({url:RS[d.model.key].source,name:'راية شوب'});} const NSX=NS||(RR.length?{sources:[{url:RS[d.model.key].source,name:'راية شوب'}]}:null);
+  const specs=[['الماركة',b.ar+' ('+b.en+')'],['الموديل',d.model.nameEn],['سعة التخزين',stLabel(d.storage)]];
+  const hRows=[];
+  // Only a point whose store is one we still read goes on this chart. A point from Amazon or 2B is a price
+  // we are not allowed to show, and a point from before 7 Dec 2026 carries no store at all, so it cannot be
+  // cleared of either. Showing one would be the retired source's prices wearing a "recorded" label. Amazon's linking terms forbid us
+  // showing their prices and 2B's stored numbers were compare-at prices, so a point from either is a price
+  // we are not allowed to show wearing a "recorded" label. If that leaves nothing, the page has no chart.
+  for(const c of CORDER){ const arr=(d.hist[c]||[]).filter(pt=>LIVE_STORES.has(pt[2])).slice(-8).reverse(); if(!arr.length) continue;
+    hRows.push(`<h3>${CUR[c].flag} ${CUR[c].name}</h3><table><thead><tr><th>التاريخ</th><th>سعر مسجل</th><th>المتجر</th></tr></thead><tbody>${arr.map(pt=>`<tr><td>${new Date(pt[0]+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td>${fmt(pt[1])} ${CUR[c].sym}</td><td>${pt[2]?(STOREN[pt[2]]||''):''}</td></tr>`).join('')}</tbody></table>`); }
+  const ext=extBtns(d);
+  const ld=[{'@context':'https://schema.org','@type':'Product',name:`${d.model.nameEn} ${d.storage}GB`,brand:{'@type':'Brand',name:b.en}},
+    {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'الرئيسية',item:BASE+'/'},{'@type':'ListItem',position:2,name:`سعر موبايلات ${b.ar}`,item:urlOf(brandSlug(b))},{'@type':'ListItem',position:3,name:nm,item:urlOf(d.url)}]}];
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › <a href="${brandSlug(b)}">سعر موبايلات ${esc(b.ar)}</a> › ${esc(nm)}</nav><div class="dev"><div></div><div><h1>سعر ${esc(nm)}</h1><p class="note" style="font-size:1em"><b>مفيش سعر محدّث عندنا للموبايل ده دلوقتي.</b> مفيش متجر بنقرأه بيعرضه بسعر النهارده، فمش بنحط رقم. تحت المواصفات، وأسعار سجّلناها قبل كده وكل واحدة بتاريخها، وروابط المتاجر.</p>${ext.length?`<div class="btns">${ext.join('')}</div>`:''}</div></div>${hRows.length?`<h2>أسعار مسجلة</h2><div class="card"><p class="note">دي أسعار سجّلناها من صفحات المتاجر في التواريخ المكتوبة جنبها. مش سعر النهارده، ومش أقل سعر في السوق دلوقتي. اتأكد من المتجر قبل أي قرار.</p>${hRows.join('')}</div>`:''}<h2>المواصفات</h2><div class="card"><table class="sp"><tbody>${dedupeSpecs(specs,FULL).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table><p class="note">${NSX&&NSX.sources.length?'مصدر المواصفات: '+NSX.sources.map(x=>`<a href="${esc(affAny(x.url))}" rel="nofollow noopener" target="_blank">${x.name}</a>`).join('، ')+'.':'مفيش مصدر مواصفات كاملة للموديل ده لسه.'}</p></div>`;
+  write(d.url,layout({title:`سعر ${nm.replace(/ايفون/g,'آيفون')} — المواصفات والأسعار المسجلة | ${SITE}`,desc:`سعر ${nm} عندنا مسجل بتاريخه ومش محدّث دلوقتي. المواصفات وروابط المتاجر.`,canonical:urlOf(d.url),body,ld,js:'',noindex:false,gulf:false}));
+  urls.push({u:d.url,p:0.6});
 }
 const STAT={}; for(const o of [...devices.values()].flatMap(d=>d.offers)){ const k=o.storeId+'_'+o.country; const e=STAT[k]=STAT[k]||{store:o.store,c:o.country,last:'',n:0}; if(o.fetchedAt>e.last) e.last=o.fetchedAt; e.n++; }
 const statRows=Object.values(STAT).map(e=>`<tr><td>${esc(e.store)}</td><td>${CUR[e.c].name}</td><td>${new Date(e.last).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td>${e.n}</td><td>${e.store==='أمازون'?'محفوظ':'بيتحدث'}</td></tr>`).join('');
@@ -705,6 +742,7 @@ globalThis.__contentLinks=contentLinks;
 }
 // ---------- search index, sitemap, robots, headers ----------
 const sidx=list.map(d=>{const {c,o}=lowest(d); const pr={}; for(const x of d.countries){const ox=d.by[x][0]; pr[x]=`${fmt(ox.price)} ${CUR[x].sym}`;} return {t:devName(d),u:d.url,p:`${fmt(o.price)} ${CUR[c].sym}`,cs:d.countries,pr,k:(arClean(devName(d)).toLowerCase()+' '+d.model.nameEn.toLowerCase()+' '+d.storage+' '+BRANDS[d.model.brand].en.toLowerCase()+' '+BRANDS[d.model.brand].ar+' سعر').replace(/\s+/g,' ')};});
+for(const d of NO_PRICE) sidx.push({t:devName(d),u:d.url,k:(arClean(devName(d)).toLowerCase()+' '+d.model.nameEn.toLowerCase()+' '+d.storage+' '+BRANDS[d.model.brand].en.toLowerCase()+' '+BRANDS[d.model.brand].ar+' سعر').replace(/\s+/g,' ')});
 fs.writeFileSync(path.join(OUT,'search-index.json'),JSON.stringify(sidx));
 {
   const dropsFeed = list.filter(d => d.drop && d.drop.pct >= 1).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 20).map(d => ({
@@ -767,7 +805,7 @@ const GONE_2B=[
 const GONE_RULES=GONE_2B.map(([from,to])=>`${encodeURI(from)} ${encodeURI(to)} 301`).join('\n');
 fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n${GONE_RULES}\n`);
 fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>MaelumatiiBot</title><body style="font-family:sans-serif;max-width:600px;margin:40px auto"><h1>MaelumatiiBot</h1><p>زاحف أسعار موبايلات بيقرأ صفحات المنتجات العامة بس، بيحترم robots.txt وبيسيب فاصل 3 ثواني على الأقل بين الطلبات لكل موقع، وبيتشغل كام مرة في اليوم بالكتير.</p></body></html>`);
-const summary={devices:list.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};
+const summary={devices:list.length,noPriceDevices:NO_PRICE.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};
 for(const c of ['eg','sa','ae','kw']){ const s=covStats(c); if(!s.n) continue; console.log(`h1 ${c}: ${s.thin?'بدون اليوم':'مع اليوم'} (${s.fr}/${s.n} بأسعار اليوم، ${s.stores} متجر)`); }
 console.log(`strip: ${STRIP_PAGES} product pages show at least one recorded (not today's) price, ${STRIP_OLD} country blocks. The static page always carries the recorded wording; the script upgrades a block to أقل سعر / اليوم only when its row was collected on the reader's Cairo day.`);
 console.log(`hub: ${HUB_CELLS} hub price cells tagged (مسجل) because the row was not collected today`);

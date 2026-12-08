@@ -167,10 +167,22 @@ fs.writeFileSync('data/history.json',JSON.stringify(hist));
 // their page at 200 with the name, the specs and the tagged store links, and they stay out of the strip,
 // the hub lists, the drops feed and the comparisons, because every one of those reads `list`, which still
 // holds only devices with a readable price.
+// Identity does not have to come from the dp file. The retired Amazon search files (aae*/asa*/aeg*) still
+// hold one title per device, and a device whose page exists because of them must keep that page when its
+// price goes: a page that was indexed going 404 is worse for the reader than a page that says we have no
+// price for this phone yet (owner decision, 8 Dec 2026). A title from those files seeds the name and the
+// storage and nothing else. twob.json is deliberately not a source here: those devices already carry a 301
+// to their brand hub, and a page at the same URL would fight the redirect.
+const IDT={};
+for(const f of fs.readdirSync(rawDir)){ if(!/^(aae|asa|aeg)\d*\.json$/.test(f)) continue; let j; try{ j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); }catch{ continue; }
+  for(const o of j.offers||[]){ const m=parseModel(o.title), st=parseStorage(o.title); if(!m||!st) continue; const k=`${m.key}-${st}`; if(!IDT[k]) IDT[k]=o.title; } }
 const NO_PRICE=[];
 { const keys=new Set([...Object.keys(AMZ),...Object.keys(hist)]);
-  for(const k of keys){ if(devices.has(k)) continue; const t=AMZT[k]; if(!t) continue; const m=parseModel(t), st=parseStorage(t); if(!m||!st) continue;
+  for(const k of keys){ if(devices.has(k)) continue; const t=AMZT[k]||IDT[k]; if(!t) continue; const m=parseModel(t), st=parseStorage(t); if(!m||!st) continue;
     NO_PRICE.push({key:k,model:m,storage:st,offers:[],best:[],by:{},countries:[],rams:{},net5g:0,sim:{},demand:demand.get(m.key)||0,hist:hist[k]||{},noPrice:true}); } }
+// A brand whose every device lost its price still gets its hub: its phones keep their pages, so the hub is
+// the page that lists them, and without it every one of those pages has a dead breadcrumb.
+const NP_BRANDS=new Set(NO_PRICE.map(d=>d.model.brand));
 
 // ---------- naming ----------
 const stLabel = s => s>=1024? `${s/1024} تيرا`: `${s} جيجا`;
@@ -378,7 +390,7 @@ for(const d of NO_PRICE){
   const ext=extRows?[extRows]:[];
   // A brand hub is built for every brand that has a priced device. A no-price device is not in that list, so its
   // crumb used to point at a hub that does not exist (OnePlus and Pixel: 18 dead breadcrumbs on 77a9334).
-  const brandHub=!!byBrand[d.model.brand];
+  const brandHub=!!byBrand[d.model.brand]||NP_BRANDS.has(d.model.brand);
   const crumb=brandHub?`<a href="${brandSlug(b)}">سعر موبايلات ${esc(b.ar)}</a>`:`<a href="${ALL_SLUG}">أسعار الموبايلات</a>`;
   const ld=[{'@context':'https://schema.org','@type':'Product',name:`${d.model.nameEn} ${d.storage}GB`,brand:{'@type':'Brand',name:b.en}},
     {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'الرئيسية',item:BASE+'/'},{'@type':'ListItem',position:2,name:`سعر موبايلات ${b.ar}`,item:urlOf(brandHub?brandSlug(b):ALL_SLUG)},{'@type':'ListItem',position:3,name:nm,item:urlOf(d.url)}]}];
@@ -484,6 +496,13 @@ for(const [bk,ds] of Object.entries(byBrand)){
   const bFilter=`<div class="flt"><select id="fc" aria-label="الدولة"><option value="">كل الدول</option>${cs.map(c=>`<option value="${c}">${CUR[c].name}</option>`).join('')}</select><select id="frm" aria-label="الرام"><option value="">كل الرامات</option><option value="6">رام 6 جيجا+</option><option value="8">رام 8 جيجا+</option><option value="12">رام 12 جيجا+</option></select><select id="fst" aria-label="التخزين"><option value="">كل السعات</option><option value="128">128 جيجا+</option><option value="256">256 جيجا+</option><option value="512">512 جيجا+</option></select><input id="fm" type="number" inputmode="numeric" placeholder="أقصى سعر" aria-label="أقصى سعر"><label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;padding:0 6px;cursor:pointer;white-space:nowrap"><input type="checkbox" id="f5g"> 5G فقط</label><select id="fs" aria-label="الترتيب"><option value="">الأكثر بحثا</option><option value="p">الأرخص أولا</option><option value="d">الأغلى أولا</option></select></div><p class="rs" id="fr">${cs.length} موبايل</p>`;
   const body=`<nav class="cr"><a href="/">الرئيسية</a> › أسعار موبايلات ${esc(b.ar)}</nav><h1>أسعار موبايلات ${esc(b.ar)} (${esc(syn)})</h1><p class="note">${ds.length} موبايل ${esc(b.ar)}. أسعار جوميا وراية بتتحدث أوتوماتيك مرتين في اليوم، وأمازون ونون روابط إحالة بدون سعر، وأسعار الخليج معروضة بتاريخ آخر تجميع. مرتبين حسب الأكثر بحثا.</p>${egFresh.length?`<div class="sec"><h2>أسعار ${esc(b.ar)} في مصر</h2></div>${bFilter}<div class="grid" id="fg">${egFresh.map(cardV2).join('')}</div>`:''}${gulfSecs.join('')}${old.length?`<div class="sec"><h2>موديلات ${esc(b.ar)} الأقدم</h2></div><div class="grid">${old.map(cardV2).join('')}</div>`:''}`;
   write(u,layout({title:`أسعار موبايلات ${b.ar} في ${cs.map(c=>CUR[c].name).join(' و')} | كل الموديلات | ${SITE}`,desc:`أسعار موبايلات ${b.ar} (${syn}): ${ds.slice(0,3).map(devName).join('، ')} وغيرها. قارن الأسعار بين المتاجر واشتري بأقل سعر.`,canonical:urlOf(u),body,js:egFresh.length?FILTERJS:''}));
+  urls.push({u,p:0.7});
+}
+// A brand we have no price for at all (OnePlus, Pixel): its hub lists the phones as spec pages, no numbers.
+for(const bk of NP_BRANDS){ if(byBrand[bk]) continue; const b=BRANDS[bk]; const u=brandSlug(b); const syn=BSYN[bk]||b.ar;
+  const ds=NO_PRICE.filter(d=>d.model.brand===bk).sort((a,c)=>c.demand-a.demand);
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › أسعار موبايلات ${esc(b.ar)}</nav><h1>أسعار موبايلات ${esc(b.ar)} (${esc(syn)})</h1><p class="note">${ds.length} موبايل ${esc(b.ar)} في الكتالوج. مفيش متجر بنقرأه بيعرضهم بسعر النهارده، فمفيش أرقام هنا: كل موبايل ليه صفحة بالمواصفات وروابط المتاجر.</p><div class="card"><table><thead><tr><th>الموبايل</th><th>السعة</th><th>الحالة</th></tr></thead><tbody>${ds.map(d=>`<tr><td><a href="${d.url}">${esc(devName(d))}</a></td><td>${stLabel(d.storage)}</td><td class="note">مفيش سعر محدّث</td></tr>`).join('')}</tbody></table></div>`;
+  write(u,layout({title:`أسعار موبايلات ${b.ar} في مصر والخليج | كل الموديلات | ${SITE}`,desc:`موبايلات ${b.ar} (${syn}) في الكتالوج: ${ds.slice(0,3).map(devName).join('، ')} وغيرها. المواصفات وروابط المتاجر، ومفيش سعر محدّث عندنا ليهم دلوقتي.`,canonical:urlOf(u),body}));
   urls.push({u,p:0.7});
 }
 // ---------- all index ----------

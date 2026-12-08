@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-08T04:46:36.460Z",
+ "fetchedAt": "2026-12-08T19:16:00.792Z",
  "source": "amazon-dp",
  "country": "eg",
  "currency": "EGP",
@@ -14,10 +14,10 @@
    "price": 89899,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61yXZ6sG6GL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FQFK93TR",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:26.903Z",
+   "dpAt": "2026-12-08T19:13:51.262Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -30,10 +30,10 @@
    "price": 93000,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61Cv4cLXHmL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HRB26JKZ",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:30.505Z",
+   "dpAt": "2026-12-08T19:13:54.771Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -41,31 +41,15 @@
    "storeId": "amazon",
    "country": "eg",
    "currency": "EGP",
-   "title": "ابل آيفون 17 Pro (256 جيجابايت) - برتقالي كوني مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
-   "url": "https://www.amazon.eg/dp/B0FQFH7JVK",
-   "price": 85499,
+   "title": "ابل آيفون 17 Pro Max (512 جيجابايت) - أزرق عميق مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
+   "url": "https://www.amazon.eg/dp/B0FQFFRS6G",
+   "price": 119989,
    "oldPrice": null,
-   "image": "https://m.media-amazon.com/images/I/61lVdmLhKiL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
-   "asin": "B0FQFH7JVK",
+   "image": "https://m.media-amazon.com/images/I/61bjBijQIXL._AC_UL320_.jpg",
+   "fetchedAt": "2026-11-28T13:12:15.507Z",
+   "asin": "B0FQFFRS6G",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:37.141Z",
-   "dpAvailability": "in_stock"
-  },
-  {
-   "store": "أمازون",
-   "storeId": "amazon",
-   "country": "eg",
-   "currency": "EGP",
-   "title": "ابل آيفون 17 Pro (256 جيجابايت) - أزرق عميق مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
-   "url": "https://www.amazon.eg/dp/B0FQFZM6QC",
-   "price": 85500,
-   "oldPrice": null,
-   "image": "https://m.media-amazon.com/images/I/615szeYqyUL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
-   "asin": "B0FQFZM6QC",
-   "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:40.620Z",
+   "dpAt": "2026-12-08T19:13:58.355Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -75,13 +59,13 @@
    "currency": "EGP",
    "title": "موبايل آيفون 18 برو ماكس بسعة 256 جيجابايت، لون بورجندي",
    "url": "https://www.amazon.eg/dp/B0HJ9SHXBS",
-   "price": 115425,
+   "price": 115320,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/812H2i7JaJL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HJ9SHXBS",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:44.610Z",
+   "dpAt": "2026-12-08T19:14:08.912Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -94,10 +78,10 @@
    "price": 73027,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/615jxZTwL5L._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FQFKG4Y1",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:48.122Z",
+   "dpAt": "2026-12-08T19:14:12.185Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -105,15 +89,15 @@
    "storeId": "amazon",
    "country": "eg",
    "currency": "EGP",
-   "title": "ابل آيفون 17 (256 جيجابايت) - أسود مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
-   "url": "https://www.amazon.eg/dp/B0FQFNT8WR",
-   "price": 76400,
+   "title": "ابل آيفون 17 (256 جيجابايت) - أزرق ضبابي مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
+   "url": "https://www.amazon.eg/dp/B0FQG2GDD9",
+   "price": 75388,
    "oldPrice": null,
-   "image": "https://m.media-amazon.com/images/I/61yFTls2naL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
-   "asin": "B0FQFNT8WR",
+   "image": "https://m.media-amazon.com/images/I/61aU2ynCW8L._AC_UL320_.jpg",
+   "fetchedAt": "2026-12-07T03:32:31.446Z",
+   "asin": "B0FQG2GDD9",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:51.753Z",
+   "dpAt": "2026-12-08T19:14:16.094Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -126,10 +110,10 @@
    "price": 17900,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61PQVh0bhmL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0G6V7GPNV",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:54.882Z",
+   "dpAt": "2026-12-08T19:14:19.256Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -142,10 +126,10 @@
    "price": 69990,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71GboE2uUUL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0DGJ6JS1D",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:44:58.101Z",
+   "dpAt": "2026-12-08T19:14:22.820Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -158,10 +142,10 @@
    "price": 74399,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/41oWAa8WZCL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GQC47HKT",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:01.980Z",
+   "dpAt": "2026-12-08T19:14:26.373Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -174,10 +158,10 @@
    "price": 18570,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61Q7fgMddeL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0H4LHT65T",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:05.360Z",
+   "dpAt": "2026-12-08T19:14:29.599Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -190,10 +174,10 @@
    "price": 31141,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71UTkj1VbbL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GSW3PR9Z",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:09.010Z",
+   "dpAt": "2026-12-08T19:14:33.486Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -206,10 +190,10 @@
    "price": 16699,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/7185LtCNhbL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FND1XJCN",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:12.103Z",
+   "dpAt": "2026-12-08T19:14:36.784Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -222,10 +206,10 @@
    "price": 17200,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71ybmzfTkHL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FNCYRVZ4",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:15.998Z",
+   "dpAt": "2026-12-08T19:14:40.369Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -238,10 +222,10 @@
    "price": 11442,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/612x88aPFkL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HGBDCK6M",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:19.569Z",
+   "dpAt": "2026-12-08T19:14:43.709Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -254,10 +238,10 @@
    "price": 12599,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/612x88aPFkL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HDZTNB6B",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:22.418Z",
+   "dpAt": "2026-12-08T19:14:47.380Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -270,10 +254,10 @@
    "price": 9025,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61MrVEB8DwL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GYM4SM3F",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:26.472Z",
+   "dpAt": "2026-12-08T19:14:50.848Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -286,10 +270,10 @@
    "price": 34959,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61fV-OCfFHL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GHNNV9LD",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:30.053Z",
+   "dpAt": "2026-12-08T19:14:54.468Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -302,10 +286,10 @@
    "price": 20999,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/81tKzzryLrL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0H4S55BQB",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:33.223Z",
+   "dpAt": "2026-12-08T19:14:57.780Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -318,10 +302,10 @@
    "price": 26990,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61F8XPZCrzL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FYFTRX8Z",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:37.033Z",
+   "dpAt": "2026-12-08T19:15:00.980Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -334,10 +318,10 @@
    "price": 34599,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/619DSbQTBrL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GZCJP7D2",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:40.586Z",
+   "dpAt": "2026-12-08T19:15:04.870Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -350,10 +334,10 @@
    "price": 142222,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/812H2i7JaJL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HJ9QJ673",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:43.709Z",
+   "dpAt": "2026-12-08T19:15:08.001Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -366,26 +350,10 @@
    "price": 19549,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71-QrxmztBL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GY41CMCT",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:47.210Z",
-   "dpAvailability": "in_stock"
-  },
-  {
-   "store": "أمازون",
-   "storeId": "amazon",
-   "country": "eg",
-   "currency": "EGP",
-   "title": "ابل آيفون Air (256 جيجابايت) - أسود فضائي مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
-   "url": "https://www.amazon.eg/dp/B0FQFL5H5B",
-   "price": 83333,
-   "oldPrice": null,
-   "image": "https://m.media-amazon.com/images/I/51AFg18Nb8L._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
-   "asin": "B0FQFL5H5B",
-   "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:51.000Z",
+   "dpAt": "2026-12-08T19:15:11.933Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -398,10 +366,26 @@
    "price": 78333,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/51vmRio8nuL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FQFJJTHG",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:45:54.335Z",
+   "dpAt": "2026-12-08T19:15:14.767Z",
+   "dpAvailability": "in_stock"
+  },
+  {
+   "store": "أمازون",
+   "storeId": "amazon",
+   "country": "eg",
+   "currency": "EGP",
+   "title": "ابل آيفون Air (256 جيجابايت) - ذهبي فاتح مع خاصية Face ID | مدفوع الضريبة | ضمان رسمي لمدة سنتين",
+   "url": "https://www.amazon.eg/dp/B0FQGG9V3L",
+   "price": 79000,
+   "oldPrice": null,
+   "image": "https://m.media-amazon.com/images/I/518inHDEC9L._AC_UL320_.jpg",
+   "fetchedAt": "2026-12-07T03:32:31.446Z",
+   "asin": "B0FQGG9V3L",
+   "dpPrice": true,
+   "dpAt": "2026-12-08T19:15:18.748Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -414,10 +398,10 @@
    "price": 64999,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61+eDlSTiqL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0DGHN7913",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:01.292Z",
+   "dpAt": "2026-12-08T19:15:25.845Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -430,10 +414,10 @@
    "price": 71499,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71iADfVDjOL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0DGHXBKRW",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:04.617Z",
+   "dpAt": "2026-12-08T19:15:29.080Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -443,13 +427,13 @@
    "currency": "EGP",
    "title": "موبايل سامسونج جالكسي S25 الترا بذكاء اصطناعي بتخزين 1 تيرابايت وذاكرة 12 جيجابايت بنظام اندرويد وكاميرا 200 ميجابكسل وقلم وبطارية تدوم طويلًا إصدار محلي من سامسونج، أزرق فضي (Titanium Silverblue)",
    "url": "https://www.amazon.eg/dp/B0DSLVZBDG",
-   "price": 81950,
+   "price": 84999,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61uBI7QD6mL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0DSLVZBDG",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:11.908Z",
+   "dpAt": "2026-12-08T19:15:36.347Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -462,10 +446,10 @@
    "price": 82930,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61NUR7kNpZL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0DSLVQS5R",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:15.166Z",
+   "dpAt": "2026-12-08T19:15:40.155Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -478,10 +462,10 @@
    "price": 8999,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71gP3rq0fTL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0FS82558C",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:18.720Z",
+   "dpAt": "2026-12-08T19:15:43.418Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -494,10 +478,10 @@
    "price": 16526,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/51IrvHIyWJL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HLXXYXFM",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:22.648Z",
+   "dpAt": "2026-12-08T19:15:47.097Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -510,10 +494,10 @@
    "price": 16250,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61ShpwOCWeL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GCNZJCF8",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:25.691Z",
+   "dpAt": "2026-12-08T19:15:50.349Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -526,10 +510,10 @@
    "price": 44837,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61DJkGuQe0L._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GBVSYHYT",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:29.229Z",
+   "dpAt": "2026-12-08T19:15:53.718Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -539,13 +523,13 @@
    "currency": "EGP",
    "title": "هاتف شاومي بوكو X8 برو الذكي، بذاكرة رام بسعة 12 جيجابايت وسعة تخزين 512 جيجابايت، باللون الأسود، بمعالج رائد دايمنسيتي 8500 الترا",
    "url": "https://www.amazon.eg/dp/B0GHNGFXP5",
-   "price": 36798,
+   "price": 37717,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/61R1-1FgnwL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0GHNGFXP5",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:32.777Z",
+   "dpAt": "2026-12-08T19:15:57.369Z",
    "dpAvailability": "in_stock"
   },
   {
@@ -558,10 +542,10 @@
    "price": 219499,
    "oldPrice": null,
    "image": "https://m.media-amazon.com/images/I/71Nb8xNppmL._AC_UL320_.jpg",
-   "fetchedAt": "2026-12-07T17:25:22.782Z",
+   "fetchedAt": "2026-12-08T04:46:36.460Z",
    "asin": "B0HJ9W97RR",
    "dpPrice": true,
-   "dpAt": "2026-12-08T04:46:36.460Z",
+   "dpAt": "2026-12-08T19:16:00.792Z",
    "dpAvailability": "in_stock"
   }
  ]

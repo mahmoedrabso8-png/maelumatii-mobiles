@@ -314,7 +314,7 @@ for(const d of list){
   const best=d.countries.map(c=>{const o=d.by[c][0]; const isFirst=c===firstTab; return `<div class="best${isFirst?' active-cc':''}" data-cc="${c}" data-day="${dISO(o)}" data-lab-today="${esc((multiStore(d,c)?'أقل سعر في ':'السعر في ')+CUR[c].name)}"><div class="l">${CUR[c].flag} <span class="lab">آخر سعر مسجل في ${CUR[c].name}</span></div><div class="pr">${money(o.price,c)}</div><div class="st-nm">من <b>${esc(sName(o))}</b>${MKT(o)}<span class="dtd" data-today=" · اليوم"> · ${dLab(o)}</span></div><a class="${isFirst?'btn-buy':'btn-sec'}" href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">شوف العرض في ${esc(o.store)}</a></div>`;}).join('');
   const stc=d.countries.filter(c=>d.by[c][0].state==='stale'); const stl2=d.countries.flatMap(c=>d.by[c].filter(o=>o.state==='stale').slice(0,1)).map(o=>[o,d.countries.find(c=>d.by[c].includes(o))]); const staleRow=stl2.length?`<p class="note" style="margin:10px 0;font-size:.85em">متاجر تانية بتوفر الموديل (السعر والتوفر عند المتجر): ${stl2.map(([o,c])=>`<a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">${esc(o.store)} ${CUR[c].name}</a>`).join(' · ')}</p>`:'';
   const noonL=NOON[d.key]; const ext=extBtns(d,lc); const noonBlock=ext.length?`<div class="card" style="margin-top:12px"><b>شوف السعر في متاجر أخرى:</b><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${ext.join('')}</div></div>`:'';
-  const tbl=c=>`<table data-c="${c}"${c!==firstTab?' style="display:none"':''}><caption style="text-align:right;font-weight:700;padding:4px 0">الأسعار في ${CUR[c].name}</caption><thead><tr><th>المتجر</th><th>السعر</th><th>الرابط</th></tr></thead><tbody>${d.by[c].map((o,i)=>`<tr${i===0&&o.state==='fresh'?' class="lo"':''}${o.state==='stale'?' style="opacity:.82"':''}><td>${esc(sName(o))}${MKT(o)}${/pre-order/i.test(o.url)?' <b class="stl">طلب مسبق</b>':''}${o.state==='recheck'?' <b class="stl">'+STL.recheck+'</b>':''}${o.state==='stale'?' <span class="note">(مسجل)</span>':''}<br><span class="note">بتاريخ ${new Date(o.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})}</span></td><td>${fmt(o.price)+' '+CUR[c].sym}${o.state!=='stale'&&o.oldPrice&&o.oldPrice>o.price?` <small class="note"><s>${fmt(o.oldPrice)}</s></small>`:''}</td><td><a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">افتح</a></td></tr>`).join('')}</tbody></table>`;
+  const tbl=c=>`<table data-c="${c}"${c!==firstTab?' style="display:none"':''}><caption style="text-align:right;font-weight:700;padding:4px 0">الأسعار في ${CUR[c].name}</caption><thead><tr><th>المتجر</th><th>السعر</th><th>الرابط</th></tr></thead><tbody>${d.by[c].map((o,i)=>`<tr${i===0&&o.state==='fresh'?' class="lo"':''}${o.state==='stale'?' style="opacity:.82"':''}><td>${esc(sName(o))}${MKT(o)}${/pre-order/i.test(o.url)?' <b class="stl">طلب مسبق</b>':''}${o.state==='recheck'?' <b class="stl">'+STL.recheck+'</b>':''}${o.state==='stale'?' <span class="note">(مسجل)</span>':''}<br><span class="note">بتاريخ ${new Date(o.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})}</span></td><td class="pv">${money(o.price,c)}${o.state!=='stale'&&o.oldPrice&&o.oldPrice>o.price?` <small class="note"><s>${fmt(o.oldPrice)}</s></small>`:''}</td><td><a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">افتح</a></td></tr>`).join('')}</tbody></table>`;
   const HC=d.countries.filter(c=>hp(d,c).length>=2&&(d.by[c]||[])[0].state!=='stale'); const HN=Math.max(0,...HC.map(c=>hp(d,c).length)); const H1=!HC.length&&d.countries.some(c=>hp(d,c).length===1&&d.by[c][0].state!=='stale')?d.countries.find(c=>hp(d,c).length===1&&d.by[c][0].state!=='stale'):null;
   const chs=c=>{const arr=hp(d,c); const st=histStat(arr); const srcs=[...new Set(arr.map(pt=>pt[2]).filter(x=>x&&STOREN[x]))].map(x=>STOREN[x]); const srcLine=srcs.length?`<p class="note">الأسعار اللي في الرسم مسجلة من: ${srcs.join('، ')}.</p>`:''; const statRow=`<div class="hst"><div class="hs"><span class="hs-l">${st.full30?'أقل سعر خلال 30 يوم':'أقل سعر مسجّل'}</span><span class="hs-v">${money(st.lo[1],c)}</span><span class="hs-d">${dAr(st.lo[0])}</span></div><div class="hs"><span class="hs-l">أعلى سعر</span><span class="hs-v">${money(st.hi[1],c)}</span><span class="hs-d">${dAr(st.hi[0])}</span></div></div>`; const note=st.full30?`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها خلال آخر 30 يوم.`:`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها. بنسجّل السعر من ${dAr(st.first)} (${daysAr(st.days)})، وأقل سعر لآخر 30 يوم هيظهر لما تكمل الفترة.`; return `<div data-c="${c}"${c!==HC[0]?' style="display:none"':''}>${statRow}${chart(arr,c)}<p class="note">${note}</p>${srcLine}</div>`;};
   const tabs=d.countries.length>1?`<div class="tabs">${d.countries.map(c=>`<button data-c="${c}" class="${c===firstTab?'on':''}">${CUR[c].flag} ${CUR[c].name}</button>`).join('')}</div>`:'';
@@ -365,7 +365,7 @@ for(const d of NO_PRICE){
   // showing their prices and 2B's stored numbers were compare-at prices, so a point from either is a price
   // we are not allowed to show wearing a "recorded" label. If that leaves nothing, the page has no chart.
   for(const c of CORDER){ const arr=(d.hist[c]||[]).filter(pt=>LIVE_STORES.has(pt[2])).slice(-8).reverse(); if(!arr.length) continue;
-    hRows.push(`<h3>${CUR[c].flag} ${CUR[c].name}</h3><table><thead><tr><th>التاريخ</th><th>سعر مسجل</th><th>المتجر</th></tr></thead><tbody>${arr.map(pt=>`<tr><td>${new Date(pt[0]+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td>${money(pt[1],c)}</td><td>${pt[2]?(STOREN[pt[2]]||''):''}</td></tr>`).join('')}</tbody></table>`); }
+    hRows.push(`<h3>${CUR[c].flag} ${CUR[c].name}</h3><table><thead><tr><th>التاريخ</th><th>سعر مسجل</th><th>المتجر</th></tr></thead><tbody>${arr.map(pt=>`<tr><td>${new Date(pt[0]+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td class="pv">${money(pt[1],c)}</td><td>${pt[2]?(STOREN[pt[2]]||''):''}</td></tr>`).join('')}</tbody></table>`); }
   // One market's links, not four: a market where we actually read prices for this phone, else the site's own market.
   const ownMarket=CORDER.find(c=>(d.hist[c]||[]).some(pt=>LIVE_STORES.has(pt[2])))||'eg';
   // A reader in the Gulf should not land on Jumia. Same country memory the switcher uses: a stored choice first,
@@ -391,10 +391,13 @@ for(const d of NO_PRICE){
   // through a selection either, so the note says the band is estimated and stays silent about the number.
   const band=(()=>{ let best=null;
     for(const c of CORDER){ const arr=d.hist[c]||[]; if(!arr.length) continue;
-      const live=arr.filter(pt=>LIVE_STORES.has(pt[2])); const src=live.length?live:arr; const pt=src[src.length-1];
+      // Only a store we still read may place a phone in a band. A retired source (Amazon, 2B) still holds points in
+      // history and they are older and wider than the market: a band built on one picks the wrong neighbours.
+      // No live point means no band, and the page falls back to brand, storage and then demand.
+      const live=arr.filter(pt=>LIVE_STORES.has(pt[2])); if(!live.length) continue; const pt=live[live.length-1];
       const cand=list.filter(x=>x.by[c]&&x.by[c][0].price>=pt[1]*0.65&&x.by[c][0].price<=pt[1]*1.35);
       if(!cand.length) continue;
-      const score=cand.length+(live.length?1000:0);
+      const score=cand.length+1000;
       if(!best||score>best.score) best={c,price:pt[1],score,cand:cand.slice().sort((a,b)=>Math.abs(a.by[c][0].price-pt[1])-Math.abs(b.by[c][0].price-pt[1]))};
     } return best; })();
   const altBand=band?topModels(band.cand):[];
@@ -410,7 +413,7 @@ for(const d of NO_PRICE){
   // heading over Egyptian numbers. The switcher in the page header shows one of them; the default is the market
   // this phone's own price comes from. A market with fewer than three phones in the band gets no block.
   const bandParts=CORDER.map(c=>{ const arr=d.hist[c]||[]; if(!arr.length) return null;
-    const live=arr.filter(pt=>LIVE_STORES.has(pt[2])); const src=live.length?live:arr; const pt=src[src.length-1];
+    const live=arr.filter(pt=>LIVE_STORES.has(pt[2])); if(!live.length) return null; const pt=live[live.length-1];
     const cand=list.filter(x=>x.by[c]&&x.by[c][0].price>=pt[1]*0.65&&x.by[c][0].price<=pt[1]*1.35)
       .sort((a,b)=>Math.abs(a.by[c][0].price-pt[1])-Math.abs(b.by[c][0].price-pt[1]));
     const top3=topModels(cand);
@@ -490,7 +493,7 @@ for(const [bk,ds] of Object.entries(byBrand)){
 const upd = new Date(fetchedAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'long',timeStyle:'short',timeZone:'Africa/Cairo'});
 const specLine = d => [stLabel(d.storage), d.ram?`رام ${d.ram} جيجا`:null, d.net5g?'5G':null].filter(Boolean).join(' · ');
 const faqLd = qa => ({'@context':'https://schema.org','@type':'FAQPage',mainEntity:qa.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
-const rowFor = (d,c) => { const o=d.by[c][0]; return `<tr><td><a href="${d.url}${c!=='eg'?'?c='+c:''}">${esc(devName(d))}</a><br><span class="note">${esc(specLine(d))}</span></td><td>${money(o.price,c)}${REG(o)}</td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(sName(o))}</a></td></tr>`; };
+const rowFor = (d,c) => { const o=d.by[c][0]; return `<tr><td><a href="${d.url}${c!=='eg'?'?c='+c:''}">${esc(devName(d))}</a><br><span class="note">${esc(specLine(d))}</span></td><td class="pv">${money(o.price,c)}${REG(o)}</td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(sName(o))}</a></td></tr>`; };
 const tblFor = (ds,c) => { const multi=ds.some(d=>multiStore(d,c)); return `<table><thead><tr><th>الموبايل</th><th>${multi?'أقل سعر':'السعر'}</th><th>المتجر</th></tr></thead><tbody>${ds.map(d=>rowFor(d,c)).join('')}</tbody></table>`; };
 const cityName = {eg:'مصر',ae:'الإمارات',sa:'السعودية',kw:'الكويت'};
 const unitWord = {eg:'جنيه',ae:'درهم',sa:'ريال',kw:'دينار'};

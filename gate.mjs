@@ -27,6 +27,9 @@ function countryFreshness() {
     try { j = JSON.parse(fs.readFileSync(`data/raw/${f}`, 'utf8')); } catch { continue; }
     const t = Date.parse(j.fetchedAt);
     if (!isFinite(t)) continue;
+    // Amazon no longer prices anything on the site (8 Dec 2026): its files still hold ASINs for the
+    // tagged links, but a fresh Amazon file must never turn a country green.
+    if (/^amazon_/.test(f)) continue;
     // An Amazon dp file counts towards a country's freshness only when the dp run priced a real
     // share of that market's pages. A thin file must not turn a country green.
     const c = dpCounts(f, st);

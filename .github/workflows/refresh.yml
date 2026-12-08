@@ -42,6 +42,7 @@ jobs:
           # data/raw/twob.json and the build shows it as a recorded price with its date.
           node collect-almanea.mjs || echo "almanea exited $? (Saudi source skipped this run - see data/almanea-status.json)"
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
+          node collect-samsung.mjs || echo "samsung exited $? (Samsung store skipped this run - see data/samsung-status.json)"
           node collect-extra.mjs || echo "extra exited $? (eXtra source skipped this run - see data/extra-status.json)"
           # Amazon prices are no longer collected. Since 8 Dec 2026 the site shows Amazon as a tagged
           # link only: their linking requirements allow a price to be displayed only through a unit they

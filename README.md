@@ -6,7 +6,7 @@ Phone prices for Egypt and the Gulf. Site: https://mobiles.maelumatii.com (Cloud
 - `collect.mjs` collects offers politely (robots.txt honoured, 3s+ per host, bot UA `MaelumatiiBot/1.0 (+https://maelumatii.com/bot)`) into `data/raw/*.json`.
 - `build.mjs` builds the static site into `docs/` and keeps price history in `data/history.json`.
 - `.github/workflows/refresh.yml` runs twice a day on GitHub Actions: Jumia and Raya collection, build, commit, deploy. A push that touches data/raw/amazon files, build.mjs or lib/ rebuilds and redeploys without collecting.
-- Amazon returns 503 to GitHub's servers, so Amazon (Egypt, UAE, Saudi) is collected from the sandbox by the scheduled Amazon task and pushed here.
+- Amazon (Egypt, UAE, Saudi) is collected by `collect-amazon-dp.mjs`, which `refresh.yml` runs after the other stores.
 
 ## Store price collection rules
 - A collector must assert it is reading the **selling** price, not a compare-at ("was", "listed", "before") price. Read the field by name, log which field it read, and assert the value is positive and below any compare-at figure shown beside it on the same page.
@@ -16,6 +16,13 @@ Phone prices for Egypt and the Gulf. Site: https://mobiles.maelumatii.com (Cloud
 ## Amazon
 Amazon (Egypt, UAE, Saudi) is collected from the product pages the built site itself shows: `collect-amazon-dp.mjs` reads `/dp/<ASIN>` for the two cheapest offers per device and country (415 pages), one request per page at 3.5s, price and availability only, and writes `data/raw/amazon_dp_<cc>.json` with `dpPrice` and `dpAt`. The Amazon row shows the lowest new-offer price and is labelled «أمازون · أقل عرض جديد».
 The old search path (`/s?k=`) answers 503 to cloud addresses and was retired on 7 Dec 2026: `collect-amazon-products.mjs`, `paapi.mjs` and the `amazon_*`, `aae*`, `asa*`, `aeg*` files are history and are never counted for freshness. `check-amazon.mjs` is red when the dp collector wrote nothing or stopped writing for 72h, and warns when a market priced under half its target pages. Do not re-add the search path without first checking that `/s` answers.
+
+## Why the Amazon feed needs an API and not a scraper (recorded 8 Dec 2026)
+The buybox price sat in the served HTML for months. On 7 Dec 2026 it stopped being there, page by page and hour by hour, with no announcement, no error and no change on our side. Pages still answer HTTP 200 at 0.7-1.05 MB, the price container is still in the markup, and it is empty. Where a number is left on the page it is usually the third-party "(N) new from" line, which is not the device price and must never be published as one.
+
+Measured on 8 Dec 2026, one market, honest bot user agent, 3.5s spacing, one shape: 43 pages fetched, 1 carried a buybox price (2.3%), then a block page on request 44. The same ASIN that read a price at 21:21 on 7 Dec had none the next morning.
+
+The lesson worth carrying: a collector that reads a page can be switched off by the page's owner at any moment without telling anyone, and the failure shows up as thin coverage rather than as an error. That is the argument for an official API or a licensed feed. Do not answer a thin Amazon feed with a new user agent, a proxy or a second page shape - on 7 Dec a mobile user agent was tried, and it turned thin coverage into a total wall on every market within the hour.
 
 ## Price history: what can be trusted and from when
 `data/history.json` holds one point per device and country per day: `[date, price, storeId]`. The store is present from 7 Dec 2026; older points carry `[date, price]` only.

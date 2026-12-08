@@ -1,6 +1,8 @@
 import fs from 'fs'; import path from 'path';
 import { normTitle, parseModel, parseStorage, parseRam, BRANDS, slugAr, arClean } from './lib/norm.mjs';
 import {THEMEJS,THEMEBODY,HEROJS,CMPJS,CALC2JS,CSS3,GUIDEJS} from './lib/ui.mjs';
+const STOREN={jumia:'جوميا',raya:'راية',extra:'إكسترا',almanea:'المنيع',apple:'آبل',samsung:'سامسونج'};
+const LIVE_STORES=new Set(Object.keys(STOREN));
 const BASE = (process.env.BASE_URL || 'https://mobiles.maelumatii.com').replace(/\/$/,'');
 const SITE = 'معلوماتي موبايلات';
 const OUT = 'docs';
@@ -150,7 +152,7 @@ for(const d of devices.values()){
   // and drops.json all read d.drop, so the floor lives here and nowhere else (owner decision, 8 Dec 2026).
   // Below 1% a move is rounding noise on a phone price, and two thresholds for one word is how a reader ends up
   // arguing with the page: the page showed 7 drops while the feed carried 6.
-  d.drop=null; for(const c of d.countries){ const arr=(h[c]||[]).filter(pt=>pt[2]!=='amazon'); if(!arr||arr.length<2) continue;
+  d.drop=null; for(const c of d.countries){ const arr=(h[c]||[]).filter(pt=>LIVE_STORES.has(pt[2])); if(!arr||arr.length<2) continue;
     const a=arr[arr.length-2], b=arr[arr.length-1];
     if(!a[2]||!b[2]||a[2]!==b[2]) continue;                        // different or unknown store: not a price change
     const days=(Date.parse(b[0])-Date.parse(a[0]))/86400000;
@@ -197,8 +199,6 @@ function layout(o){ let h=layoutRaw(o); h=aleph(h); if(o.gulf) h=gulfify(h); ret
 function addCrumbLd(h,canonical){ if(!canonical||h.indexOf('"@type":"BreadcrumbList"')>=0) return h; const m=h.match(/<nav class="cr">([\s\S]*?)<\/nav>/); if(!m) return h; const items=[]; for(const s of m[1].split('›')){ const a=s.match(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/); if(a){ items.push({name:a[2].replace(/<[^>]+>/g,'').trim(),item:a[1]==='/'?BASE+'/':urlOf(a[1])}); } else { const t=s.replace(/<[^>]+>/g,'').trim(); if(t) items.push({name:t,item:canonical}); } } if(items.length<2) return h; const ld={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.name,item:x.item}))}; return h.replace('</head>',`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script></head>`); }
 const shortTitle=t=>{ if(t.length<=70) return t; t=t.replace(' النهاردة','').replace(' اليوم','').replace(' | مقارنة السعر والمواصفات',''); if(t.length<=70) return t; return t.replace(` | ${SITE}`,''); };
 const GH='/'+slugAr('ادله الشراء')+'/';
-const STOREN={jumia:'جوميا',raya:'راية',extra:'إكسترا',almanea:'المنيع',apple:'آبل',samsung:'سامسونج'};
-const LIVE_STORES=new Set(Object.keys(STOREN));
 const HDRN={sa:'السعودية',ae:'الامارات',kw:'الكويت'}; const HDRU=c=>c==='eg'?'/':'/'+slugAr(`أسعار الجوالات في ${HDRN[c]}`)+'/'; const HDRS={eg:'ج.م',sa:'ر.س',ae:'د.إ',kw:'د.ك'};
 const CALC_URL='/'+slugAr('حاسبة تقسيط الجوالات')+'/';
 const FIND_URL='/'+slugAr('رشح لي موبايل')+'/';
@@ -228,7 +228,11 @@ const dAr=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{
 // it came from a source we no longer read. Keeping them would draw a source change as a price move: the
 // Saudi iPhone 15 chart read 3,382 ر.س in late November beside today's 4,299 from eXtra, which looks like a
 // 27% rise and was really Amazon leaving. The untouched jumia series in Egypt keeps its full history.
-const hp=(d,c)=>{ const all=d.hist[c]||[]; const lastAmz=all.reduce((t,pt)=>pt[2]==='amazon'?pt[0]:t,''); const keep=all.filter(pt=>pt[2]!=='amazon'); return lastAmz?keep.filter(pt=>pt[0]>lastAmz):keep; };
+// One rule for every price series on the page: only a point whose store we still read counts. The band, the
+// history table and the chart all read this, so retiring a source cannot leave a hole in one code path while
+// the others are fixed. A point with no store label cannot be cleared of being a retired source's number,
+// so it goes with them.
+const hp=(d,c)=>(d.hist[c]||[]).filter(pt=>LIVE_STORES.has(pt[2]));
 const mktUpdTs=c=>{ let t=0; for(const o of offers){ if(o.country!==c) continue; const x=new Date(o.fetchedAt||0).getTime(); if(x>t) t=x; } return t; };
 const mktUpd=c=>{ const t=mktUpdTs(c); return t?new Date(t).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'long',timeStyle:'short',timeZone:'Africa/Cairo'}):upd; };
 // A headline "lowest price" is only allowed for a row collected today (Cairo day).
@@ -316,7 +320,7 @@ for(const d of list){
   const noonL=NOON[d.key]; const ext=extBtns(d,lc); const noonBlock=ext.length?`<div class="card" style="margin-top:12px"><b>شوف السعر في متاجر أخرى:</b><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${ext.join('')}</div></div>`:'';
   const tbl=c=>`<table data-c="${c}"${c!==firstTab?' style="display:none"':''}><caption style="text-align:right;font-weight:700;padding:4px 0">الأسعار في ${CUR[c].name}</caption><thead><tr><th>المتجر</th><th>السعر</th><th>الرابط</th></tr></thead><tbody>${d.by[c].map((o,i)=>`<tr${i===0&&o.state==='fresh'?' class="lo"':''}${o.state==='stale'?' style="opacity:.82"':''}><td>${esc(sName(o))}${MKT(o)}${/pre-order/i.test(o.url)?' <b class="stl">طلب مسبق</b>':''}${o.state==='recheck'?' <b class="stl">'+STL.recheck+'</b>':''}${o.state==='stale'?' <span class="note">(مسجل)</span>':''}<br><span class="note">بتاريخ ${new Date(o.fetchedAt||fetchedAt).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})}</span></td><td class="pv">${money(o.price,c)}${o.state!=='stale'&&o.oldPrice&&o.oldPrice>o.price?` <small class="note"><s>${fmt(o.oldPrice)}</s></small>`:''}</td><td><a href="${esc(o.url)}" target="_blank" rel="nofollow sponsored noopener">افتح</a></td></tr>`).join('')}</tbody></table>`;
   const HC=d.countries.filter(c=>hp(d,c).length>=2&&(d.by[c]||[])[0].state!=='stale'); const HN=Math.max(0,...HC.map(c=>hp(d,c).length)); const H1=!HC.length&&d.countries.some(c=>hp(d,c).length===1&&d.by[c][0].state!=='stale')?d.countries.find(c=>hp(d,c).length===1&&d.by[c][0].state!=='stale'):null;
-  const chs=c=>{const arr=hp(d,c); const st=histStat(arr); const srcs=[...new Set(arr.map(pt=>pt[2]).filter(x=>x&&STOREN[x]))].map(x=>STOREN[x]); const srcLine=srcs.length?`<p class="note">الأسعار اللي في الرسم مسجلة من: ${srcs.join('، ')}.</p>`:''; const statRow=`<div class="hst"><div class="hs"><span class="hs-l">${st.full30?'أقل سعر خلال 30 يوم':'أقل سعر مسجّل'}</span><span class="hs-v">${money(st.lo[1],c)}</span><span class="hs-d">${dAr(st.lo[0])}</span></div><div class="hs"><span class="hs-l">أعلى سعر</span><span class="hs-v">${money(st.hi[1],c)}</span><span class="hs-d">${dAr(st.hi[0])}</span></div></div>`; const note=st.full30?`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها خلال آخر 30 يوم.`:`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها. بنسجّل السعر من ${dAr(st.first)} (${daysAr(st.days)})، وأقل سعر لآخر 30 يوم هيظهر لما تكمل الفترة.`; return `<div data-c="${c}"${c!==HC[0]?' style="display:none"':''}>${statRow}${chart(arr,c)}<p class="note">${note}</p>${srcLine}</div>`;};
+  const chs=c=>{const arr=hp(d,c); const st=histStat(arr); const thin=arr.length<3; const srcs=[...new Set(arr.map(pt=>pt[2]).filter(x=>x&&STOREN[x]))].map(x=>STOREN[x]); const srcLine=srcs.length?`<p class="note">${thin?'الأسعار اللي عندنا':'الأسعار اللي في الرسم'} مسجلة من: ${srcs.join('، ')}.</p>`:''; const flat=arr.length>=2&&arr.every(pt=>pt[1]===arr[0][1]); const flatD=st.first===st.last?dAr(st.first):`من ${dAr(st.first)} إلى ${dAr(st.last)}`; const statRow=flat?`<div class="hst"><div class="hs"><span class="hs-l">السعر المسجّل</span><span class="hs-v">${money(arr[0][1],c)}</span><span class="hs-d">${flatD}</span></div></div>`:`<div class="hst"><div class="hs"><span class="hs-l">${st.full30?'أقل سعر خلال 30 يوم':'أقل سعر مسجّل'}</span><span class="hs-v">${money(st.lo[1],c)}</span><span class="hs-d">${dAr(st.lo[0])}</span></div><div class="hs"><span class="hs-l">أعلى سعر</span><span class="hs-v">${money(st.hi[1],c)}</span><span class="hs-d">${dAr(st.hi[0])}</span></div></div>`; const note=st.full30?`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها خلال آخر 30 يوم.`:`الخط ده أقل سعر يومي للموبايل في ${CUR[c].name} من المتاجر اللي بنتابعها. بنسجّل السعر من ${dAr(st.first)} (${daysAr(st.days)})، وأقل سعر لآخر 30 يوم هيظهر لما تكمل الفترة.`; return `<div data-c="${c}"${c!==HC[0]?' style="display:none"':''}>${statRow}${thin?`<p class="note">${arr.length===1?`سجلنا سعر واحد بس للموبايل ده في ${CUR[c].name}`:`سجلنا سعرين بس للموبايل ده في ${CUR[c].name}`} من المتاجر اللي بنتابعها، فمفيش خط اتجاه يتعرض. الأرقام فوق هي اللي عندنا.</p>`:`${chart(arr,c)}<p class="note">${note}</p>`}${srcLine}</div>`;};
   const tabs=d.countries.length>1?`<div class="tabs">${d.countries.map(c=>`<button data-c="${c}" class="${c===firstTab?'on':''}">${CUR[c].flag} ${CUR[c].name}</button>`).join('')}</div>`:'';
   const specs=[['الماركة',b.ar+' ('+b.en+')'],['الموديل',d.model.nameEn],['سعة التخزين',stLabel(d.storage)],d.ram?['الرام',d.ram+' جيجا'+(d.ramAlts&&d.ramAlts.length?'، وبيتوفر '+d.ramAlts.join(' أو ')+' في بعض المتاجر':'')]:null,d.net5g?['شبكة الجيل الخامس','5G مدعومة']:null,(d.sim.dual?['الشرائح','شريحتين']:d.sim.esim?['الشرائح','شريحة + eSIM']:null)].filter(Boolean);
   const NS=NSP[d.model.key]; const RR=rayaRows(d.model.key); const FULL=RR.length?RR.concat(specRows(NS).filter(r=>SUPP.includes(r[0]))):specRows(NS); if(RR.length&&NS){NS.sources=NS.sources.filter(x=>!/rayashop/.test(x.url)); NS.sources.unshift({url:RS[d.model.key].source,name:'راية شوب'});} const NSX=NS||(RR.length?{sources:[{url:RS[d.model.key].source,name:'راية شوب'}]}:null); const MISSING=['الشاشة','المعالج','البطارية','الكاميرا الخلفية الرئيسية','الشحن السريع','نظام التشغيل','الوزن','الأبعاد','تاريخ الإصدار'].filter(k=>!FULL.some(r=>r[0]===k));
@@ -364,7 +368,7 @@ for(const d of NO_PRICE){
   // cleared of either. Showing one would be the retired source's prices wearing a "recorded" label. Amazon's linking terms forbid us
   // showing their prices and 2B's stored numbers were compare-at prices, so a point from either is a price
   // we are not allowed to show wearing a "recorded" label. If that leaves nothing, the page has no chart.
-  for(const c of CORDER){ const arr=(d.hist[c]||[]).filter(pt=>LIVE_STORES.has(pt[2])).slice(-8).reverse(); if(!arr.length) continue;
+  for(const c of CORDER){ const arr=hp(d,c).slice(-8).reverse(); if(!arr.length) continue;
     hRows.push(`<h3>${CUR[c].flag} ${CUR[c].name}</h3><table><thead><tr><th>التاريخ</th><th>سعر مسجل</th><th>المتجر</th></tr></thead><tbody>${arr.map(pt=>`<tr><td>${new Date(pt[0]+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td class="pv">${money(pt[1],c)}</td><td>${pt[2]?(STOREN[pt[2]]||''):''}</td></tr>`).join('')}</tbody></table>`); }
   // One market's links, not four: a market where we actually read prices for this phone, else the site's own market.
   const ownMarket=CORDER.find(c=>(d.hist[c]||[]).some(pt=>LIVE_STORES.has(pt[2])))||'eg';

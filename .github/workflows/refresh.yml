@@ -103,5 +103,7 @@ jobs:
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: node check-amazon.mjs
       - name: Notify IndexNow
-        if: steps.chk.outputs.skip != 'true'
+        # always(): the alarms below can fail the run after the deploy, and a red alarm must not
+        # also silence the sitemap ping - that would leave the ping off on every manual refresh.
+        if: always() && steps.chk.outputs.skip != 'true'
         run: node scripts/indexnow.mjs mobiles.maelumatii.com docs/sitemap.xml || true

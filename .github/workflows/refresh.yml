@@ -84,22 +84,23 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy docs --project-name mobiles-maelumatii --branch main --commit-dirty=true
-      - name: Country freshness alarm (scheduled runs only, fails the run not the publish)
+      - name: Country freshness alarm (scheduled and manual runs, fails the run not the publish)
         # Deliberately after the deploy: a dark country must turn the run red
         # without stopping the countries that do have fresh prices from shipping.
-        # Scheduled runs only: a push run does not collect, so it has nothing to
+        # Scheduled AND manual runs: a push run does not collect, so it has nothing to
         # alarm about, and a red push run emails the owner "All jobs have failed"
-        # for a deploy that landed fine. That teaches him to ignore the one email
-        # that matters. The daily scheduled run still goes red until it is fixed.
-        if: always() && github.event_name == 'schedule'
+        # for a deploy that landed fine. A workflow_dispatch run does collect, so it must
+        # evaluate the alarm too - otherwise a manual refresh can go green while the
+        # country it just refreshed is dark (10 Dec 2026: it hid a red Amazon verdict).
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: node gate.mjs --countries
       - name: Amazon feed alarm (red only when the served price is outside the site's window)
         # Two facts, one verdict: coverage of this run per market, and the age of the file the site is
         # actually serving per market. Red means the served file is outside the 36h window the site
         # advertises; amber means this run priced little but the served file is still inside it; green
         # means both are fine. Deliberately last and after the deploy, so a red run never blocks prices
-        # that did land. Scheduled runs only.
-        if: always() && github.event_name == 'schedule'
+        # that did land. Scheduled and manual runs (a dispatch collects, so it is evaluated).
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: node check-amazon.mjs
       - name: Notify IndexNow
         if: steps.chk.outputs.skip != 'true'

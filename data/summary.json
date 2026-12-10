@@ -1,12 +1,12 @@
 {
- "devices": 318,
- "pages": 405,
+ "devices": 326,
+ "pages": 419,
  "brands": 11,
- "skippedOffers": 3083,
- "offers": 5281,
+ "skippedOffers": 3106,
+ "offers": 5550,
  "byCountry": {
   "ae": 150,
-  "eg": 316,
+  "eg": 348,
   "sa": 148
  },
  "byStore": {
@@ -14,8 +14,8 @@
   "amazon_eg": 28,
   "almanea_sa": 26,
   "amazon_sa": 122,
-  "jumia_eg": 247,
-  "raya_eg": 41,
+  "jumia_eg": 275,
+  "raya_eg": 45,
   "apple_ae": 5
  }
 }

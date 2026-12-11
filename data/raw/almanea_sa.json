@@ -1,6 +1,19 @@
 {
- "fetchedAt": "2026-12-11T09:50:51.137Z",
+ "fetchedAt": "2026-12-11T22:15:32.825Z",
  "offers": [
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "هاتف ذكي انفنيكس هوت 70، ذاكرة رام 6 جيجابايت، 256 جيجابايت، نايت بلس",
+   "storeTitle": "إنفينيكس، هوت 70، 256 جيجابايت، 6 جيجابايت رام، 4G -رمادي",
+   "url": "https://www.almanea.sa/product/infinix-hot-70-256gb-6gb-ram-4g-night-pulse-p-170131302030014",
+   "price": 999,
+   "oldPrice": null,
+   "priceValidTo": "2026-12-12 06:34:39",
+   "image": null
+  },
   {
    "store": "المنيع",
    "storeId": "almanea",
@@ -77,6 +90,32 @@
    "price": 1499,
    "oldPrice": 1599,
    "priceValidTo": "2026-12-12 06:33:30",
+   "image": null
+  },
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال جالكسي ذكي A07 LTE بنظام أندرويد وذاكرة تخزين 64GB وذاكرة رام 4GB و6x تحديثات نظام التشغيل مع شاشة كبيرة ومعالج 6nm من سامسونج، أخضر (إصدار المملكة العربية السعودية)",
+   "storeTitle": "سامسونج جالاكسي A07 LTE 4 جيجابايت 64 جيجابايت أسود",
+   "url": "https://www.almanea.sa/product/samsung-galaxy-a07-lte-4gb-64gb-black-p-170100501020048",
+   "price": 589,
+   "oldPrice": 599,
+   "priceValidTo": "2026-12-12 06:32:44",
+   "image": null
+  },
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال سامسونج جالكسي ذكي A07 LTE بنظام اندرويد وذاكرة تخزين 128GB وذاكرة رام 4GB و6x تحديثات نظام التشغيل مع شاشة كبيرة ومعالج 6 نانومتر (إصدار المملكة العربية السعودية)",
+   "storeTitle": "سامسونج جالاكسي A07 LTE 4 جيجابايت 128 جيجابايت بنفسجي فاتح",
+   "url": "https://www.almanea.sa/product/samsung-galaxy-a07-lte-4gb-128gb-light-voilet-p-170100501025152",
+   "price": 659,
+   "oldPrice": 739,
+   "priceValidTo": "2026-12-12 06:32:46",
    "image": null
   },
   {
@@ -240,7 +279,7 @@
    "storeId": "almanea",
    "country": "sa",
    "currency": "SAR",
-   "title": "جوال ذكي جالكسي A37 شبكة الجيل الخامس 5G بنظام اندرويد وسعة تخزين 128GB وذاكرة رام 8GB و6 تحديثات لنظام التشغيل وشاشة كبيرة وكاميرا 50MP وعمر بطارية طويل (إصدار السعودية) بنفسجي فاتح Awesome Lavender",
+   "title": "هاتف سامسونج جالاكسي A37 5G الذكي بنظام اندرويد، سعة 128 جيجابايت، ذاكرة وصول عشوائي 8 جيجابايت، لون أبيض رائع، 6 ترقيات لنظام التشغيل، شاشة كبيرة، كاميرا 50 ميجابكسل، عمر بطارية طويل(إصدار السعودية)",
    "storeTitle": "سامسونج جالكسي A37، جيجابايت 128، 8 جيجابايت رام، 5G، شريحتين - اخضر داكن",
    "url": "https://www.almanea.sa/product/samsung-galaxy-a37-128gb-8gb-ram-5g-dual-sim-dark-green-p-170100502025058",
    "price": 1279,

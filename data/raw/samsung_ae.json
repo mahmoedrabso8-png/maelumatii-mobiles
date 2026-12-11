@@ -1,19 +1,6 @@
 {
- "fetchedAt": "2026-12-11T11:34:18.939Z",
+ "fetchedAt": "2026-12-11T22:15:43.588Z",
  "offers": [
-  {
-   "store": "سامسونج",
-   "storeId": "samsung",
-   "country": "ae",
-   "currency": "AED",
-   "title": "سامسونج جالكسي A17 LTE، هاتف ذكي اندرويد، ذاكرة تخزين 256 جيجابايت، ذاكرة رام 8 جيجابايت، رمادي، 6 مرات ترقية نظام التشغيل، شاشة كبيرة، كاميرا OIS بدقة 50 ميجابكسل (إصدار الإمارات)",
-   "storeTitle": "Galaxy A17",
-   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a17-light-blue-256gb-sm-a175flbomea/",
-   "price": 1509,
-   "oldPrice": null,
-   "priceValidTo": null,
-   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a175flbomea/gallery/ae-galaxy-a17-sm-a175-sm-a175flbomea-thumb-548964804"
-  },
   {
    "store": "سامسونج",
    "storeId": "samsung",

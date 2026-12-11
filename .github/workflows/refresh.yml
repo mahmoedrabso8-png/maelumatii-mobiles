@@ -85,14 +85,16 @@ jobs:
         # country it just refreshed is dark (10 Dec 2026: it hid a red Amazon verdict).
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: node gate.mjs --countries
-      - name: Amazon feed alarm (red only when the served price is outside the site's window)
-        # Two facts, one verdict: coverage of this run per market, and the age of the file the site is
-        # actually serving per market. Red means the served file is outside the 36h window the site
-        # advertises; amber means this run priced little but the served file is still inside it; green
-        # means both are fine. Deliberately last and after the deploy, so a red run never blocks prices
-        # that did land. Scheduled and manual runs (a dispatch collects, so it is evaluated).
+      - name: Published source freshness (red only when a store we publish is outside the site's window)
+        # Replaces the Amazon feed alarm. Amazon stopped being a price source on 8 Dec 2026 (tagged
+        # link only), so that alarm could only ever read files nothing refreshes - a permanent red,
+        # and a permanent red teaches everyone to ignore red. This watches the stores that do put a
+        # number on a page - jumia, raya, almanea, eXtra, Samsung, Apple - per market, against the
+        # same 36h window the site itself advertises. Red means a reader is seeing a stale price from
+        # a store we can read. Deliberately last and after the deploy: a red run never blocks prices
+        # that did land. Scheduled and manual runs (a push run does not collect).
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-        run: node check-amazon.mjs
+        run: node check-freshness.mjs
       - name: Notify IndexNow
         # always(): the alarms below can fail the run after the deploy, and a red alarm must not
         # also silence the sitemap ping - that would leave the ping off on every manual refresh.

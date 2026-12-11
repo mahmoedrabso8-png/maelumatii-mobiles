@@ -42,28 +42,19 @@ jobs:
           # data/raw/twob.json and the build shows it as a recorded price with its date.
           node collect-almanea.mjs || echo "almanea exited $? (Saudi source skipped this run - see data/almanea-status.json)"
           node collect-apple-ae.mjs || echo "apple-ae exited $? (Apple UAE source skipped this run - see data/apple-status.json)"
-          # The Amazon search path (nine /s?k= parts, AMZ_GAP/AMZ_BACKOFF) is gone as of 7 Dec 2026:
-          # amazon.eg, amazon.ae and amazon.sa answer HTTP 503 to every /s search request from a cloud
-          # address, so those parts refreshed nothing for nine days. collect.mjs still carries the
-          # amazon_* source (unused; ONLY=amazon_eg still runs it by hand); prices now come from
-          # collect-amazon-dp.mjs below, which reads /dp/<ASIN> product pages and writes
-          # data/raw/amazon_dp_<cc>.json. Do not re-add the search parts without checking that /s
-          # answers again - the product page is the path that works.
+          node collect-samsung.mjs || echo "samsung exited $? (Samsung store skipped this run - see data/samsung-status.json)"
+          node collect-extra.mjs || echo "extra exited $? (eXtra source skipped this run - see data/extra-status.json)"
+          # Amazon prices are no longer collected. Since 8 Dec 2026 the site shows Amazon as a tagged
+          # link only: their linking requirements allow a price to be displayed only through a unit they
+          # serve or through their API, and the API needs 10 qualifying sales per marketplace per 30 days.
+          # The amazon_dp files stay as the source of the ASIN per device; nothing here refreshes them.
+          # The Amazon search path is gone too (7 Dec 2026): /s?k= answers 503 to cloud addresses.
           node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"
           node collect-amazon-products.mjs || echo "amazon products exited $? (video prices not refreshed this run - previous values kept)"
           ls -la data/raw
         env:
           AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}
           AMAZON_PA_SECRET_KEY: ${{ secrets.AMAZON_PA_SECRET_KEY }}
-      - name: Collect Amazon product pages (dp - only the ASINs the built pages show)
-        # Amazon's /s?k= search pages answer 503 from the runner; /dp/<ASIN> answers 200 (probe, 7 Dec 2026).
-        # This collects the two cheapest offers per device and country, which is what build picks from:
-        # 415 pages, roughly 30-45 minutes at 3.5s per page per host. It writes data/raw/amazon_dp_<cc>.json
-        # holding only the offers it refreshed (every other offer keeps its own date) plus
-        # data/amazon-dp-status.json. A host that starts refusing stops that market and keeps its previous
-        # file. Never fails the run: Amazon is reported by the Amazon feed alarm, not by a red step.
-        if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
-        run: node collect-amazon-dp.mjs || echo "amazon dp exited $? (previous dp files kept - see data/amazon-dp-status.json)"
       - name: Freshness gate (skip publish on stale/failed collection)
         if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: node gate.mjs

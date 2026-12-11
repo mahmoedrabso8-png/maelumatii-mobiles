@@ -310,7 +310,49 @@ function histStat(arr){
   return {lo,hi,first,last,span,days:new Set(arr.map(a=>a[0])).size,full30:span>=30};
 }
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
-const write=(p,html)=>{ const isDir=p.endsWith('/'); const f=path.join(OUT,decodeURIComponent(p)); fs.mkdirSync(isDir?f:path.dirname(f),{recursive:true}); fs.writeFileSync(isDir?path.join(f,'index.html'):f,html); };
+const AD_UNIT = `<div class="ad-unit" style="margin:18px 0"><!-- malumati --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1982414703735990" data-ad-slot="2267043327" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
+// Manual responsive unit (slot 2267043327), the same one the other sites carry. Phone price pages and
+// comparison pages: directly under the main price/comparison table (end of its card), plus one before the
+// related block. Home: after the hero section. Lists, brand and category pages, pages under 400 words:
+// none, so nothing competes with the price card or the store table. Cap 2.
+function placeAds(rel, html) {
+  const m = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
+  if (!m) return html;
+  const main = m[1], st = m.index + m[0].indexOf(main);
+  const words = main.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  // Comparison pages are compact by design (two products, one table, ~360 words): floor 300 there, 400 elsewhere.
+  if (words < (/^الفرق-بين/.test(rel) ? 300 : 400)) return html;
+  const at = [];
+  const cardEnd = (from) => { let i = main.lastIndexOf('<div class="card"', from); if (i < 0) return -1; let d = 0; const re = /<div[\s>]|<\/div>/g; re.lastIndex = i; let x; while ((x = re.exec(main))) { if (x[0] === '</div>') { d--; if (d === 0) return x.index + 6; } else d++; } return -1; };
+  if (rel === '') { const i = main.indexOf('</section>'); if (i > 0) at.push(i + 10); }
+  else if (!/^سعر-موبايلات/.test(rel) && /^سعر-/.test(rel)) {
+    const tables = [...main.matchAll(/<table[\s\S]*?<\/table>/g)];
+    if (!tables.length) return html;
+    const e = cardEnd(tables[0].index);
+    if (e > 0) at.push(e);
+    let h = -1;
+    const g = main.indexOf('<div class="grid"'); if (g > 0) h = main.lastIndexOf('<h2', g);
+    if (h < 0) h = main.indexOf('<h2>أسئلة شائعة');
+    if (e > 0 && h > e + 800) at.push(h);
+  }
+  else if (/^الفرق-بين/.test(rel)) {
+    // Comparison pages: never between the specs and the store prices. First unit closes out the prices
+    // section (after its last card), second sits before the FAQ block.
+    const pi = main.indexOf('<h2 id="prices"');
+    if (pi < 0) return html;
+    const nextH2 = main.indexOf('<h2', pi + 10);
+    const sectEnd = nextH2 > 0 ? nextH2 : main.length;
+    const e = cardEnd(sectEnd);
+    if (e > 0) at.push(e);
+    const h = main.indexOf('<h2>أسئلة شائعة');
+    if (h > 0 && h > e + 800) at.push(h);
+  }
+  if (!at.length) return html;
+  let out = main;
+  for (const p of at.sort((a, b) => b - a).slice(0, 2)) out = out.slice(0, p) + AD_UNIT + out.slice(p);
+  return html.slice(0, st) + out + html.slice(st + main.length);
+}
+const write=(p,html)=>{ const isDir=p.endsWith('/'); const f=path.join(OUT,decodeURIComponent(p)); fs.mkdirSync(isDir?f:path.dirname(f),{recursive:true}); if(isDir&&typeof html==='string')html=placeAds(decodeURIComponent(p).replace(/^\/|\/$/g,''),html); fs.writeFileSync(isDir?path.join(f,'index.html'):f,html); };
 const urls=[];
 
 const byBrand={}; for(const d of list) (byBrand[d.model.brand]=byBrand[d.model.brand]||[]).push(d);

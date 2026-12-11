@@ -38,13 +38,23 @@ async function jumia(){
   // Amazon tolerance). Any other page error still counts and can still refuse the pass.
   const endOfListing=st.endOfListing=[];
   const end=what=>{ endOfListing.push(what); console.log(`jumia: ${what} -> 404, end of listing (skipped, not an error)`); };
+  // A page that refused twice is named here and counted in the run report, so a bad pass is a number
+  // in the report rather than a quiet drop in offers.
+  const skippedPages=st.skippedPages=[];
+  const skip=(what,why)=>{ skippedPages.push(`${what.replace(/ /g,'')}:${why}`); console.log(`jumia: ${what} -> ${why}, skipped after one retry (listing continues)`); };
   // 1) main phones category
   for(let p=J0;p<=J1;p++){
-    const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
-    if(!r.ok){
-      if(r.status===404){ end(`main page ${p}`); break; }
-      st.errors.push(`p${p}:${r.status||r.skipped||r.error}`); if(st.errors.length>2) break; continue;
+    let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
+    if(!r.ok && r.status!==404){
+      await sleepMs(BLOCK_RETRY_MS); RETRIES.n++;
+      r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'});
+      if(!r.ok && r.status!==404){
+        skip(`main page ${p}`, r.status||r.skipped||r.error);
+        if(st.skippedPages.length>2) break;
+        continue;
+      }
     }
+    if(!r.ok){ end(`main page ${p}`); break; }
     st.ok++;
     if(!r.text.includes('<article class="prd')) break;
     take(r.text);
@@ -52,11 +62,13 @@ async function jumia(){
   // 2) brand facets: the category page omits the marketplace (multi-seller) listings, these carry them
   for(const b of JBRANDS){
     for(let p=1;p<=JBP;p++){
-      const r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
-      if(!r.ok){
-        if(r.status===404){ end(`${b} page ${p}`); break; }
-        st.errors.push(`${b}p${p}:${r.status||r.skipped||r.error}`); break;
+      let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
+      if(!r.ok && r.status!==404){
+        await sleepMs(BLOCK_RETRY_MS); RETRIES.n++;
+        r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'});
+        if(!r.ok && r.status!==404){ skip(`${b} page ${p}`, r.status||r.skipped||r.error); continue; }
       }
+      if(!r.ok){ end(`${b} page ${p}`); break; }
       st.ok++;
       const before=local.length; take(r.text);
       if(local.length===before) break;
@@ -87,6 +99,10 @@ async function raya(){
 const AQ=['iphone 17 pro max','iphone 17 pro','iphone 17','iphone air','iphone 16 pro max','iphone 16 pro','iphone 16','iphone 16e','iphone 15','iphone 15 pro max','iphone 14','iphone 13','samsung galaxy s25 ultra','samsung galaxy s25','samsung galaxy s25 fe','samsung galaxy s24 ultra','samsung galaxy a56','samsung galaxy a36','samsung galaxy a26','samsung galaxy a17','samsung galaxy a16','samsung galaxy z fold7','samsung galaxy z flip7','xiaomi redmi note 14 pro','xiaomi redmi note 14','xiaomi redmi note 13','xiaomi poco x7 pro','xiaomi poco f7','oppo reno 14','oppo a5','realme 14 pro','realme c75','realme 15 pro','infinix hot 60','infinix note 50','honor 400','honor x9d','vivo v60','oneplus 13','google pixel 10 pro'];
 // One retry per page on a transport error or a 5xx, same polite delay. robots skips and 4xx are not retried.
 const RETRIES={n:0};
+// A 403 (or any non-404 page refusal) is retried once after a longer pause instead of ending the
+// facet. One blocked page should cost one page: before this, a 403 on samsung page 1 abandoned the
+// whole Samsung facet and Egypt lost 26 pages of device coverage from three refusals.
+const BLOCK_RETRY_MS=+process.env.BLOCK_RETRY_MS||15000;
 // ---- Amazon transport: curl, Amazon only -----------------------------------
 // Amazon answers node's fetch (undici) with a 503 block page - from the GitHub runner and from a
 // plain sandbox alike - while the identical request through curl is served normally: same
@@ -221,10 +237,11 @@ const tag=process.env.TAG||only.join('+');
 // kept. A complete pass that is simply smaller IS written - a guard that refuses
 // every smaller pass freezes the country forever and hides a dead source instead
 // of protecting data. The previous file is backed up and the drop is logged.
-const errs=[]; let pages=0, unparsed=0, blocked=0;
+const errs=[]; let pages=0,unparsed=0,blocked=0,skipped=0;
 for(const [k,s] of Object.entries(report.stores)){
   for(const e of (s.errors||[])) errs.push(`${k}:${e}`);
   pages+=(s.pages||0);
+  skipped+=(s.skippedPages||[]).length;
   unparsed+=(s.skipped&&s.skipped.unknown)||0;
   blocked+=(s.skipped&&s.skipped.blocked)||0;
 }
@@ -235,9 +252,13 @@ if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); c
 // Page errors (after the one retry) and pages with no product data are each tolerated up to
 // 10% of attempted pages. A block/captcha page is never tolerated: the file is refused.
 const lim=Math.max(0,pages*0.1);
-const partial=unparsed>lim||errs.length>lim||blocked>0;
+// Skipped pages (refused twice, listing continued) are held to half that tolerance: the pass loses
+// about 36 offers per skip, so a pass that skips a tenth of its pages is refused more readily than
+// one that merely errored, not less.
+const skipLim=Math.max(0,pages*0.05);
+const partial=unparsed>lim||errs.length>lim||blocked>0||skipped>skipLim;
 if(partial){
-  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data, ${blocked} block pages; retries used: ${RETRIES.n}), keeping previous file`);
+  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data, ${blocked} block pages, ${skipped} pages skipped after a retry; retries used: ${RETRIES.n}), keeping previous file`);
   for(const e of errs.slice(0,5)) console.log(`  error: ${e}`);
   process.exit(0);
 }

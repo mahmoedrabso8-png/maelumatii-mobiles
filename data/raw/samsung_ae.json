@@ -1,19 +1,6 @@
 {
- "fetchedAt": "2026-12-08T13:27:21.778Z",
+ "fetchedAt": "2026-12-11T11:34:18.939Z",
  "offers": [
-  {
-   "store": "سامسونج",
-   "storeId": "samsung",
-   "country": "ae",
-   "currency": "AED",
-   "title": "جوال جالكسي A27 5G من سامسونج، أسود، سعة تخزين 128 جيجابايت، ذاكرة رام 6 جيجابايت، جوال نحيف، ميزة البحث بالدائرة، ممحاة العناصر، ثلاث عدسات، IP64 (نسخة الإمارات)",
-   "storeTitle": "Galaxy A27 5G",
-   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a27-5g-light-pink-128gb-sm-a276bliimea/",
-   "price": 1389,
-   "oldPrice": null,
-   "priceValidTo": null,
-   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a276bliimea/gallery/ae-galaxy-a27-5g-sm-a276-sm-a276bliimea-thumb-553484181"
-  },
   {
    "store": "سامسونج",
    "storeId": "samsung",
@@ -45,13 +32,26 @@
    "storeId": "samsung",
    "country": "ae",
    "currency": "AED",
+   "title": "جوال سامسونج جالكسي S26 FE بسعة 256 جيجابايت، كاميرا 50 ميجابكسل، محرر صور بالذكاء الاصطناعي، بطارية 4900 مللي أمبير وذاكرة 8 جيجابايت، معتمد من هيئة تنظيم الاتصالات، أخضر (Pistachio)، إصدار الامارات",
+   "storeTitle": "Galaxy S26 FE",
+   "url": "https://www.samsung.com/ae/smartphones/galaxy-s/galaxy-s26-fe-pistachio-256gb-sm-s741blgvmea/",
+   "price": 3059,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-s741blgvmea/gallery/ae-galaxy-s26-fe-sm-s741-sm-s741blgvmea-thumb-554381103"
+  },
+  {
+   "store": "سامسونج",
+   "storeId": "samsung",
+   "country": "ae",
+   "currency": "AED",
    "title": "جوال جالكسي A57 5G أندرويد بـ 6 ترقيات للنظام وشاشة كبيرة وكاميرا 50 ميجابكسل وبطارية تدوم طويلا و512 جيجابايت و12 جيجابايت رام من سامسونج، لون أزرق (Awesome Icyblue (إصدار الإمارات)",
    "storeTitle": "Galaxy A57 5G",
-   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a57-5g-awesome-gray-512gb-sm-a576bzawmea/",
+   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a57-5g-awesome-lilac-512gb-sm-a576bzvwmea/",
    "price": 3199,
    "oldPrice": null,
    "priceValidTo": null,
-   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a576bzawmea/gallery/ae-galaxy-a57-5g-sm-a576-sm-a576bzawmea-thumb-551655475"
+   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a576bzvwmea/gallery/ae-galaxy-a57-5g-sm-a576-sm-a576bzvwmea-thumb-551655552"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-08T13:27:21.778Z",
+ "fetchedAt": "2026-12-11T11:34:18.939Z",
  "offers": [
   {
    "store": "سامسونج",
@@ -26,6 +26,19 @@
    "oldPrice": null,
    "priceValidTo": null,
    "image": "https://images.samsung.com/is/image/samsung/p6pim/sa/sm-a175fzknmea/gallery/sa-galaxy-a17-sm-a175-sm-a175fzknmea-thumb-549170186"
+  },
+  {
+   "store": "سامسونج",
+   "storeId": "samsung",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال سامسونج جالكسي A27 شبكة الجيل الخامس 5G بذاكرة 6 جيجابايت وتخزين داخلي 128 جيجابايت، أسود",
+   "storeTitle": "جالاكسي ايه 27 5جي",
+   "url": "https://www.samsung.com/sa/smartphones/galaxy-a/galaxy-a27-5g-black-128gb-sm-a276bzkimea/",
+   "price": 1249,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": "https://images.samsung.com/is/image/samsung/p6pim/sa/sm-a276bzkimea/gallery/sa-galaxy-a27-5g-sm-a276-sm-a276bzkimea-thumb-553576051"
   },
   {
    "store": "سامسونج",

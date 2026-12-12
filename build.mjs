@@ -323,6 +323,17 @@ function histStat(arr){
   const span=Math.round((Date.parse(last)-Date.parse(first))/864e5)+1;
   return {lo,hi,first,last,span,days:new Set(arr.map(a=>a[0])).size,full30:span>=30};
 }
+// The sitemap of the previous build, read before the output directory is wiped. A device page that
+// existed there and is missing from the new build is a lost page, and a lost page used to be silent:
+// no page, no sitemap row, a 404, and nobody noticed for a day (12 Dec 2026). The build now refuses
+// to publish a smaller device set than the last one unless the removal is written down.
+const PREV_URLS=new Set(); { try{
+  const xml=fs.readFileSync(path.join(OUT,'sitemap.xml'),'utf8');
+  for(const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)){
+    PREV_URLS.add(decodeURIComponent(m[1].replace(BASE+'/','')).replace(/^\/|\/$/g,''));
+  }
+}catch{} }
+const RETIRED=new Set(); { try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))) RETIRED.add(String(x).replace(/^\/|\/$/g,'')); }catch{} }
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
 const AD_UNIT = `<div class="ad-unit" style="margin:24px 0"><!-- malumati --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1982414703735990" data-ad-slot="2267043327" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script><script>(function(){var d=document.currentScript.parentNode,s=d.querySelector("ins.adsbygoogle");if(!d||!s)return;function u(){var st=s.getAttribute("data-ad-status");if(st==="filled"){d.style.display="block";}else if(st){d.style.display="none";}}try{new MutationObserver(u).observe(s,{attributes:true,attributeFilter:["data-ad-status"]});}catch(e){}u();setTimeout(function(){if(s.getAttribute("data-ad-status")!=="filled"){d.style.display="none";}},5000);})();</script></div>`;
 // Manual responsive unit (slot 2267043327), the same one the other sites carry. Phone price pages and
@@ -979,6 +990,32 @@ fs.writeFileSync(path.join(OUT,'search-index.json'),JSON.stringify(sidx));
   fs.writeFileSync(path.join(OUT, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>${xEsc(SITE)} — أحدث أسعار وتخفيضات الموبايلات في مصر والخليج</title>\n<link>${BASE}/</link>\n<atom:link href="${BASE}/feed.xml" rel="self" type="application/rss+xml"/>\n<description>متابعة يومية لأحدث أسعار الموبايلات وأكبر تخفيضات المتاجر في مصر والسعودية والإمارات.</description>\n<language>ar</language>\n<lastBuildDate>${new Date(fetchedAt).toUTCString()}</lastBuildDate>\n${rssEntries.map(it => `<item><title>${xEsc(it.title)}</title><link>${xEsc(it.link)}</link><guid isPermaLink="true">${xEsc(it.link)}</guid><pubDate>${it.pubDate}</pubDate><description>${xEsc(it.desc)}</description></item>`).join('\n')}\n</channel>\n</rss>\n`);
 }
 { const t=x=>x?String(x).slice(0,90):undefined; const cdat=list.map(d=>{const s=sp_of(d); const p={}; for(const c of d.countries){const o=d.by[c][0]; p[c]={v:Math.round(o.price),l:`${fmt(o.price)} ${CUR[c].sym}`,d:dlbl(o),f:o.state==='fresh'};} return {k:d.key,n:devName(d).replace(/ايفون/g,'آيفون'),u:d.url,im:d.image||'',b:BRANDS[d.model.brand].ar,st:stLabel(d.storage),sto:d.storage,ram:nRam(d,s)||0,n5:d.net5g?1:0,mah:nMah(s.battery)||0,p,s:{screen:nIn(s.screen)?nIn(s.screen)+' بوصة':undefined,chip:t(s.chip),camera:t(s.camera),front:t(s.front),battery:nMah(s.battery)?nMah(s.battery).toLocaleString('en-US')+' مللي أمبير':undefined,charging:t(s.charging),os:t(s.os),weight:nG(s.weight)?nG(s.weight)+' جرام':undefined}};}); fs.writeFileSync(path.join(OUT,'compare-data.json'),JSON.stringify(cdat)); }
+// ---------- a page that disappears is a red build ----------
+// Any URL in the previous sitemap that this build did not write fails the build, whatever class it is,
+// and the message says what was missing so the next person fixes the cause rather than the symptom.
+// A page meant to go is recorded in data/retired-pages.json, so removing one is an explicit act.
+{ const now=new Set(urls.map(x=>decodeURIComponent(x.u).replace(/^\/|\/$/g,'')));
+  const lost=[...PREV_URLS].filter(u=>!now.has(u)&&!RETIRED.has(u)).sort();
+  if(lost.length){
+    console.error('\nBuild refused: '+lost.length+' URL(s) in the previous sitemap are missing from this build.');
+    for(const u of lost){
+      let why;
+      if(/^سعر-موبايلات-/.test(u)) why='brand hub: no device with a readable price left for that brand';
+      else if(/^سعر-/.test(u)){
+        const name=u.replace(/^سعر-/,'').replace(/-/g,' ');
+        const m=parseModel(name), st=parseStorage(name);
+        if(!m||!st) why='name: the URL does not parse back to a model, so nothing could seed the page';
+        else if(NO_PRICE.some(d=>d.key===`${m.key}-${st}`)) why='price: no readable offer in any market, and the no-price page was not built either';
+        else why='lookup: the device is neither priced nor in the no-price set (no dp title, no data/titles.json entry)';
+      }
+      else if(/^الفرق-بين-/.test(u)) why='comparison: the pair no longer has two priced devices, or the page fell under the thin threshold';
+      else if(/^(افضل|ارخص|مقارنه|اقل|الاكثر|تخفيضات)/.test(u)) why='list: the band or category it was built from came back empty';
+      else why='other: no page was written for this URL';
+      console.error('  /'+u+'/  ->  '+why);
+    }
+    console.error('Fix the cause, or add the slug to data/retired-pages.json if the page is meant to go.');
+    process.exit(1);
+  } }
 fs.writeFileSync(path.join(OUT,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(x=>`<url><loc>${urlOf(x.u)}</loc><lastmod>${x.lm&&x.lm!=='Invalid Date'&&/^\d{4}/.test(x.lm)?x.lm:new Date(fetchedAt).toISOString().slice(0,10)}</lastmod><priority>${x.p}</priority></url>`).join('')}</urlset>`);
 fs.writeFileSync(path.join(OUT,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT,'llms.txt'),`# ${SITE} (${BASE}/)\n\n> Phone prices, price history, specs and side-by-side comparisons across Egypt (EGP), Saudi Arabia (SAR) and UAE (AED), updated automatically from store product pages with explicit collection dates.\n\n## Main sections\n- [Egypt mobile prices](${BASE}/)\n- [Saudi mobile prices](${BASE}${countryUrl('sa')})\n- [UAE mobile prices](${BASE}${countryUrl('ae')})\n- [Phone Finder](${BASE}${FIND_URL})\n- [Installment calculator](${BASE}${CALC_URL})\n- [Gaming & PUBG phones](${BASE}/${slugAr('أفضل موبايلات للالعاب ببجي')}/)\n- [Camera phones](${BASE}/${slugAr('أفضل موبايلات للكاميرا والتصوير')}/)\n- [Methodology & sources](${BASE}/${slugAr('طريقة جمع الأسعار')}/)\n`);

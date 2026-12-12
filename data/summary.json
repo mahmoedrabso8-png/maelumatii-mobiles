@@ -1,10 +1,10 @@
 {
  "devices": 260,
- "noPriceDevices": 101,
- "pages": 437,
+ "noPriceDevices": 107,
+ "pages": 443,
  "brands": 11,
- "skippedOffers": 139,
- "offers": 515,
+ "skippedOffers": 136,
+ "offers": 512,
  "byCountry": {
   "eg": 270,
   "sa": 92,

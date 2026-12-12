@@ -33,3 +33,10 @@ The lesson worth carrying: a collector that reads a page can be switched off by 
 
 ## Specs
 Specs: see specs2.mjs (Jumia product pages). The Amazon-based spec collector was removed.
+
+## Ads
+
+Auto ads only. No manual in-page ad unit is served: the unit marked `<!-- malumati -->`
+(slot 2267043327 on ca-pub-1982414703735990) was removed on 12 Dec 2026 because the owner
+asked for the manual unit to come out and the automatic ones to stay. The adsbygoogle.js
+loader stays in the head, and nothing in the AdSense account was changed.

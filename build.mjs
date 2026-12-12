@@ -355,7 +355,9 @@ const PREV_URLS=new Set(); { try{
 }catch{} }
 const RETIRED=new Set(); { try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))) RETIRED.add(String(x).replace(/^\/|\/$/g,'')); }catch{} }
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
-const AD_UNIT = `<div class="ad-unit" style="margin:24px 0"><!-- malumati --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1982414703735990" data-ad-slot="2267043327" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script><script>(function(){var d=document.currentScript.parentNode,s=d.querySelector("ins.adsbygoogle");if(!d||!s)return;function u(){var st=s.getAttribute("data-ad-status");if(st==="filled"){d.style.display="block";}else if(st){d.style.display="none";}}try{new MutationObserver(u).observe(s,{attributes:true,attributeFilter:["data-ad-status"]});}catch(e){}u();setTimeout(function(){if(s.getAttribute("data-ad-status")!=="filled"){d.style.display="none";}},5000);})();</script></div>`;
+// Manual in-page ad unit removed at the owner's request (2026-12-12).
+// Auto ads stay on: the adsbygoogle.js loader in the head is untouched.
+const AD_UNIT = '';
 // Manual responsive unit (slot 2267043327), the same one the other sites carry. Phone price pages and
 // comparison pages: directly under the main price/comparison table (end of its card), plus one before the
 // related block. Home: after the hero section. Lists, brand and category pages, pages under 400 words:

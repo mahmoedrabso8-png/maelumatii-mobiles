@@ -631,7 +631,7 @@ for(const [bk,ds] of Object.entries(byBrand)){
 // ---------- all index ----------
 {
   const hubCards=list.map((d,i)=>i<HUB_EAGER?cardV2(d):cardV2(d).replace('<a class="dc"','<a class="dc lz"')).join('');
-  const body=`<nav class="cr"><a href="/">الرئيسية</a> › أسعار الموبايلات</nav><h1>أسعار الموبايلات في مصر</h1><p class="note">${list.length} موبايل. مرتبين حسب الأكثر بحثا على جوجل.</p><div class="chips">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}">${esc(BRANDS[k].ar)}</a>`).join('')}</div>${filterBar}<div class="grid" id="fg">${hubCards}</div>`;
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › أسعار الموبايلات</nav><h1>أسعار الموبايلات في مصر</h1><p class="note">${list.length} موبايل. مرتبين حسب الأكثر بحثا على جوجل.</p><div class="chips" id="specfilters"><!--FILTERCHIPS--></div><div class="chips">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}">${esc(BRANDS[k].ar)}</a>`).join('')}</div>${filterBar}<div class="grid" id="fg">${hubCards}</div>`;
   write(ALL_SLUG,layout({title:`أسعار الموبايلات في مصر | ايفون وسامسونج وشاومي | ${SITE}`,desc:`أسعار الموبايلات في مصر محدثة أوتوماتيك: ايفون، سامسونج، شاومي، اوبو، ريلمي وانفنكس. قارن الأسعار بين المتاجر.`,canonical:urlOf(ALL_SLUG),body,js:LAZYJS+FILTERJS}));
   urls.push({u:ALL_SLUG,p:0.9});
 }
@@ -665,6 +665,71 @@ for(const c of CORDER){ for(const X of (BANDS[c]||[])){
   write(u,layout({title:`${h1} | ${SITE}`,desc:`${h1}: ${ds.slice(0,3).map(devName).join('، ')} وغيرهم، بأسعار المتاجر المسجلة.`,canonical:urlOf(u),body,ld:[faqLd(faq)],gulf:c!=='eg'}));
   urls.push({u,p:0.8}); contentLinks.push({u,t:h1}); budgetByC[c].push({u,t:`تحت ${X.toLocaleString('en-US')} ${unitWord[c]}`});
 }}
+// spec filters: storage and 5G, one indexable page per filter per country, never below the minimum
+const FILTER_MIN = 12;
+const SPEC_FILTERS = [
+  { k: 'sto128', test: d => d.storage >= 128, name: 'ذاكرة 128 جيجا أو أكثر' },
+  { k: 'sto256', test: d => d.storage >= 256, name: 'ذاكرة 256 جيجا أو أكثر' },
+  { k: 'sto512', test: d => d.storage >= 512, name: 'ذاكرة 512 جيجا أو أكثر' },
+  { k: '5g', test: d => !!d.net5g, name: 'موبايلات 5G' },
+];
+const filterByC = { eg: [], sa: [] };
+for (const c of ['eg', 'sa']) {
+  for (const f of SPEC_FILTERS) {
+    const ds = list.filter(d => d.by[c] && d.by[c][0].state === 'fresh' && f.test(d))
+      .sort((a, b) => b.demand - a.demand || a.by[c][0].price - b.by[c][0].price).slice(0, 60);
+    if (ds.length < FILTER_MIN) continue;
+    const where = c === 'eg' ? 'مصر' : 'السعودية';
+    const h1 = `${f.name} في ${where}`;
+    const u = '/' + slugAr(`${f.name} في ${where}`) + '/';
+    const cheapest = ds.slice().sort((a, b) => a.by[c][0].price - b.by[c][0].price)[0];
+    const faq = [
+      [`كم موبايل ${f.name.replace('موبايلات ', '')} متاح في ${where}؟`,
+       `المتاجر اللي بنتابعها فيها ${ds.length} موبايل مطابق لشرط ${f.name} في ${where}، وكلهم بأسعار مسجلة عندنا.`],
+      [`ايه أرخص موبايل ${f.name.replace('موبايلات ', '')} في ${where}؟`,
+       `أرخص واحد في القائمة ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`],
+    ];
+    const otherFilters = SPEC_FILTERS.filter(x => x.k !== f.k && filterByC[c].length && false).map(x => x.name);
+    const bandLinks = (BANDS[c] || []).filter(X => BUDGET_OK.has(c + ':' + X))
+      .map(X => `<a href="/${slugAr(`أفضل موبايل تحت ${X} ${unitWord[c]}` + (c === 'eg' ? '' : ' في ' + cityName[c]))}/">تحت ${X.toLocaleString('en-US')} ${unitWord[c]}</a>`).join('');
+    const body = `<nav class="cr"><a href="/">الرئيسية</a> › <a href="/${c === 'eg' ? '' : slugAr('أسعار الجوالات في ' + cityName[c]) + '/'}">${cityName[c]}</a> › ${esc(h1)}</nav>
+<h1>${esc(h1)}</h1>
+<p class="note">آخر تحديث للأسعار: ${esc(upd)}. ${ds.length} موبايل مطابق، مرتبين حسب الأكثر بحثاً مش حسب الجودة. الأسعار من المتاجر اللي بنتابعها وبتتغير.</p>
+<div class="card">${tblFor(ds, c)}</div>
+<h2>أرخص موبايل ${esc(f.name)}</h2>
+<p>${esc(faq[1][1])}</p>
+<h2>فلاتر وفئات قريبة</h2>
+<div class="chips">${filterByC[c].filter(x => x.u !== u).map(x => `<a href="${x.u}">${esc(x.t)}</a>`).join('')}${bandLinks}</div>`;
+    write(u, layout({
+      title: `${h1} — ${ds.length} موبايل بأسعار المتاجر | ${SITE}`,
+      desc: `${h1}: ${ds.slice(0, 3).map(devName).join('، ')} وغيرهم، بأسعار المتاجر المسجلة ومحدثة ${upd}.`,
+      canonical: urlOf(u), body, ld: [faqLd(faq)], gulf: c !== 'eg',
+    }));
+    urls.push({ u, p: 0.8 });
+    contentLinks.push({ u, t: h1 });
+    filterByC[c].push({ u, t: f.name });
+  }
+}
+
+// link the filter pages and the price bands from the listing UI, crawlable rather than only in the filter bar
+{
+  const chip = (u, t) => `<a href="${u}">${esc(t)}</a>`;
+  const parts = [];
+  for (const c of ['eg', 'sa']) {
+    const fs = filterByC[c].map(x => chip(x.u, x.t + (c === 'eg' ? ' في مصر' : ' في السعودية')));
+    const bs = (BANDS[c] || []).filter(X => BUDGET_OK.has(c + ':' + X))
+      .map(X => chip('/' + slugAr(`أفضل موبايل تحت ${X} ${unitWord[c]}` + (c === 'eg' ? '' : ' في ' + cityName[c])) + '/',
+        `تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}`));
+    parts.push(...fs, ...bs);
+  }
+  const html = parts.join('');
+  const f = path.join(OUT, decodeURIComponent(ALL_SLUG), 'index.html');
+  if (fs.existsSync(f)) {
+    const cur = fs.readFileSync(f, 'utf8');
+    if (cur.includes('<!--FILTERCHIPS-->')) fs.writeFileSync(f, cur.replace('<!--FILTERCHIPS-->', html));
+  }
+}
+
 // cheapest per brand
 for(const [bk,ds0] of Object.entries(byBrand)){
   const b=BRANDS[bk]; const secs=[];

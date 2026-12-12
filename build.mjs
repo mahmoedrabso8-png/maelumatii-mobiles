@@ -48,6 +48,20 @@ for(const f of fs.readdirSync(rawDir)){
   let j; try{ j=JSON.parse(fs.readFileSync(path.join(rawDir,f),'utf8')); }catch{ continue; }
   for(const o of j.offers||[]){ const m=parseModel(o.title), st=parseStorage(o.title); if(!m||!st) continue; const k=`${m.key}-${st}`; (AMZ[k]=AMZ[k]||{})[o.country]={url:o.url}; AMZT[k]=o.title; }
 }
+// Devices we have published before, by the name we published them under. Amazon dp titles used to be
+// the only source of a name for a device with no price, so a device that lost its last offer and had no
+// dp entry dropped out of the build entirely: no page, no sitemap row, and its URL 404'd (12 Dec 2026).
+// data/titles.json is keyed by the published slug and only holds names that parse back to that same
+// slug, so this seeds identity without inventing a device or a URL.
+const TITLES={}; { try{
+  const j=JSON.parse(fs.readFileSync('data/titles.json','utf8'));
+  for(const [slug,name] of Object.entries(j)){
+    const m=parseModel(name), st=parseStorage(name); if(!m||!st) continue;
+    const back=slugAr(`سعر ${m.nameAr} ${st>=1024?`${st/1024} تيرا`:`${st} جيجا`}`);
+    if(back!==slug.replace(/^\/|\/$/g,'')) continue;   // identity check: a wrong parse must not create a page
+    TITLES[`${m.key}-${st}`]=name;
+  }
+}catch{} }
 // Dedupe on the device and the store, never on the offer URL: Apple publishes every storage variant
 // of a model on one buy page, so eleven UAE offers share five URLs, and keying on the URL threw six
 // devices with a real price out of the build (8 Dec 2026). One row per device per store, cheapest
@@ -202,8 +216,8 @@ fs.writeFileSync('data/history.json',JSON.stringify(hist));
 // the hub lists, the drops feed and the comparisons, because every one of those reads `list`, which still
 // holds only devices with a readable price.
 const NO_PRICE=[];
-{ const keys=new Set([...Object.keys(AMZ),...Object.keys(hist)]);
-  for(const k of keys){ if(devices.has(k)) continue; const t=AMZT[k]; if(!t) continue; const m=parseModel(t), st=parseStorage(t); if(!m||!st) continue;
+{ const keys=new Set([...Object.keys(AMZ),...Object.keys(hist),...Object.keys(TITLES)]);
+  for(const k of keys){ if(devices.has(k)) continue; const t=AMZT[k]||TITLES[k]; if(!t) continue; const m=parseModel(t), st=parseStorage(t); if(!m||!st) continue;
     NO_PRICE.push({key:k,model:m,storage:st,offers:[],best:[],by:{},countries:[],rams:{},net5g:0,sim:{},demand:demand.get(m.key)||0,hist:hist[k]||{},noPrice:true}); } }
 
 // ---------- naming ----------

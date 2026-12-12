@@ -1004,29 +1004,49 @@ fs.writeFileSync(path.join(OUT,'search-index.json'),JSON.stringify(sidx));
   fs.writeFileSync(path.join(OUT, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>${xEsc(SITE)} — أحدث أسعار وتخفيضات الموبايلات في مصر والخليج</title>\n<link>${BASE}/</link>\n<atom:link href="${BASE}/feed.xml" rel="self" type="application/rss+xml"/>\n<description>متابعة يومية لأحدث أسعار الموبايلات وأكبر تخفيضات المتاجر في مصر والسعودية والإمارات.</description>\n<language>ar</language>\n<lastBuildDate>${new Date(fetchedAt).toUTCString()}</lastBuildDate>\n${rssEntries.map(it => `<item><title>${xEsc(it.title)}</title><link>${xEsc(it.link)}</link><guid isPermaLink="true">${xEsc(it.link)}</guid><pubDate>${it.pubDate}</pubDate><description>${xEsc(it.desc)}</description></item>`).join('\n')}\n</channel>\n</rss>\n`);
 }
 { const t=x=>x?String(x).slice(0,90):undefined; const cdat=list.map(d=>{const s=sp_of(d); const p={}; for(const c of d.countries){const o=d.by[c][0]; p[c]={v:Math.round(o.price),l:`${fmt(o.price)} ${CUR[c].sym}`,d:dlbl(o),f:o.state==='fresh'};} return {k:d.key,n:devName(d).replace(/ايفون/g,'آيفون'),u:d.url,im:d.image||'',b:BRANDS[d.model.brand].ar,st:stLabel(d.storage),sto:d.storage,ram:nRam(d,s)||0,n5:d.net5g?1:0,mah:nMah(s.battery)||0,p,s:{screen:nIn(s.screen)?nIn(s.screen)+' بوصة':undefined,chip:t(s.chip),camera:t(s.camera),front:t(s.front),battery:nMah(s.battery)?nMah(s.battery).toLocaleString('en-US')+' مللي أمبير':undefined,charging:t(s.charging),os:t(s.os),weight:nG(s.weight)?nG(s.weight)+' جرام':undefined}};}); fs.writeFileSync(path.join(OUT,'compare-data.json'),JSON.stringify(cdat)); }
-// ---------- a page that disappears is a red build ----------
-// Any URL in the previous sitemap that this build did not write fails the build, whatever class it is,
-// and the message says what was missing so the next person fixes the cause rather than the symptom.
-// A page meant to go is recorded in data/retired-pages.json, so removing one is an explicit act.
+// ---------- a page that disappears ----------
+// Two classes of URL behave differently when the build stops writing them.
+//   Fixed: a device page, a brand hub, a static page. If one of these goes, a reader and Google both
+//   had something and now do not. The build refuses to publish.
+//   Generated: a comparison page, a list or band page. These are permutations of today's inventory;
+//   when the pair or the band stops qualifying the page should retire. Forcing a retired-pages entry
+//   after every merge would turn this guard into noise. They are logged and the deploy continues.
+// The log is data/page-churn.jsonl, one JSON object per event, read by the review loop: a bad week is
+// a comparison or list class collapsing toward zero, which is a collector failing rather than pages
+// retiring. A retired URL that carried Search Console impressions should be added to
+// data/retired-pages.json explicitly rather than dropped.
 { const now=new Set(urls.map(x=>decodeURIComponent(x.u).replace(/^\/|\/$/g,'')));
   const lost=[...PREV_URLS].filter(u=>!now.has(u)&&!RETIRED.has(u)).sort();
-  if(lost.length){
-    console.error('\nBuild refused: '+lost.length+' URL(s) in the previous sitemap are missing from this build.');
-    for(const u of lost){
-      let why;
-      if(/^سعر-موبايلات-/.test(u)) why='brand hub: no device with a readable price left for that brand';
-      else if(/^سعر-/.test(u)){
-        const name=u.replace(/^سعر-/,'').replace(/-/g,' ');
-        const m=parseModel(name), st=parseStorage(name);
-        if(!m||!st) why='name: the URL does not parse back to a model, so nothing could seed the page';
-        else if(NO_PRICE.some(d=>d.key===`${m.key}-${st}`)) why='price: no readable offer in any market, and the no-price page was not built either';
-        else why='lookup: the device is neither priced nor in the no-price set (no dp title, no data/titles.json entry)';
-      }
-      else if(/^الفرق-بين-/.test(u)) why='comparison: the pair no longer has two priced devices, or the page fell under the thin threshold';
-      else if(/^(افضل|ارخص|مقارنه|اقل|الاكثر|تخفيضات)/.test(u)) why='list: the band or category it was built from came back empty';
-      else why='other: no page was written for this URL';
-      console.error('  /'+u+'/  ->  '+why);
+  const cls=u=>/^سعر-موبايلات-/.test(u)?'brand'
+    :/^سعر-/.test(u)?'device'
+    :/^الفرق-بين-/.test(u)?'comparison'
+    :/^(افضل|ارخص|مقارنه|اقل|الاكثر|تخفيضات)/.test(u)?'list'
+    :'other';
+  const why=u=>{
+    const k=cls(u);
+    if(k==='brand') return 'brand hub: no device with a readable price left for that brand';
+    if(k==='device'){
+      const name=u.replace(/^سعر-/,'').replace(/-/g,' ');
+      const m=parseModel(name), st=parseStorage(name);
+      if(!m||!st) return 'name: the URL does not parse back to a model, so nothing could seed the page';
+      if(NO_PRICE.some(d=>d.key===`${m.key}-${st}`)) return 'price: no readable offer in any market, and the no-price page was not built either';
+      return 'lookup: the device is neither priced nor in the no-price set (no dp title, no data/titles.json entry)';
     }
+    if(k==='comparison') return 'comparison: the pair no longer has two priced devices, or the page fell under the thin threshold';
+    if(k==='list') return 'list: the band or category it was built from came back empty';
+    return 'other: no page was written for this URL';
+  };
+  const generated=lost.filter(u=>['comparison','list'].includes(cls(u)));
+  const fixed=lost.filter(u=>!['comparison','list'].includes(cls(u)));
+  if(generated.length){
+    const at=new Date().toISOString();
+    fs.appendFileSync('data/page-churn.jsonl',generated.map(u=>JSON.stringify({at,url:'/'+u+'/',class:cls(u),reason:why(u)})).join('\n')+'\n');
+    console.warn('\nRetired without failing the build: '+generated.length+' generated page(s). Logged to data/page-churn.jsonl.');
+    for(const u of generated) console.warn('  /'+u+'/  ->  '+why(u));
+  }
+  if(fixed.length){
+    console.error('\nBuild refused: '+fixed.length+' page(s) in the previous sitemap are missing from this build.');
+    for(const u of fixed) console.error('  /'+u+'/  ->  '+why(u));
     console.error('Fix the cause, or add the slug to data/retired-pages.json if the page is meant to go.');
     process.exit(1);
   } }

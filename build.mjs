@@ -639,8 +639,8 @@ for(const [bk,ds] of Object.entries(byBrand)){
 const upd = new Date(fetchedAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'long',timeStyle:'short',timeZone:'Africa/Cairo'});
 const specLine = d => [stLabel(d.storage), d.ram?`رام ${d.ram} جيجا`:null, d.net5g?'5G':null].filter(Boolean).join(' · ');
 const faqLd = qa => ({'@context':'https://schema.org','@type':'FAQPage',mainEntity:qa.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
-const rowFor = (d,c) => { const o=d.by[c][0]; return `<tr><td class="md"><a href="${d.url}${c!=='eg'?'?c='+c:''}">${esc(devName(d))}</a><br><span class="note">${esc(specLine(d))}</span></td><td class="pv">${money(o.price,c)}${REG(o)}</td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(sName(o))}</a></td></tr>`; };
-const tblFor = (ds,c) => { const multi=ds.some(d=>multiStore(d,c)); return `<table><thead><tr><th>الموبايل</th><th>${multi?'أقل سعر':'السعر'}</th><th>المتجر</th></tr></thead><tbody>${ds.map(d=>rowFor(d,c)).join('')}</tbody></table>`; };
+const rowFor = (d,c) => { const o=d.by[c][0]; return `<tr><td class="md"><a href="${d.url}${c!=='eg'?'?c='+c:''}">${esc(devName(d))}</a><br><span class="note">${esc(specLine(d))}</span></td><td class="pv">${money(o.price,c)}${REG(o)}</td><td class="dt">${o.state==='fresh'?(isToday(o)?'اليوم':dLab(o)):'لا سعر حديث'}</td><td><a href="${esc(o.url)}" rel="nofollow noopener sponsored" target="_blank">${esc(sName(o))}</a></td></tr>`; };
+const tblFor = (ds,c) => { const multi=ds.some(d=>multiStore(d,c)); return `<table><thead><tr><th>الموبايل</th><th>${multi?'أقل سعر':'السعر'}</th><th>تاريخ السعر</th><th>المتجر</th></tr></thead><tbody>${ds.map(d=>rowFor(d,c)).join('')}</tbody></table>`; };
 const cityName = {eg:'مصر',ae:'الإمارات',sa:'السعودية',kw:'الكويت'};
 const unitWord = {eg:'جنيه',ae:'درهم',sa:'ريال',kw:'دينار'};
 const BANDS = {eg:[5000,8000,10000,15000,20000,30000],ae:[500,1000,1500,2000,3000],sa:[500,1000,1500,2000,3000],kw:[50,100,150,200,300]};

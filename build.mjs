@@ -229,6 +229,20 @@ const brandSlug = b => '/'+slugAr(`سعر موبايلات ${b.ar}`)+'/';
 const ALL_SLUG = '/'+slugAr('أسعار الموبايلات')+'/';
 const list = [...devices.values()].filter(d=>d.countries.length).sort((a,b)=> b.demand-a.demand || a.model.nameEn.localeCompare(b.model.nameEn) || a.storage-b.storage);
 for(const d of list){ d.url=devSlug(d); }
+
+// Every device this build publishes, written back into the name map it reads from. The floor above can
+// only recreate a URL it has a name for, so a hand-kept list falls behind the catalogue exactly when it
+// matters (six devices on 12 Dec 2026). This makes the map complete by construction: a device that has a
+// price today is remembered the day it loses its last offer. Entries are merged, never dropped, and every
+// name here is the one the page itself renders, so it parses back to the same slug.
+{ const map={};
+  try{ Object.assign(map,JSON.parse(fs.readFileSync('data/titles.json','utf8'))); }catch{}
+  const put=(d)=>{ map[devSlug(d).replace(/^\/|\/$/g,'')]=`${d.model.nameAr} ${stLabel(d.storage)}`; };
+  for(const d of list) put(d);
+  for(const d of NO_PRICE) put(d);
+  fs.writeFileSync('data/titles.json',JSON.stringify(Object.fromEntries(Object.entries(map).sort()),null,1)+'\n');
+}
+
 const primaryCountry = d => d.countries[0];
 const lowest = d => { const c=primaryCountry(d); return {c,o:d.by[c][0]}; };
 

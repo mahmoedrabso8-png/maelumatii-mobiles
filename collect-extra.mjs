@@ -18,7 +18,7 @@ import { parseModel, parseStorage } from './lib/norm.mjs';
 const INDEX = process.env.EXTRA_SITEMAP || 'https://www.extra.com/en-sa/sitemap.xml';
 const OUT = 'data/raw/extra_sa.json';
 const STATUS = 'data/extra-status.json';
-const MIN_HOURS = +(process.env.EXTRA_MIN_HOURS || 10);
+const MIN_HOURS = +(process.env.EXTRA_MIN_HOURS || 6);
 const DELAY = +(process.env.EXTRA_DELAY_MS || 2500);
 const SM_DELAY = +(process.env.EXTRA_SITEMAP_DELAY_MS || 1200); // tiny XML files, still one request at a time
 const CACHE = 'data/extra-urls.json';

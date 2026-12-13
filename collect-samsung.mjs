@@ -34,7 +34,7 @@ const MARKETS = {
 };
 
 const DELAY = +(process.env.SAMSUNG_DELAY_MS || 2500);
-const MIN_HOURS = +(process.env.SAMSUNG_MIN_HOURS || 10);
+const MIN_HOURS = +(process.env.SAMSUNG_MIN_HOURS || 6);
 // A bundle is not the phone, and a used or accessory row is not the model we carry.
 const DIRTY = /(bundle|combo|كومبو|باندل|renewed|refurb|used|مجدد|مستعمل|case|cover|charger|حافظة|جراب|كفر|شاحن)/i;
 

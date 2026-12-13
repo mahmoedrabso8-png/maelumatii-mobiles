@@ -27,9 +27,12 @@ jobs:
         run: |
           skip=false
           if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "47 */3 * * *" ]; then
-            # Key the skip on the OLDEST store we publish, not the newest file: one fresh Egyptian file used to
-            # hide five stale Gulf stores, which is how the Gulf side sat a day behind on 13 Dec 2026.
-            skip=$(node -e "const fs=require('fs');const S=['jumia','raya','almanea_sa','extra_sa','apple_ae','samsung_sa','samsung_ae'];let o=Infinity;for(const s of S){try{const t=Date.parse(JSON.parse(fs.readFileSync('data/raw/'+s+'.json','utf8')).fetchedAt);if(t<o)o=t}catch{}}if(!isFinite(o)){console.log('false');process.exit(0)}console.log((Date.now()-o)<6*36e5?'true':'false')")
+            # scripts/stale-check.mjs owns the rule: the OLDEST store we publish decides, not the newest
+            # file (13 Dec 2026: one fresh Egyptian file hid five stale Gulf stores), and a store we tried
+            # and failed to refresh counts from its attempt, not its old data.
+            out=$(node scripts/stale-check.mjs || echo "skip=false")
+            printf '%s\n' "$out"
+            skip=$(printf '%s\n' "$out" | sed -n 's/^skip=//p')
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
           echo "skip=$skip"

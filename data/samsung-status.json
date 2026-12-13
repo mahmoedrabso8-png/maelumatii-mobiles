@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T03:33:23.480Z",
+ "at": "2026-12-13T07:51:23.778Z",
  "markets": {
   "ae": {
    "url": "https://www.samsung.com/ae/smartphones/all-smartphones/",
@@ -10,10 +10,11 @@
    "outOfStock": 0,
    "bundles": 0,
    "matched": 0,
-   "targets": 0,
+   "targets": 51,
    "unmatched": [],
-   "errors": [],
-   "skipped": true
+   "errors": [
+    "listing: 403"
+   ]
   },
   "sa": {
    "url": "https://www.samsung.com/sa/smartphones/all-smartphones/",
@@ -24,10 +25,11 @@
    "outOfStock": 0,
    "bundles": 0,
    "matched": 0,
-   "targets": 0,
+   "targets": 43,
    "unmatched": [],
-   "errors": [],
-   "skipped": true
+   "errors": [
+    "listing: 403"
+   ]
   }
  }
 }

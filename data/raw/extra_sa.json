@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-13T14:27:41.479Z",
+ "fetchedAt": "2026-12-13T21:41:38.746Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -568,7 +568,7 @@
    "title": "جوال آبل آيفون 17 برو 256 GB: شاشة 6.3 بوصة مع برو موشن حتى 120 هرتز، شريحة A19 برو، عمر بطارية متطور، نظام كاميرا برو فيوجن مع كاميرا أمامية مركزية؛ أزرق داكن",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 256GB, Deep Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-   "price": 4399,
+   "price": 4699,
    "oldPrice": 5199,
    "image": null,
    "readField": "json-ld offers.price"
@@ -581,8 +581,8 @@
    "title": "جوال آبل آيفون 17 برو 512 جيجابايت: شاشة 6.3 بوصة بتقنية ProMotion حتى 120 هرتز، شريحة A19 Pro، عمر بطارية متطور، نظام كاميرا Pro Fusion مع كاميرا أمامية Center Stage؛ فضي",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 512GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-512gb-silver/p/100460360",
-   "price": 5699,
-   "oldPrice": 6199,
+   "price": 6199,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },

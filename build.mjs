@@ -301,7 +301,7 @@ de:{t:'Wir nutzen Google Analytics, um zu sehen, welche Seiten gelesen werden. V
 es:{t:'Usamos Google Analytics para ver qué páginas se leen. No se envía nada hasta que aceptes.',y:'Aceptar',n:'Rechazar'}
 };
 var s=T[L]||T.en;
-var stored=null;try{stored=localStorage.getItem(K)}catch(e){}
+function readChoice(){var m=null;try{var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var q=p[i].split('=');if(q[0]===K){m=q[1]}}}catch(e){}if(m==='granted'||m==='denied')return m;try{return localStorage.getItem(K)}catch(e){return null}}function saveChoice(v){try{localStorage.setItem(K,v)}catch(e){}/* One first-party cookie, so a single answer covers www, jobs, mobiles, tools and qahwa instead of asking again on each subdomain. It stores nothing but the word granted or denied and exists only to remember that answer: the strictly-necessary case ePrivacy allows without consent. It says nothing about ads; the AdSense tags are not covered by this choice. */try{document.cookie=K+'='+v+';domain=.maelumatii.com;path=/;max-age=31536000;SameSite=Lax;Secure'}catch(e){}}var stored=readChoice();
 if(stored==='granted'){if(typeof window.maelumatiiAnalyticsGrant==='function')window.maelumatiiAnalyticsGrant();return}
 if(stored)return;
 function show(){
@@ -313,8 +313,8 @@ var p=document.createElement('span');p.style.cssText='max-width:640px';p.textCon
 var bs='min-width:104px;padding:8px 16px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font:inherit;cursor:pointer';
 var b1=document.createElement('button');b1.type='button';b1.style.cssText=bs;b1.textContent=s.y;
 var b2=document.createElement('button');b2.type='button';b2.style.cssText=bs;b2.textContent=s.n;
-b1.onclick=function(){try{localStorage.setItem(K,'granted')}catch(e){}d.remove();if(typeof window.maelumatiiAnalyticsGrant==='function')window.maelumatiiAnalyticsGrant();};
-b2.onclick=function(){try{localStorage.setItem(K,'denied')}catch(e){}d.remove();};
+b1.onclick=function(){saveChoice('granted');d.remove();if(typeof window.maelumatiiAnalyticsGrant==='function')window.maelumatiiAnalyticsGrant();};
+b2.onclick=function(){saveChoice('denied');d.remove();};
 d.appendChild(p);d.appendChild(b1);d.appendChild(b2);
 document.body.appendChild(d);
 }

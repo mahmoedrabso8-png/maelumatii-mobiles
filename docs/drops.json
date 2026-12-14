@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T17:21:56.364Z",
+ "updatedAt": "2026-12-14T23:04:20.611Z",
  "drops": [
   {
    "name": "فيفو Y05 128 جيجا",
@@ -83,6 +83,15 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x7e-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
+   "name": "هونر X9D 256 جيجا",
+   "pct": 1.3,
+   "prev": "23,555",
+   "cur": "23,250",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x9d-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
    "name": "هونر CHOICE T10 64 جيجا",
    "pct": 1.2,
    "prev": "6,985",
@@ -92,15 +101,6 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-choice-t10-64-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "سامسونج A18 256 جيجا",
-   "pct": 1.2,
-   "prev": "19,099",
-   "cur": "18,865",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a18-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
    "name": "ريدمي نوت 17 256 جيجا",
    "pct": 1.1,
    "prev": "15,470",
@@ -108,6 +108,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-17-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو a6t 128 جيجا",
+   "pct": 1.1,
+   "prev": "16,044",
+   "cur": "15,875",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a6t-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "ريدمي نوت 17 برو 256 جيجا",

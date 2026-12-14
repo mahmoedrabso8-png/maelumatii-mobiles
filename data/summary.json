@@ -4,9 +4,9 @@
  "pages": 456,
  "brands": 11,
  "skippedOffers": 124,
- "offers": 511,
+ "offers": 513,
  "byCountry": {
-  "sa": 90,
+  "sa": 92,
   "eg": 283,
   "ae": 14
  },
@@ -15,7 +15,7 @@
   "jumia_eg": 225,
   "raya_eg": 58,
   "samsung_sa": 6,
-  "almanea_sa": 27,
+  "almanea_sa": 29,
   "apple_ae": 11,
   "samsung_ae": 3
  }

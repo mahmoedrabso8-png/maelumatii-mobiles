@@ -1,12 +1,9 @@
 {
- "at": "2026-12-14T17:19:08.232Z",
+ "at": "2026-12-14T23:41:50.344Z",
  "sitemap": "https://www.almanea.sa/mobiles-tablets-c-7423-sitemap.xml",
  "targets": 174,
  "urls": 2166,
  "matched": 29,
- "offers": 27,
- "errors": [
-  "iphone-18-pro-256: 404",
-  "iphone-18-pro-max-512: 404"
- ]
+ "offers": 29,
+ "errors": []
 }

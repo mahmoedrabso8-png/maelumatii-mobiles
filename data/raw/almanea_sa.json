@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-14T17:19:08.232Z",
+ "fetchedAt": "2026-12-14T23:41:50.344Z",
  "offers": [
   {
    "store": "المنيع",
@@ -348,6 +348,32 @@
    "storeTitle": "ابل ايفون 18 برو، 512 جيجا، 12 جيجا رام، 5G - أسود",
    "url": "https://www.almanea.sa/product/apple-iphone-18-pro-512gb-12gb-ram-5g-black-p-170111802035027",
    "price": 6699,
+   "oldPrice": null,
+   "priceValidTo": "2026-12-15 06:33:04",
+   "image": null
+  },
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال آيفون 18 برو 256 جيجابايت من آبل - أحمر داكن",
+   "storeTitle": "ابل ايفون 18 برو، سعة 256 جيجا، 12 جيجا رام، 5G - ازرق فاتح",
+   "url": "https://www.almanea.sa/product/apple-iphone-18-pro-256gb-12gb-ram-5g-glacier-p-170111802030082",
+   "price": 5699,
+   "oldPrice": null,
+   "priceValidTo": "2026-12-15 06:33:03",
+   "image": null
+  },
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال آيفون 18 برو ماكس بسعة 512 جيجابايت من آبل - أسود",
+   "storeTitle": "ابل ايفون 18 برو ماكس، 512 جيجا، 12 جيجا رام، 5G - جليدي",
+   "url": "https://www.almanea.sa/product/apple-iphone-18-pro-max-512gb-12gb-ram-5g-glacier-p-170111802035033",
+   "price": 7099,
    "oldPrice": null,
    "priceValidTo": "2026-12-15 06:33:04",
    "image": null

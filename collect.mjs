@@ -85,7 +85,7 @@ async function raya(){
   for(const c of ['mobile-apple','mobile-samsung','mobile-xiaomi','mobile-oppo','mobile-realme','mobile-infinix','mobile-honor','mobile-vivo','mobile-itel']){
     const r=await politeGet(`https://www.rayashop.com/ar/${c}`,{delay:3000}); st.pages++;
     if(!r.ok){ st.errors.push(`${c}:${r.status||r.skipped||r.error}`); continue; } st.ok++;
-    for(const card of r.text.split('<article sellerFirstname').slice(1)){
+    for(const card of r.text.split(/<article[\s>]/i).slice(1)){
       const body=card.split('</article>')[0];
       const href=(body.match(/href="(\/ar\/[^"]+)"/)||[])[1]; const alt=(body.match(/<img[^>]+alt="([^"]+)"/)||[])[1];
       const txt=body.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');

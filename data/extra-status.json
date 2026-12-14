@@ -1,9 +1,9 @@
 {
- "at": "2026-12-14T04:35:45.999Z",
+ "at": "2026-12-14T11:07:46.006Z",
  "index": "https://www.extra.com/en-sa/sitemap.xml",
  "targets": 174,
  "sitemaps": 77,
- "urls": 67666,
+ "urls": 0,
  "matched": 61,
  "pages": 61,
  "offers": 56,
@@ -11,8 +11,8 @@
   "iphone-12-64: selling 999 is under 60% of compare-at 3799",
   "iphone-15-pro-max-256: selling 1710 is under 60% of compare-at 5699",
   "samsung-galaxy-a06-64: selling 190 is under 60% of compare-at 379",
-  "samsung-galaxy-a16-128: json-ld 666 != discountPrice 699",
+  "samsung-galaxy-a16-128: json-ld 699 != discountPrice 749",
   "xiaomi-redmi-a5-64: selling 135 is under 60% of compare-at 269"
  ],
- "cache": "scan"
+ "cache": "hit"
 }

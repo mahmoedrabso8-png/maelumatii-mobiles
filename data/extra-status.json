@@ -1,9 +1,9 @@
 {
- "at": "2026-12-13T21:41:38.746Z",
+ "at": "2026-12-14T04:35:45.999Z",
  "index": "https://www.extra.com/en-sa/sitemap.xml",
  "targets": 174,
  "sitemaps": 77,
- "urls": 0,
+ "urls": 67666,
  "matched": 61,
  "pages": 61,
  "offers": 56,
@@ -14,5 +14,5 @@
   "samsung-galaxy-a16-128: json-ld 666 != discountPrice 699",
   "xiaomi-redmi-a5-64: selling 135 is under 60% of compare-at 269"
  ],
- "cache": "hit"
+ "cache": "scan"
 }

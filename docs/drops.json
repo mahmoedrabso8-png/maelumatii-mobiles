@@ -1,4 +1,14 @@
 {
- "updatedAt": "2026-12-13T21:41:38.746Z",
- "drops": []
+ "updatedAt": "2026-12-14T04:35:45.999Z",
+ "drops": [
+  {
+   "name": "سامسونج A18 256 جيجا",
+   "pct": 1.2,
+   "prev": "19,099",
+   "cur": "18,865",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a18-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  }
+ ]
 }

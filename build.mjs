@@ -1201,7 +1201,12 @@ fs.writeFileSync(path.join(OUT,'llms.txt'),`# ${SITE} (${BASE}/)\n\n> Phone pric
 if(fs.existsSync('assets/fonts')) fs.cpSync('assets/fonts',path.join(OUT,'fonts'),{recursive:true});
 if(fs.existsSync('favicon.ico')) fs.copyFileSync('favicon.ico',path.join(OUT,'favicon.ico'));
 if(fs.existsSync('og-image.png')) fs.copyFileSync('og-image.png',path.join(OUT,'og-image.png'));
-fs.writeFileSync(path.join(OUT,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Strict-Transport-Security: max-age=15552000\n/search-index.json\n  Cache-Control: public, max-age=3600\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+// HTML is no-store on purpose. Pages change every few hours, and on 15 Dec a reader was served a
+// cached 28 November copy that still carried a retired store's price. A page must never be stored
+// by us, by an intermediary, or by a browser, so a retired store cannot appear on a live page.
+// The two rules below are more specific and keep their own values: the search index stays at an
+// hour and the fonts stay immutable for a year, since neither can carry a price.
+fs.writeFileSync(path.join(OUT,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Strict-Transport-Security: max-age=15552000\n  Cache-Control: no-store\n/search-index.json\n  Cache-Control: public, max-age=3600\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.png\n  Cache-Control: public, max-age=86400\n/*.ico\n  Cache-Control: public, max-age=86400\n`);
 fs.writeFileSync(path.join(OUT,'ads.txt'),'google.com, pub-1982414703735990, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT,'e4a9f2c8b1d047e6a3c58f12d9e7b401.txt'),'e4a9f2c8b1d047e6a3c58f12d9e7b401\n');
 fs.writeFileSync(path.join(OUT,'manifest.json'),JSON.stringify({name:'معلوماتي موبايلات',short_name:'موبايلات',description:'أسعار ومواصفات الموبايلات في مصر والسعودية والإمارات',start_url:'/',display:'standalone',dir:'rtl',lang:'ar',background_color:'#f4f6fb',theme_color:'#1d4ed8',icons:[{src:'/og-image.png',sizes:'1200x630',type:'image/png'},{src:'/favicon.ico',sizes:'any',type:'image/x-icon'}]},null,2));

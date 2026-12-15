@@ -9,7 +9,7 @@ on:
       ref:
         description: 'Branch or SHA to build'
         required: true
-        default: 'extra-collector'
+        default: 'main'
       alias:
         description: 'Preview alias (must not be the production branch, main)'
         required: true

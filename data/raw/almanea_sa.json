@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-15T12:19:27.547Z",
+ "fetchedAt": "2026-12-15T18:55:44.104Z",
  "offers": [
   {
    "store": "المنيع",
@@ -9,9 +9,9 @@
    "title": "هاتف ذكي انفنيكس هوت 70، ذاكرة رام 6 جيجابايت، 256 جيجابايت، نايت بلس",
    "storeTitle": "إنفينيكس، هوت 70، 256 جيجابايت، 6 جيجابايت رام، 4G -رمادي",
    "url": "https://www.almanea.sa/product/infinix-hot-70-256gb-6gb-ram-4g-night-pulse-p-170131302030014",
-   "price": 999,
-   "oldPrice": null,
-   "priceValidTo": "2026-12-16 06:34:32",
+   "price": 849,
+   "oldPrice": 999,
+   "priceValidTo": "2026-12-16 18:30:05",
    "image": null
   },
   {
@@ -243,9 +243,9 @@
    "title": "جوال ريدمي نوت 15 8 جيجا رام 256 جيجا روم + بود 6 بلاي - النسخة العالمية، لون أسود",
    "storeTitle": "شاومي ريدمي نوت 15،سعه  256 جيجا، 8 جيجا رام، 5G، شريحتان - ازرق",
    "url": "https://www.almanea.sa/product/xiaomi-redmi-note-15-256gb-8gb-5g-dual-sim-glacier-blue-p-170114102030011",
-   "price": 1049,
+   "price": 999,
    "oldPrice": 1099,
-   "priceValidTo": "2026-12-16 06:33:43",
+   "priceValidTo": "2026-12-16 18:30:05",
    "image": null
   },
   {
@@ -256,9 +256,9 @@
    "title": "HONOR 600 Lite 5G Smartphone, 8GB RAM + 128GB Storage, 3180mAh Durable Battery, 6.6” 120Hz AMOLED Display, 108MP AI Camera with Camera Button, IP66 Water Resistant, Sunrise Gold - Middle East Version",
    "storeTitle": "هونر 600 لايت، سعة 128 جيجابايت، رام 8 جيجابايت، 5G، شريحتين - اسود مخملي",
    "url": "https://www.almanea.sa/product/honor-600-lite-128gb-8gb-ram-5g-dual-sim-velvet-black-p-170112702025010",
-   "price": 1199,
+   "price": 1149,
    "oldPrice": 1299,
-   "priceValidTo": "2026-12-16 06:33:24",
+   "priceValidTo": "2026-12-16 18:00:06",
    "image": null
   },
   {
@@ -347,9 +347,9 @@
    "title": "جوال آبل آيفون 18 برو 512 جيجابايت - جليسير",
    "storeTitle": "ابل ايفون 18 برو، 512 جيجا، 12 جيجا رام، 5G - أسود",
    "url": "https://www.almanea.sa/product/apple-iphone-18-pro-512gb-12gb-ram-5g-black-p-170111802035027",
-   "price": 6699,
-   "oldPrice": null,
-   "priceValidTo": "2026-12-16 06:33:05",
+   "price": 6499,
+   "oldPrice": 6699,
+   "priceValidTo": "2026-12-16 17:00:09",
    "image": null
   },
   {
@@ -360,9 +360,9 @@
    "title": "جوال آيفون 18 برو 256 جيجابايت من آبل - أحمر داكن",
    "storeTitle": "ابل ايفون 18 برو، سعة 256 جيجا، 12 جيجا رام، 5G - ازرق فاتح",
    "url": "https://www.almanea.sa/product/apple-iphone-18-pro-256gb-12gb-ram-5g-glacier-p-170111802030082",
-   "price": 5699,
-   "oldPrice": null,
-   "priceValidTo": "2026-12-16 06:33:04",
+   "price": 5499,
+   "oldPrice": 5699,
+   "priceValidTo": "2026-12-16 17:00:09",
    "image": null
   },
   {

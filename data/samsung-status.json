@@ -1,12 +1,12 @@
 {
- "at": "2026-12-15T12:19:37.951Z",
+ "at": "2026-12-15T18:55:54.677Z",
  "markets": {
   "ae": {
    "url": "https://www.samsung.com/ae/smartphones/all-smartphones/",
-   "entries": 22,
-   "priced": 22,
+   "entries": 20,
+   "priced": 20,
    "withCapacity": 6,
-   "noCapacity": 14,
+   "noCapacity": 12,
    "outOfStock": 0,
    "bundles": 2,
    "matched": 5,
@@ -68,10 +68,10 @@
   },
   "sa": {
    "url": "https://www.samsung.com/sa/smartphones/all-smartphones/",
-   "entries": 26,
-   "priced": 26,
-   "withCapacity": 11,
-   "noCapacity": 14,
+   "entries": 28,
+   "priced": 28,
+   "withCapacity": 10,
+   "noCapacity": 17,
    "outOfStock": 1,
    "bundles": 0,
    "matched": 6,
@@ -83,7 +83,7 @@
     "galaxy-s25-fe-jetblack-512gb-sm-s731bzkwmea (512GB)"
    ],
    "errors": [],
-   "variantDropped": 4,
+   "variantDropped": 3,
    "offers": 6,
    "leftOver": [
     "samsung-galaxy-a06-128",

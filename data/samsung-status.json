@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T23:42:03.655Z",
+ "at": "2026-12-15T06:12:45.913Z",
  "markets": {
   "ae": {
    "url": "https://www.samsung.com/ae/smartphones/all-smartphones/",
@@ -9,14 +9,13 @@
    "noCapacity": 14,
    "outOfStock": 0,
    "bundles": 2,
-   "matched": 3,
+   "matched": 4,
    "targets": 51,
-   "unmatched": [
-    "galaxy-a18-black-128gb-sm-a185gzkkmea (128GB)"
-   ],
+   "unmatched": [],
    "errors": [],
+   "addedFromStore": 1,
    "variantDropped": 2,
-   "offers": 3,
+   "offers": 4,
    "leftOver": [
     "samsung-galaxy-a06-128",
     "samsung-galaxy-a06-64",

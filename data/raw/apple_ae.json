@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-14T23:42:03.630Z",
+ "fetchedAt": "2026-12-15T06:12:45.882Z",
  "offers": [
   {
    "store": "آبل",
@@ -45,10 +45,36 @@
    "storeId": "apple",
    "country": "ae",
    "currency": "AED",
+   "title": "iPhone 17e 512GB Black",
+   "storeTitle": "iPhone 17e 512GB Black",
+   "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-17e",
+   "price": 3849,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": null
+  },
+  {
+   "store": "آبل",
+   "storeId": "apple",
+   "country": "ae",
+   "currency": "AED",
    "title": "iPhone 17 من Apple (سعة تخزين 512GB) - أسود",
    "storeTitle": "iPhone 17 512GB Black",
    "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-17",
    "price": 4649,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": null
+  },
+  {
+   "store": "آبل",
+   "storeId": "apple",
+   "country": "ae",
+   "currency": "AED",
+   "title": "iPhone Air 256GB Light Gold",
+   "storeTitle": "iPhone Air 256GB Light Gold",
+   "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-air",
+   "price": 4699,
    "oldPrice": null,
    "priceValidTo": null,
    "image": null
@@ -75,6 +101,19 @@
    "storeTitle": "iPhone 18 Pro Max 256GB Burgundy",
    "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-18-pro",
    "price": 5499,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": null
+  },
+  {
+   "store": "آبل",
+   "storeId": "apple",
+   "country": "ae",
+   "currency": "AED",
+   "title": "iPhone Air 512GB Cloud White",
+   "storeTitle": "iPhone Air 512GB Cloud White",
+   "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-air",
+   "price": 5549,
    "oldPrice": null,
    "priceValidTo": null,
    "image": null
@@ -127,6 +166,32 @@
    "storeTitle": "iPhone 18 Pro 1TB Black",
    "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-18-pro",
    "price": 7649,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": null
+  },
+  {
+   "store": "آبل",
+   "storeId": "apple",
+   "country": "ae",
+   "currency": "AED",
+   "title": "iPhone 18 Pro Max 1TB Burgundy",
+   "storeTitle": "iPhone 18 Pro Max 1TB Burgundy",
+   "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-18-pro",
+   "price": 8049,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": null
+  },
+  {
+   "store": "آبل",
+   "storeId": "apple",
+   "country": "ae",
+   "currency": "AED",
+   "title": "iPhone 18 Pro 2TB Black",
+   "storeTitle": "iPhone 18 Pro 2TB Black",
+   "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-18-pro",
+   "price": 10199,
    "oldPrice": null,
    "priceValidTo": null,
    "image": null

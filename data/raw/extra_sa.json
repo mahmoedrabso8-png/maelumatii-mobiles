@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-14T23:44:40.727Z",
+ "fetchedAt": "2026-12-15T06:17:03.895Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -487,19 +487,6 @@
    "storeId": "extra",
    "country": "sa",
    "currency": "SAR",
-   "title": "جوال ذكي جالكسي A16، يعمل بنظام اندرويد، ثنائي شرائح الاتصال، ذاكرة رام 4 جيجا، ذاكرة تخزين 128 جيجا من سامسونج، رمادي (إصدار المملكة العربية السعودية)",
-   "storeTitle": "Samsung Galaxy A16, 4G, 128GB, 4GB RAM, Black",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a16-4g-128gb-4gb-ram-black/p/100389560",
-   "price": 699,
-   "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
    "title": "جوال ايفون 16e من ابل (128GB)، أبيض",
    "storeTitle": "Apple iPhone 16E , 5G , 6.1 , 128GB , White",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16e-5g-6-1-128gb-white/p/100395703",
@@ -633,8 +620,8 @@
    "title": "جوال سامسونج جالكسي A17 شبكة الجيل الخامس 5G يعمل بنظام اندرويد، سعة تخزين 128 جيجابايت ذاكرة رام سعة 4 جيجابايت، 6 تحديثات لنظام التشغيل شاشة كبيرة، كاميرا بمثبت بصري بدقة 50 ميجابكسل أزرق (إصدار",
    "storeTitle": "Samsung Galaxy A17, 4G, 128GB, 4GB RAM, Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a17-4g-128gb-4gb-ram-blue/p/100473914",
-   "price": 699,
-   "oldPrice": 789,
+   "price": 789,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },

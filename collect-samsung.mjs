@@ -23,6 +23,10 @@ const MARKETS = {
     lang: 'en',
     out: 'data/raw/samsung_ae.json',
     sources: /^(aae\d*|apple_ae)\.json$/,
+    // The UAE has no multi-brand retailer we can read, so Samsung's own listing is the catalogue
+    // for Samsung devices there. Amazon AE used to supply it and is retired, which left the UAE
+    // able to price only the few Samsung models the November dumps happened to carry.
+    brandDirect: true,
   },
   sa: {
     url: 'https://www.samsung.com/sa/smartphones/all-smartphones/',
@@ -137,6 +141,20 @@ for (const [m, cfg] of Object.entries(MARKETS)) {
       const f = normFam(toks.slice(0, n).join('-'));
       const t = want.get(`${f}|${cap}`);
       if (t) hit = t;
+    }
+    if (!hit && cfg.brandDirect && /^galaxy-(s|a|z)\d/i.test(fam)) {
+      // Build the device from the listing's own family and capacity through the repo's parser, so
+      // the key is the same one build.mjs derives and a new device only appears when the name
+      // genuinely parses. Tablets, watches and bundles never reach here: the family must be a
+      // Galaxy S, A or Z phone and DIRTY already dropped the combos.
+      // Prefer the listing's own product name; fall back to the slug family when it does not parse.
+      const raw = String(p.name || '').trim();
+      const t2 = (raw && parseModel(raw) && parseStorage(raw)) ? raw : `${fam.replace(/-/g, ' ')} ${cap}GB`;
+      const mm = parseModel(t2), ss = parseStorage(t2);
+      if (mm && ss && String(mm.key).startsWith('samsung-')) {
+        hit = { key: `${mm.key}-${ss}`, nameEn: mm.nameEn, storage: ss, title: t2 };
+        st.addedFromStore = (st.addedFromStore || 0) + 1;
+      }
     }
     if (!hit) { st.unmatched.push(`${slug} (${cap}GB)`); continue; }
 

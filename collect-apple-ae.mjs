@@ -50,6 +50,7 @@ try {
 } catch { /* first run */ }
 
 const want = targets();
+let added = 0;
 const offers = new Map(); // key -> offer
 for (const page of PAGES) {
   const url = BASE + page;
@@ -67,8 +68,17 @@ for (const page of PAGES) {
     const model = parseModel(name), st = parseStorage(name);
     if (!model || !st) continue;
     const key = `${model.key}-${st}`;
-    const t = want.get(key);
-    if (!t) continue;
+    // The UAE catalogue used to be the frozen Amazon AE dumps alone, which capped Apple at
+    // whatever Amazon listed in November. Apple's own buy page is the real UAE catalogue for
+    // Apple, so a model and capacity Apple sells here becomes a device even when the old dumps
+    // never carried it. DIRTY still keeps refurbished and accessory rows out, and parseModel
+    // still has to recognise the name, so this adds real Apple SKUs and nothing else.
+    let t = want.get(key);
+    if (!t) {
+      if (DIRTY.test(name)) continue;
+      added++;
+      t = { key, nameEn: model.nameEn, storage: st, title: name };
+    }
     const prev = offers.get(key);
     if (!prev || price < prev.price) {
       offers.set(key, {
@@ -89,6 +99,7 @@ for (const page of PAGES) {
 }
 
 status.matched = want.size;
+status.addedFromStore = added;
 status.offers = offers.size;
 status.at = new Date().toISOString();
 const list = [...offers.values()].sort((a, b) => a.price - b.price);

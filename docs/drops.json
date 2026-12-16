@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-16T16:13:50.917Z",
+ "updatedAt": "2026-12-16T21:02:06.806Z",
  "drops": [
   {
    "name": "ريلمي NOTE 70 128 جيجا",
-   "pct": 12.5,
+   "pct": 15.3,
    "prev": "11,790",
-   "cur": "10,311",
+   "cur": "9,990",
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-note-70-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
@@ -29,6 +29,15 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
+   "name": "ريلمي 16 برو بلس 256 جيجا",
+   "pct": 2.5,
+   "prev": "39,999",
+   "cur": "38,990",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-16-%D8%A8%D8%B1%D9%88-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
    "name": "اوبو a6x 128 جيجا",
    "pct": 1.7,
    "prev": "11,999",
@@ -45,6 +54,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D8%B3%D9%85%D8%A7%D8%B1%D8%AA-10-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "هونر 600 256 جيجا",
+   "pct": 1.1,
+   "prev": "28,099",
+   "cur": "27,799",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-600-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "فيفو Y31D 256 جيجا",

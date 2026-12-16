@@ -4,10 +4,10 @@
  "pages": 459,
  "brands": 11,
  "skippedOffers": 146,
- "offers": 539,
+ "offers": 538,
  "byCountry": {
   "eg": 281,
-  "sa": 91,
+  "sa": 90,
   "ae": 21
  },
  "byStore": {
@@ -15,7 +15,7 @@
   "raya_eg": 58,
   "extra_sa": 56,
   "samsung_sa": 6,
-  "almanea_sa": 29,
+  "almanea_sa": 28,
   "apple_ae": 16,
   "samsung_ae": 5
  }

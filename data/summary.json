@@ -1,10 +1,10 @@
 {
- "devices": 274,
- "noPriceDevices": 100,
- "pages": 458,
+ "devices": 272,
+ "noPriceDevices": 102,
+ "pages": 457,
  "brands": 11,
- "skippedOffers": 145,
- "offers": 541,
+ "skippedOffers": 144,
+ "offers": 540,
  "byCountry": {
   "eg": 284,
   "sa": 91,
@@ -15,7 +15,7 @@
   "extra_sa": 56,
   "samsung_sa": 6,
   "almanea_sa": 29,
-  "raya_eg": 57,
+  "raya_eg": 58,
   "apple_ae": 16,
   "samsung_ae": 5
  }

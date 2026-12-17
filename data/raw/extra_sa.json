@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-17T10:48:09.850Z",
+ "fetchedAt": "2026-12-17T17:09:59.313Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -62,19 +62,6 @@
    "storeTitle": "Samsung Galaxy Z Flip 4, 5G, 256GB, Graphite",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-flip-4-5g-256gb-graphite/p/100316207",
    "price": 3999,
-   "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
-   "title": "iPhone 14 128GB",
-   "storeTitle": "Apple iPhone 14, 5G, 128GB, Purple",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-14-5g-128gb-purple/p/100315672",
-   "price": 3399,
    "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
@@ -318,19 +305,6 @@
    "storeId": "extra",
    "country": "sa",
    "currency": "SAR",
-   "title": "جوال جالكسي زد فولد 8 الترا 256 جيجا معالج مخصص وبطارية 5000 ميلي امبير ومهام متعددة جنبًا إلى جنب ورام 12 جيجا وكاميرا 200 ميجابكسل وناون نادج من سامسونج، جرافيت (إصدار السعودية) (حصري على أمازون)",
-   "storeTitle": "Samsung Galaxy A25 5G,8GB Dual Sim, 256GB Yellow.",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a25-5g-8gb-dual-sim-256gb-yellow-/p/100354698",
-   "price": 1099,
-   "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
    "title": "جوال سامسونج جالكسي S24+، ذاكرة 256 جيجابايت، ذاكرة رام 12 جيجابايت، هاتف ذكي يعمل بنظام اندرويد، كاميرا 50 ميجابيكسل، لون بنفسجي (إصدار دولي)",
    "storeTitle": "Samsung Galaxy S24 Plus, 5G, 6.7 Inch, 256GB, Marble Gray",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s24-plus-5g-6-7-inch-256gb-marble-gray/p/100355370",
@@ -565,6 +539,19 @@
    "storeId": "extra",
    "country": "sa",
    "currency": "SAR",
+   "title": "آبل آيفون إير 256 جيجابايت: أنحف آيفون على الإطلاق، شاشة 6.5 بوصة مع بروموشن حتى 120 هرتز، شريحة A19 برو قوية، كاميرا أمامية سنتر ستيج، عمر بطارية يدوم طوال اليوم؛ ذهبي فاتح",
+   "storeTitle": "Apple iPhone Air,  5G, 6.5 inch 256GB, Space Black",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
+   "price": 3799,
+   "oldPrice": 4699,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
    "title": "جوال آبل آيفون 17 برو 256 GB: شاشة 6.3 بوصة مع برو موشن حتى 120 هرتز، شريحة A19 برو، عمر بطارية متطور، نظام كاميرا برو فيوجن مع كاميرا أمامية مركزية؛ أزرق داكن",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 256GB, Deep Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
@@ -594,7 +581,7 @@
    "title": "جوال آيفون 17 برو ماكس 256 جيجا من آبل: شاشة 6.9 بوصة بتقنية بروموشن وشريحة A19 برو وعمر بطارية استثنائي ونظام كاميرا بروفيوجن وكاميرا أمامية بخاصية سنتر ستيج، فضي",
    "storeTitle": "Apple iPhone 17 Pro Max, 5G, 6.9 inch 256GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-silver/p/100462501",
-   "price": 5099,
+   "price": 4999,
    "oldPrice": 5699,
    "image": null,
    "readField": "json-ld offers.price"
@@ -622,6 +609,45 @@
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a17-4g-128gb-4gb-ram-blue/p/100473914",
    "price": 789,
    "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "سامسونج جوال جالكسي زد فولد 8 جرافيت، 256 جيجا، شكل جديد تمامًا، معالج مخصص، بطارية 4800mAh، ذاكرة رام 12 جيجا، كاميرا مزدوجة 50 ميجابكسل، ناو نادج - اصدار عالمي",
+   "storeTitle": "SAMSUNG Galaxy Z Fold 8, 5G, 256GB, Cream",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-fold-8-5g-256gb-cream/p/100524320",
+   "price": 7399,
+   "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "سامسونج جوال جالكسي زد فولد 8 الترا اصدار قياسي ثنائي شرائح الاتصال بذاكرة روم 256GB وذاكرة RAM 12GB (جي اس ام فقط | بدون سي دي ام ايه) هاتف ذكي 5G مفتوح من المصنع (جرافيت) - اصدار عالمي",
+   "storeTitle": "SAMSUNG Galaxy Z Fold 8 Ultra, 5G, 256GB, Graphite",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-fold-8-ultra-5g-256gb-graphite/p/100524326",
+   "price": 7999,
+   "oldPrice": 8199,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال جالكسي زد فليب 8 256GB، سيلفي بدون استخدام اليدين، موجز الآن، مساعد الصور، نافذة فليكس قابلة للتخصيص، بطارية 4300mAh، رام 12GB، كفالة سنة، نسخة السعودية، حصري، أبيض (Cream)",
+   "storeTitle": "SAMSUNG Galaxy Z Flip 8, 5G, 256GB, Pink",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-flip-8-5g-256gb-pink/p/100524344",
+   "price": 4399,
+   "oldPrice": 4799,
    "image": null,
    "readField": "json-ld offers.price"
   },

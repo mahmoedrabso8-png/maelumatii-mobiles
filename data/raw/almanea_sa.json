@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-17T10:42:08.884Z",
+ "fetchedAt": "2026-12-17T17:07:03.733Z",
  "offers": [
   {
    "store": "المنيع",
@@ -12,6 +12,32 @@
    "price": 849,
    "oldPrice": 999,
    "priceValidTo": "2026-12-18 06:34:27",
+   "image": null
+  },
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "سامسونج جوال جالكسي زد فولد 8 الترا اصدار قياسي ثنائي شرائح الاتصال بذاكرة روم 256GB وذاكرة RAM 12GB (جي اس ام فقط | بدون سي دي ام ايه) هاتف ذكي 5G مفتوح من المصنع (جرافيت) - اصدار عالمي",
+   "storeTitle": "سامسونج جالكسي زد فولد 8 ألترا، 256 جيجا، 12 جيجا رام، 5G - رمادي",
+   "url": "https://www.almanea.sa/product/samsung-galaxy-z-fold-8-ultra-256gb-12gb-ram-5g-graphite-p-170100502030101",
+   "price": 7949,
+   "oldPrice": 8199,
+   "priceValidTo": "2026-12-18 06:32:45",
+   "image": null
+  },
+  {
+   "store": "المنيع",
+   "storeId": "almanea",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال جالكسي زد فليب 8 256GB، سيلفي بدون استخدام اليدين، موجز الآن، مساعد الصور، نافذة فليكس قابلة للتخصيص، بطارية 4300mAh، رام 12GB، كفالة سنة، نسخة السعودية، حصري، أبيض (Cream)",
+   "storeTitle": "سامسونج جالاكسي زد فليب 8، سعة 256 جيجا، ذاكرة 12 جيجا رام، 5G-  رمادي داكن",
+   "url": "https://www.almanea.sa/product/samsung-galaxy-z-flip-8-256gb-12gb-5g-graphite-p-170100502030096",
+   "price": 4449,
+   "oldPrice": 4799,
+   "priceValidTo": "2026-12-18 06:32:45",
    "image": null
   },
   {

@@ -1,6 +1,24 @@
 {
- "updatedAt": "2026-12-19T15:33:46.255Z",
+ "updatedAt": "2026-12-19T17:29:09.099Z",
  "drops": [
+  {
+   "name": "انفنكس هوت 60 برو 256 جيجا",
+   "pct": 9.5,
+   "prev": "15,419",
+   "cur": "13,950",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-60-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "هونر Play 20A 128 جيجا",
+   "pct": 5.1,
+   "prev": "9,799",
+   "cur": "9,299",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-play-20a-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
   {
    "name": "انفنكس هوت 60I 256 جيجا",
    "pct": 4.6,
@@ -20,6 +38,15 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x7e-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
+   "name": "آيفون 17 برو 512 جيجا",
+   "pct": 3.1,
+   "prev": "100,081",
+   "cur": "96,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
    "name": "آيفون اير 256 جيجا",
    "pct": 2.4,
    "prev": "73,999",
@@ -32,7 +59,7 @@
    "name": "هونر X9D 256 جيجا",
    "pct": 1.7,
    "prev": "23,757",
-   "cur": "23,355",
+   "cur": "23,350",
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x9d-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
@@ -45,6 +72,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-60-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "انفنكس نوت 60 256 جيجا",
+   "pct": 1.2,
+   "prev": "20,350",
+   "cur": "20,099",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%86%D9%88%D8%AA-60-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

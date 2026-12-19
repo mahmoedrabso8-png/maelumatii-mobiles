@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-19T10:58:27.767Z",
+ "updatedAt": "2026-12-19T15:33:46.255Z",
  "drops": [
   {
    "name": "انفنكس هوت 60I 256 جيجا",
@@ -27,6 +27,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-%D8%A7%D9%8A%D8%B1-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "هونر X9D 256 جيجا",
+   "pct": 1.7,
+   "prev": "23,757",
+   "cur": "23,355",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x9d-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "انفنكس هوت 60 128 جيجا",

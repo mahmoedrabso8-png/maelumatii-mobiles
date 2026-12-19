@@ -1,8 +1,10 @@
 name: refresh-prices
 on:
   schedule:
-    - cron: '23 5,17 * * *'
-    # fallback slots: GitHub often delays or drops scheduled runs; these only refresh when data is older than 6h
+    # Every three hours, and each fire refreshes only when the oldest published store is older than 6h
+    # (scripts/stale-check.mjs owns that line). The two fixed daily fires are gone (19 Dec 2026): the
+    # slot tally for 18 Dec showed scheduled fires being lost across the estate, and extra fires were
+    # feeding the throttling they existed to cover. The dispatch guard watches the same 6h line.
     - cron: '47 */3 * * *'
   workflow_dispatch:
   push:

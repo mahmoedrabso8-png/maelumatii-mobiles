@@ -1110,19 +1110,40 @@ globalThis.__contentLinks=contentLinks;
   urls.push({u,p:0.7}); }
 // ---------- home ----------
 {
-  // ---- what this site is, what it holds right now, and what moved today ----
+  // ---- what this site is, what it holds right now, and what moved ----
   // Every number below is computed from this build's own data. A count that cannot be computed is
   // left out rather than rounded or guessed, and the date on each figure is the date it was read.
-  const liveToday=[];
-  for(const d of list) for(const c of d.countries){ const o=d.by[c][0]; if(o.state==='fresh'&&isToday(o)) liveToday.push({d,c,o}); }
-  const nDevices=list.length, nRowsToday=liveToday.length;
-  const liveStoreNames=[...new Set(liveToday.map(x=>x.o.store))];
-  const perM={}; for(const c of ['eg','sa','ae']) perM[c]=liveToday.filter(x=>x.c===c).length;
-  const lastTs=Math.max(...liveToday.map(x=>Date.parse(x.o.fetchedAt||fetchedAt)).filter(Number.isFinite));
+  // Nothing read since Cairo midnight is NOT zero stores: it is the last successful read, and the page
+  // says so with that read's own date instead of printing a zero (19 Dec 2026 - a push at 2am, or any
+  // build before the day's first collection, would otherwise have claimed "we follow 0 stores").
+  const dayKey=o=>new Date(o.fetchedAt||fetchedAt).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  const todayKey=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  const readable=[];
+  for(const d of list) for(const c of d.countries){ const o=d.by[c][0]; if(o.state==='fresh') readable.push({d,c,o,day:dayKey(o)}); }
+  const todayRows=readable.filter(x=>x.day===todayKey);
+  const isLive=todayRows.length>0;
+  const countedDay=isLive?todayKey:(readable.map(x=>x.day).sort().slice(-1)[0]||null);
+  const counted=countedDay?readable.filter(x=>x.day===countedDay):[];
+  const dayAr=countedDay?new Date(countedDay+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{dateStyle:'long',timeZone:'Africa/Cairo'}):'';
+  const dayEn=countedDay?new Date(countedDay+'T12:00:00Z').toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'Africa/Cairo'}):'';
+  const nDevices=list.length, nRows=counted.length;
+  const liveStoreNames=[...new Set(counted.map(x=>x.o.store))];
+  const perM={}; for(const c of ['eg','sa','ae']) perM[c]=counted.filter(x=>x.c===c).length;
+  const lastTs=Math.max(...counted.map(x=>Date.parse(x.o.fetchedAt||fetchedAt)).filter(Number.isFinite));
   // One read time for the whole page: the newest price read it counts. The hero pill and the stamp
   // under the counts both render this same figure, so they cannot show two different times.
   const homeTs=Number.isFinite(lastTs)?lastTs:(mktUpdTs('eg')||undefined);
   const lastAr=homeTs?new Date(homeTs).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'long',timeStyle:'short',timeZone:'Africa/Cairo'}):upd;
+  // Labels name the day the figures come from. "Today" only when they really are today's.
+  const rowsLabel=isLive?'سعر مقروء اليوم':(countedDay?`سعر مقروء في آخر قراءة يوم ${dayAr}`:'سعر مقروء');
+  const storeLabel=isLive?'متجر بنقرأ منه اليوم':'متجر بنقرأ منه في آخر قراءة';
+  const marketLabel=isLive?'مصر / الخليج (سعر اليوم)':'مصر / الخليج (آخر قراءة)';
+  const moversH=isLive?'أسعار اتحركت اليوم':'أسعار اتحركت في آخر قراءة';
+  const introWhen=isLive||!dayAr?'':` (آخر قراءة كانت يوم ${dayAr})`;
+  const introWhenEn=isLive||!dayEn?'':` Nothing has been read from the stores since midnight Cairo time, so these figures come from the last successful read on ${dayEn}.`;
+  const readNote=isLive||!dayAr
+    ?`آخر قراءة للأسعار: ${lastAr} بتوقيت القاهرة. السطر ده معناه إن الأرقام اللي فوق اتقرأت من صفحات المتاجر في الوقت ده، وأي سعر أقدم من اليوم مكتوب تاريخه جنبه في مكانه.`
+    :`آخر قراءة للأسعار: ${lastAr} بتوقيت القاهرة. لسه مفيش قراءة جديدة من المتاجر من نص الليل بتوقيت القاهرة، فالأرقام اللي فوق من آخر قراءة ناجحة يوم ${dayAr} وبتقول تاريخها، مش أصفار. وأي سعر أقدم من كده مكتوب تاريخه جنبه في مكانه.`;
   const dropTop=list.filter(d=>d.drop).sort((a,b)=>b.drop.pct-a.drop.pct).slice(0,5);
   const riseTop=list.filter(d=>d.rise).sort((a,b)=>b.rise.pct-a.rise.pct).slice(0,5);
   const mvTable=(rows,kind)=>{
@@ -1132,17 +1153,17 @@ globalThis.__contentLinks=contentLinks;
   };
   const statCell=(n,l)=>`<div style="flex:1 1 44%;min-width:150px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 14px"><div style="font-size:24px;font-weight:900;color:var(--ink)">${n}</div><div class="note" style="margin:2px 0 0">${l}</div></div>`;
   const hubLinks=[['/','مصر'],[countryUrl('sa'),'السعودية'],[countryUrl('ae'),'الإمارات'],['/'+slugAr('ارخص جوال'),'أرخص جوال'],['/'+slugAr('افضل الجوالات'),'أفضل الجوالات'],[ALL_SLUG,'كل الأسعار'],[GH,'أدلة الشراء'],[(globalThis.__cmpHub||''),'المقارنات']].filter(x=>x[0]);
-  const homeIntro=`<p style="font-size:16px;line-height:1.9;margin:6px 0 4px">معلوماتي موبايلات بيجمع أسعار الموبايلات من صفحات المتاجر نفسها وبيعرضها جنب بعض، عشان تشوف الفرق قبل ما تشتري. بنتابع ${liveStoreNames.length} متجر في مصر والسعودية والإمارات، وكل سعر جنبه تاريخ آخر مرة اتقرأ فيها من صفحة المتجر ولينك لصفحة المنتج. الصفحات بتتبني من جديد مع كل تجميع، والتجميع بيشتغل مرتين في اليوم وبيتعاد تلقائيًا لو البيانات عدّت ٦ ساعات.</p>
-<p class="note" dir="ltr" style="text-align:left;line-height:1.7">In English: Maelumatii Mobiles collects phone prices from the retailers' own product pages and puts them side by side so the difference is visible before you buy. We follow ${liveStoreNames.length} stores across Egypt, Saudi Arabia and the UAE; every price carries the date it was last read from the store and a link to the product page. Pages are rebuilt on every collection run; collection runs twice a day and repeats automatically whenever the data is more than six hours old.</p>
+  const homeIntro=`<p style="font-size:16px;line-height:1.9;margin:6px 0 4px">معلوماتي موبايلات بيجمع أسعار الموبايلات من صفحات المتاجر نفسها وبيعرضها جنب بعض، عشان تشوف الفرق قبل ما تشتري. بنتابع ${liveStoreNames.length} متجر في مصر والسعودية والإمارات${introWhen}، وكل سعر جنبه تاريخ آخر مرة اتقرأ فيها من صفحة المتجر ولينك لصفحة المنتج. الصفحات بتتبني من جديد مع كل تجميع، والتجميع بيشتغل مرتين في اليوم وبيتعاد تلقائيًا لو البيانات عدّت ٦ ساعات.</p>
+<p class="note" dir="ltr" style="text-align:left;line-height:1.7">In English: Maelumatii Mobiles collects phone prices from the retailers' own product pages and puts them side by side so the difference is visible before you buy. We follow ${liveStoreNames.length} stores across Egypt, Saudi Arabia and the UAE; every price carries the date it was last read from the store and a link to the product page.${introWhenEn} Pages are rebuilt on every collection run; collection runs twice a day and repeats automatically whenever the data is more than six hours old.</p>
 <div class="card" style="margin:14px 0"><div style="display:flex;flex-wrap:wrap;gap:10px">
-${statCell(nDevices,'موبايل بنتابعهم')}${statCell(nRowsToday,'سعر مقروء اليوم')}${statCell(liveStoreNames.length,'متجر بنقرأ منه اليوم')}${statCell(`${perM.eg} / ${perM.sa+perM.ae}`,'مصر / الخليج (سعر اليوم)')}
-</div><p class="note" style="margin:12px 0 0">آخر قراءة للأسعار: ${lastAr} بتوقيت القاهرة. السطر ده معناه إن الأرقام اللي فوق اتقرأت من صفحات المتاجر في الوقت ده، وأي سعر أقدم من اليوم مكتوب تاريخه جنبه في مكانه.</p></div>
+${statCell(nDevices,'موبايل بنتابعهم')}${statCell(nRows,rowsLabel)}${statCell(liveStoreNames.length,storeLabel)}${statCell(`${perM.eg} / ${perM.sa+perM.ae}`,marketLabel)}
+</div><p class="note" style="margin:12px 0 0">${readNote}</p></div>
 <div class="sec"><h2>تصفح حسب السوق أو الفئة</h2></div>
 <div class="chips">${hubLinks.map(([u,t])=>`<a href="${u}">${esc(t)}</a>`).join('')}</div>`;
   const frs=d=>lowest(d).o.state==='fresh'; const top=list.filter(frs).slice(0,24); const drops=list.filter(d=>d.drop&&frs(d)).sort((a,b)=>b.drop.pct-a.drop.pct).slice(0,8);
   const stores=new Set(list.flatMap(d=>d.best.map(o=>o.storeId))).size;
   const nst=[...new Set(list.flatMap(d=>(d.by.eg||[]).filter(o=>o.state==='fresh').map(o=>o.store)))]; const ncs=[...new Set(list.flatMap(d=>d.countries.filter(c=>d.by[c][0].state!=='stale')))];
-  const body=`${heroHtml('eg','قارن سعر أي موبايل بين أشهر المتاجر في مصر واعرف أقل سعر متاح الآن.',Object.keys(byBrand),nst.length,'أسعار الموبايلات في <span class="gt">مصر</span> <span style="white-space:nowrap">اليوم - ومقارنة بين المتاجر</span>',homeTs)}${homeIntro}<div class="sec"><h2>أسعار اتحركت اليوم</h2></div><div class="card"><h3 style="margin:0 0 6px;font-size:16px">أكبر انخفاضات</h3>${mvTable(dropTop,'drop')}<h3 style="margin:18px 0 6px;font-size:16px">أكبر ارتفاعات</h3>${mvTable(riseTop,'rise')}<p class="note" style="margin:12px 0 0">التغيير محسوب من سجل أسعارنا، وبيتحسب بس لما نفس المتجر يكون هو اللي قرأناه في القراءتين، والفرق 1% أو أكتر. مقارنة بأسعار مختلفة من متاجر مختلفة مش تغيير سعر.</p></div><div class="sec"><h2>الماركات</h2></div><div class="brands">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}" style="--c:${bcol(k)}"><span>${esc(BRANDS[k].ar)}</span></a>`).join('')}</div>${drops.length?`<div class="sec"><h2>أسعار انخفضت</h2><a href="/${slugAr('تخفيضات أسعار الموبايلات')}/">الكل</a></div><div class="grid">${drops.map(cardV2).join('')}</div>`:''}<div class="sec"><h2>الأكثر بحثا</h2><span class="note" id="hrs"></span></div>${hgGrid('eg')}${compareTool('eg',1)}${(globalThis.__cmpPages||[]).length?`<div class="sec"><h2>مقارنات شائعة</h2><a href="${globalThis.__cmpHub}">كل المقارنات</a></div><div class="chips">${(globalThis.__cmpPages||[]).slice(0,8).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div>`:''}<div class="sec"><h2>أدلة الشراء</h2></div><div class="chips">${contentLinks.filter(x=>!x.hide).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div><div class="sec"><h2>المتاجر التي نتابعها</h2></div><div class="sts">${nst.map(s=>`<span>${esc(s)}</span>`).join('')}</div><p class="note" id="twob">متجر 2B مش مقروء دلوقتي، فمش بنقارن بيه. هنرجعه أول ما نقرأ سعره الحقيقي من صفحة المتجر.</p><div class="trust"><div><b>أسعار من المتاجر مباشرة</b>كل سعر ليه رابط لصفحة المنتج في المتجر نفسه.</div><div><b>تحديث مستمر</b>تحديث تلقائي ومراقبة لتغييرات الأسعار في المتاجر المعتمدة.</div><div><b>بدون تقييمات مدفوعة</b>الترتيب حسب البحث على جوجل، مش حسب الإعلانات.</div><div><b>مقارنة شاملة</b>قارن مصر والسعودية والإمارات من صفحة واحدة.</div></div>`;
+  const body=`${heroHtml('eg','قارن سعر أي موبايل بين أشهر المتاجر في مصر واعرف أقل سعر متاح الآن.',Object.keys(byBrand),nst.length,'أسعار الموبايلات في <span class="gt">مصر</span> <span style="white-space:nowrap">اليوم - ومقارنة بين المتاجر</span>',homeTs)}${homeIntro}<div class="sec"><h2>${moversH}</h2></div><div class="card"><h3 style="margin:0 0 6px;font-size:16px">أكبر انخفاضات</h3>${mvTable(dropTop,'drop')}<h3 style="margin:18px 0 6px;font-size:16px">أكبر ارتفاعات</h3>${mvTable(riseTop,'rise')}<p class="note" style="margin:12px 0 0">التغيير محسوب من سجل أسعارنا، وبيتحسب بس لما نفس المتجر يكون هو اللي قرأناه في القراءتين، والفرق 1% أو أكتر. مقارنة بأسعار مختلفة من متاجر مختلفة مش تغيير سعر.</p></div><div class="sec"><h2>الماركات</h2></div><div class="brands">${Object.keys(byBrand).map(k=>`<a href="${brandSlug(BRANDS[k])}" style="--c:${bcol(k)}"><span>${esc(BRANDS[k].ar)}</span></a>`).join('')}</div>${drops.length?`<div class="sec"><h2>أسعار انخفضت</h2><a href="/${slugAr('تخفيضات أسعار الموبايلات')}/">الكل</a></div><div class="grid">${drops.map(cardV2).join('')}</div>`:''}<div class="sec"><h2>الأكثر بحثا</h2><span class="note" id="hrs"></span></div>${hgGrid('eg')}${compareTool('eg',1)}${(globalThis.__cmpPages||[]).length?`<div class="sec"><h2>مقارنات شائعة</h2><a href="${globalThis.__cmpHub}">كل المقارنات</a></div><div class="chips">${(globalThis.__cmpPages||[]).slice(0,8).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div>`:''}<div class="sec"><h2>أدلة الشراء</h2></div><div class="chips">${contentLinks.filter(x=>!x.hide).map(x=>`<a href="${x.u}">${esc(x.t)}</a>`).join('')}</div><div class="sec"><h2>المتاجر التي نتابعها</h2></div><div class="sts">${nst.map(s=>`<span>${esc(s)}</span>`).join('')}</div><p class="note" id="twob">متجر 2B مش مقروء دلوقتي، فمش بنقارن بيه. هنرجعه أول ما نقرأ سعره الحقيقي من صفحة المتجر.</p><div class="trust"><div><b>أسعار من المتاجر مباشرة</b>كل سعر ليه رابط لصفحة المنتج في المتجر نفسه.</div><div><b>تحديث مستمر</b>تحديث تلقائي ومراقبة لتغييرات الأسعار في المتاجر المعتمدة.</div><div><b>بدون تقييمات مدفوعة</b>الترتيب حسب البحث على جوجل، مش حسب الإعلانات.</div><div><b>مقارنة شاملة</b>قارن مصر والسعودية والإمارات من صفحة واحدة.</div></div>`;
   const ld=[{'@context':'https://schema.org','@type':'WebSite',name:SITE,url:BASE+'/',inLanguage:'ar',potentialAction:{'@type':'SearchAction',target:BASE+'/?q={q}','query-input':'required name=q'}},{'@context':'https://schema.org','@type':'Organization',name:'معلوماتي',url:'https://www.maelumatii.com/',sameAs:['https://www.maelumatii.com/','https://jobs.maelumatii.com/','https://tools.maelumatii.com/','https://qahwa.maelumatii.com/','https://www.mawaqitak.tech/',BASE+'/']},{'@context':'https://schema.org','@type':'ItemList',name:'موبايلات بأسعار محدثة في مصر',numberOfItems:top.length,itemListElement:top.map((d,i)=>({'@type':'ListItem',position:i+1,url:urlOf(d.url),name:devName(d)}))}];
   write('/',layout({title:`أسعار الموبايلات في مصر اليوم: مقارنة بين المتاجر | ${SITE}`,desc:`أسعار الموبايلات في مصر محدثة أوتوماتيك: قارن سعر ايفون وسامسونج وشاومي بين المتاجر في مصر، واعرف أقل سعر.`,canonical:BASE+'/',body,ld,js:GEOJS+HEROJS+CMPJS,cc:'eg',alts:ALTS}));
   urls.push({u:'/',p:1.0});

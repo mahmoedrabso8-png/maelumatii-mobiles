@@ -104,4 +104,7 @@ jobs:
         # always(): the alarms below can fail the run after the deploy, and a red alarm must not
         # also silence the sitemap ping - that would leave the ping off on every manual refresh.
         if: always() && steps.chk.outputs.skip != 'true'
-        run: node scripts/indexnow.mjs mobiles.maelumatii.com docs/sitemap.xml || true
+        # No `|| true`: the script sends every URL in chunks of 10,000 and prints what it sent, so a
+        # failed request shows as a warning with its status and range. It exits 0 either way, so a
+        # ping problem never fails a deploy that already landed.
+        run: node scripts/indexnow.mjs mobiles.maelumatii.com docs/sitemap.xml

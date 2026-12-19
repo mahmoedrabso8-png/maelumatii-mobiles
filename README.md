@@ -31,6 +31,27 @@ The lesson worth carrying: a collector that reads a page can be switched off by 
 - 279 points could not be replayed: on those days the only offers on record were Amazon search-era rows, which are no longer treated as live. They are left exactly as recorded. They are not proof of anything beyond what the store said that day, and one of them may not even reproduce from that day's final snapshot, because two collection runs a day overwrite each other.
 - So: treat a point before 7 Dec 2026 as a recorded observation under older rules, not as a number today's pipeline would produce. Nothing before 28 Nov 2026 exists.
 
+## What may read the sitemap (19 Dec 2026)
+
+A page that exists and a page we offer to search are two different things, and this repo now
+depends on the difference: a device page with no readable price today is still written, still
+answers 200, and carries `noindex,follow`, but it is not in `docs/sitemap.xml`. On 19 Dec 2026 that
+moved the sitemap from 466 URLs to 360 while the number of written pages stayed the same.
+
+So, for anyone writing a check here:
+
+- **Only two things may read the sitemap.** `scripts/indexnow.mjs` (it pings what we offer to search)
+  and a site-quality check (it verifies that offer is internally consistent). Nothing else.
+- **Everything else reads written pages or data files.** `gate.mjs` reads `data/raw/*.json`;
+  `check-freshness.mjs` reads the source files and their ages; neither touches the sitemap or counts
+  pages, and neither can go red because a page left the sitemap.
+- **Only the churn guard in `build.mjs` polices page counts**, and it compares the previous sitemap
+  against the pages this build actually wrote (`WRITTEN`), not against its own sitemap rows. That is
+  deliberate: a noindex retirement must not read as a lost page. A genuinely missing device, brand
+  or static page still refuses the build.
+- **A new check must not count sitemap rows against written pages as if they should match.** That
+  comparison is wrong here by design, and it would have gone red on a correct change.
+
 ## Specs
 Specs: see specs2.mjs (Jumia product pages). The Amazon-based spec collector was removed.
 

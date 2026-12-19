@@ -1,17 +1,17 @@
 {
- "devices": 275,
+ "devices": 276,
  "noPriceDevices": 104,
- "pages": 464,
+ "pages": 466,
  "brands": 11,
  "skippedOffers": 147,
- "offers": 551,
+ "offers": 552,
  "byCountry": {
-  "eg": 287,
+  "eg": 288,
   "sa": 96,
   "ae": 21
  },
  "byStore": {
-  "jumia_eg": 228,
+  "jumia_eg": 229,
   "extra_sa": 58,
   "samsung_sa": 7,
   "almanea_sa": 31,

@@ -432,7 +432,10 @@ const PREV_URLS=new Set(); { try{
     PREV_URLS.add(decodeURIComponent(m[1].replace(BASE+'/','')).replace(/^\/|\/$/g,''));
   }
 }catch{} }
-const RETIRED=new Set(); { try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))) RETIRED.add(String(x).replace(/^\/|\/$/g,'')); }catch{} }
+// A retired URL is either a bare slug or an object {slug, reason, at}: the object form exists so a page
+// that is retired while it still had Search Console impressions says so where the retirement is recorded
+// (19 Dec 2026: 56 no-price pages carried 134 impressions and 4 clicks between them).
+const RETIRED=new Set(); { try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))){ const u=typeof x==='string'?x:(x&&x.slug); if(u) RETIRED.add(String(u).replace(/^\/|\/$/g,'')); } }catch{} }
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
 // Manual in-page ad unit removed at the owner's request (2026-12-12).
 // Auto ads stay on: the adsbygoogle.js loader in the head is untouched.
@@ -478,7 +481,8 @@ function placeAds(rel, html) {
   for (const p of at.sort((a, b) => b - a).slice(0, 2)) out = out.slice(0, p) + AD_UNIT + out.slice(p);
   return html.slice(0, st) + out + html.slice(st + main.length);
 }
-const write=(p,html)=>{ const isDir=p.endsWith('/'); const f=path.join(OUT,decodeURIComponent(p)); fs.mkdirSync(isDir?f:path.dirname(f),{recursive:true}); if(isDir&&typeof html==='string')html=placeAds(decodeURIComponent(p).replace(/^\/|\/$/g,''),html); fs.writeFileSync(isDir?path.join(f,'index.html'):f,html); };
+const WRITTEN=new Set();
+const write=(p,html)=>{ const isDir=p.endsWith('/'); WRITTEN.add(decodeURIComponent(p).replace(/^\/|\/$/g,'')); const f=path.join(OUT,decodeURIComponent(p)); fs.mkdirSync(isDir?f:path.dirname(f),{recursive:true}); if(isDir&&typeof html==='string')html=placeAds(decodeURIComponent(p).replace(/^\/|\/$/g,''),html); fs.writeFileSync(isDir?path.join(f,'index.html'):f,html); };
 const urls=[];
 
 const byBrand={}; for(const d of list) (byBrand[d.model.brand]=byBrand[d.model.brand]||[]).push(d);
@@ -658,8 +662,11 @@ for(const d of NO_PRICE){
     ? `<h2>موبايلات في نفس فئة السعر تقريباً بنعرف سعرها</h2><p class="note">الفئة السعرية محسوبة تقريبياً على آخر سعر سجلناه للموبايل ده، مش على سعر متاح دلوقتي.</p>${bandGrids}`
     : `<h2>${altTitle}</h2>${altNote}<div class="grid">${altAny.map(x=>cardV2(x,ownMarket)).join('')}</div>`;
   const body=`<nav class="cr"><a href="/">الرئيسية</a> › ${crumb} › ${esc(nm)}</nav><div class="dev"><div>${d.image?`<div class="dev-img"><img src="${esc(d.image)}" alt="${esc(nm)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`:''}</div><div><h1>سعر ${esc(nm)}</h1><p class="note google-anno-skip" style="font-size:1em"><b>مفيش سعر محدّث عندنا للموبايل ده دلوقتي.</b> مفيش متجر بنقرأه بيعرضه بسعر النهارده، فمش بنحط رقم. ${hRows.length?'تحت المواصفات، وأسعار سجّلناها قبل كده وكل واحدة بتاريخها، وروابط المتاجر.':'تحت المواصفات وروابط المتاجر.'}</p>${ext.length?ext.join(''):''}</div></div>${altBlock}${hRows.length?`<h2>أسعار مسجلة</h2><div class="card google-anno-skip"><p class="note">دي أسعار سجّلناها من صفحات المتاجر في التواريخ المكتوبة جنبها. مش سعر النهارده، ومش أقل سعر في السوق دلوقتي. اتأكد من المتجر قبل أي قرار.</p>${hRows.join('')}</div>`:''}<h2>المواصفات</h2><div class="card google-anno-skip"><table class="sp"><tbody>${dedupeSpecs(specs,FULL).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table><p class="note">${NSX&&NSX.sources.length?'مصدر المواصفات: '+NSX.sources.map(x=>`<a href="${esc(affAny(x.url))}" rel="nofollow noopener" target="_blank">${x.name}</a>`).join('، ')+'.':'مفيش مصدر مواصفات كاملة للموديل ده لسه.'}</p></div>`;
-  write(d.url,layout({title:`سعر ${nm.replace(/ايفون/g,'آيفون')} — المواصفات والأسعار المسجلة | ${SITE}`,desc:`سعر ${nm} عندنا مسجل بتاريخه ومش محدّث دلوقتي. المواصفات وروابط المتاجر.`,canonical:urlOf(d.url),body:skipPriceNotes(body),ld,js:XCCJS,noindex:false,gulf:false}));
-  urls.push({u:d.url,p:0.6});
+  // A page we cannot put a price on is not offered to search. It stays live (200) because the URL may be
+  // linked from outside and because it turns back into a price page by itself the moment a store lists the
+  // phone again, but it is noindex,follow and it is not in the sitemap: a page that exists only to be found
+  // and then has no price to show is the thin result Google already refuses (owner decision, 19 Dec 2026).
+  write(d.url,layout({title:`سعر ${nm.replace(/ايفون/g,'آيفون')} — المواصفات والأسعار المسجلة | ${SITE}`,desc:`سعر ${nm} عندنا مسجل بتاريخه ومش محدّث دلوقتي. المواصفات وروابط المتاجر.`,canonical:urlOf(d.url),body:skipPriceNotes(body),ld,js:XCCJS,noindex:true,gulf:false}));
 }
 const STAT={}; for(const o of [...devices.values()].flatMap(d=>d.offers)){ const k=o.storeId+'_'+o.country; const e=STAT[k]=STAT[k]||{store:o.store,c:o.country,last:'',n:0}; if(o.fetchedAt>e.last) e.last=o.fetchedAt; e.n++; }
 const statRows=Object.values(STAT).map(e=>`<tr><td>${esc(e.store)}</td><td>${CUR[e.c].name}</td><td>${new Date(e.last).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td>${e.n}</td><td>${e.store==='أمازون'?'محفوظ':'بيتحدث'}</td></tr>`).join('');
@@ -1224,7 +1231,7 @@ fs.writeFileSync(path.join(OUT,'search-index.json'),JSON.stringify(sidx));
 // a comparison or list class collapsing toward zero, which is a collector failing rather than pages
 // retiring. A retired URL that carried Search Console impressions should be added to
 // data/retired-pages.json explicitly rather than dropped.
-{ const now=new Set(urls.map(x=>decodeURIComponent(x.u).replace(/^\/|\/$/g,'')));
+{ const now=new Set([...WRITTEN]);
   const lost=[...PREV_URLS].filter(u=>!now.has(u)&&!RETIRED.has(u)).sort();
   const cls=u=>/^سعر-موبايلات-/.test(u)?'brand'
     :/^سعر-/.test(u)?'device'

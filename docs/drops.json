@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20T17:44:45.147Z",
+ "updatedAt": "2026-12-20T19:17:21.750Z",
  "drops": [
   {
    "name": "ريدمي نوت 17 برو ماكس 256 جيجا",
@@ -83,15 +83,6 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%86%D9%88%D8%AA-edge-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "سامسونج A56 256 جيجا",
-   "pct": 2,
-   "prev": "25,499",
-   "cur": "25,000",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a56-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
    "name": "انفنكس نوت 60 برو 256 جيجا",
    "pct": 1.8,
    "prev": "24,430",
@@ -108,6 +99,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-fe-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "ريدمي نوت 17 برو 256 جيجا",
+   "pct": 1.6,
+   "prev": "24,399",
+   "cur": "23,999",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-17-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "انفنكس هوت 60 برو 256 جيجا",

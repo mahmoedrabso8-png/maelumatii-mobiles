@@ -590,6 +590,7 @@ for(const d of list){
 // tagged Amazon and noon links, and the prices we recorded before, each with its own date and labelled as
 // recorded. It never shows a number as a current price, and it is not in `list`, so no cheapest claim
 // anywhere on the site can pick it up.
+const NOINDEX_NOW=new Set();
 for(const d of NO_PRICE){
   d.url=devSlug(d); const b=brandOf(d); const nm=devName(d);
   const NS=NSP[d.model.key]; const RR=rayaRows(d.model.key); const FULL=RR.length?RR.concat(specRows(NS).filter(r=>SUPP.includes(r[0]))):specRows(NS); if(RR.length&&NS){NS.sources=NS.sources.filter(x=>!/rayashop/.test(x.url)); NS.sources.unshift({url:RS[d.model.key].source,name:'راية شوب'});} const NSX=NS||(RR.length?{sources:[{url:RS[d.model.key].source,name:'راية شوب'}]}:null);
@@ -666,7 +667,49 @@ for(const d of NO_PRICE){
   // linked from outside and because it turns back into a price page by itself the moment a store lists the
   // phone again, but it is noindex,follow and it is not in the sitemap: a page that exists only to be found
   // and then has no price to show is the thin result Google already refuses (owner decision, 19 Dec 2026).
+  NOINDEX_NOW.add(decodeURIComponent(d.url).replace(/^\/|\/$/g,''));
   write(d.url,layout({title:`سعر ${nm.replace(/ايفون/g,'آيفون')} — المواصفات والأسعار المسجلة | ${SITE}`,desc:`سعر ${nm} عندنا مسجل بتاريخه ومش محدّث دلوقتي. المواصفات وروابط المتاجر.`,canonical:urlOf(d.url),body:skipPriceNotes(body),ld,js:XCCJS,noindex:true,gulf:false}));
+}
+// ---------- the sweep keeps its own record ----------
+// data/retired-pages.json used to be maintained by hand next to a build that noindexed pages automatically,
+// and it drifted 47 pages behind in a day (20 Dec 2026): the file said 58 while the site had 105 pages
+// noindexed for want of a price. A record kept by hand beside an automated action always drifts, so the same
+// step that applies the noindex now writes the entry, and the step that gives a page its price back removes it.
+// The file is therefore exactly the set of pages this build noindexed for no price, plus any entry written by
+// hand for a page retired for another reason (a deleted page, a page replaced), which is left untouched.
+{
+  const AUTO=/^no price today/;
+  const prevBy=new Map();
+  try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))){ const s0=typeof x==='string'?x:(x&&x.slug); if(s0) prevBy.set(String(s0).replace(/^\/|\/$/g,''),x); } }catch{}
+  const today=new Date();
+  const dEn=today.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Cairo'});
+  const atISO=today.toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  const out=[];
+  for(const slug of [...NOINDEX_NOW].sort()){
+    const old=prevBy.get(slug); const o=(old&&typeof old==='object')?old:null;
+    const e={slug, reason:(o&&AUTO.test(o.reason||''))?o.reason:`no price today: noindexed ${dEn}, page stays live`};
+    // An impression count we once measured stays with the page; one we never measured is left out rather
+    // than written as a zero that would read like a measurement.
+    if(o&&typeof o.impr==='number') e.impr=o.impr;
+    if(o&&typeof o.clicks==='number') e.clicks=o.clicks;
+    e.at=(o&&o.at)?o.at:atISO;
+    out.push(e);
+  }
+  for(const [slug,x] of prevBy){
+    if(NOINDEX_NOW.has(slug)) continue;
+    const o=(typeof x==='object'&&x)?x:{slug,reason:'retired',at:atISO};
+    if(AUTO.test(o.reason||'')) continue;   // the page has a price again: the entry goes with the noindex
+    out.push(o);                             // written by hand for another reason: leave it alone
+  }
+  out.sort((a,b)=>String(a.slug).localeCompare(String(b.slug)));
+  // Same shape the file already had: one entry per brace group, one field per line, no indent. Written out
+  // field by field rather than through JSON.stringify so a diff shows the entries that changed and nothing else.
+  const fmtEntry=e=>'{\n'+Object.keys(e).map(k=>`"${k}": ${JSON.stringify(e[k])}`).join(',\n')+'\n}';
+  const next='[\n'+out.map(fmtEntry).join(',\n')+'\n]\n';
+  let same=false; try{ same=fs.readFileSync('data/retired-pages.json','utf8')===next; }catch{}
+  if(!same) fs.writeFileSync('data/retired-pages.json',next);
+  RETIRED.clear(); for(const e of out) RETIRED.add(String(e.slug).replace(/^\/|\/$/g,''));
+  console.log('retired-pages.json: '+out.length+' entries, '+NOINDEX_NOW.size+' noindexed for no price this build');
 }
 const STAT={}; for(const o of [...devices.values()].flatMap(d=>d.offers)){ const k=o.storeId+'_'+o.country; const e=STAT[k]=STAT[k]||{store:o.store,c:o.country,last:'',n:0}; if(o.fetchedAt>e.last) e.last=o.fetchedAt; e.n++; }
 const statRows=Object.values(STAT).map(e=>`<tr><td>${esc(e.store)}</td><td>${CUR[e.c].name}</td><td>${new Date(e.last).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})}</td><td>${e.n}</td><td>${e.store==='أمازون'?'محفوظ':'بيتحدث'}</td></tr>`).join('');

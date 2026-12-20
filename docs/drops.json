@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20T12:58:46.394Z",
+ "updatedAt": "2026-12-20T17:44:45.147Z",
  "drops": [
   {
    "name": "ريدمي نوت 17 برو ماكس 256 جيجا",
@@ -29,15 +29,6 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s25-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "انفنكس سمارت 20 128 جيجا",
-   "pct": 5.7,
-   "prev": "8,799",
-   "cur": "8,299",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D8%B3%D9%85%D8%A7%D8%B1%D8%AA-20-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
    "name": "انفنكس جي تي 30 برو 512 جيجا",
    "pct": 5.1,
    "prev": "24,435",
@@ -45,6 +36,24 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D8%AC%D9%8A-%D8%AA%D9%8A-30-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "انفنكس سمارت 20 128 جيجا",
+   "pct": 3.4,
+   "prev": "8,799",
+   "cur": "8,499",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D8%B3%D9%85%D8%A7%D8%B1%D8%AA-20-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "انفنكس هوت 70 128 جيجا",
+   "pct": 3,
+   "prev": "9,999",
+   "cur": "9,700",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-70-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "انفنكس هوت 70 256 جيجا",
@@ -74,13 +83,13 @@
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%86%D9%88%D8%AA-edge-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "انفنكس هوت 70 128 جيجا",
+   "name": "سامسونج A56 256 جيجا",
    "pct": 2,
-   "prev": "9,999",
-   "cur": "9,799",
+   "prev": "25,499",
+   "cur": "25,000",
    "sym": "ج.م",
    "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-70-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a56-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "انفنكس نوت 60 برو 256 جيجا",
@@ -108,6 +117,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-60-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "هونر X9D 256 جيجا",
+   "pct": 1.3,
+   "prev": "23,350",
+   "cur": "23,050",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x9d-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "ريدمي 15 256 جيجا",

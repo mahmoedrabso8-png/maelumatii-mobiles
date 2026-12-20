@@ -1339,7 +1339,24 @@ const GONE_2B=[
   ['/سعر-هونر-magic-8-برو-512-جيجا/', brandSlug(BRANDS.honor)],
   ['/الفرق-بين-فيفو-v80-و-فيفو-x300-الترا/', brandSlug(BRANDS.vivo)],
 ];
-const GONE_RULES=GONE_2B.map(([from,to])=>`${encodeURI(from)} ${encodeURI(to)} 301`).join('\n');
+// A redirect for a page this build just wrote is a lie to a crawler: the sitemap advertises the URL and the
+// host answers 301 to somewhere else (20 Dec 2026: three Samsung Z Fold 8 pages came back and the hand-kept
+// list kept redirecting them). The list is filtered by what the build actually wrote, so it cannot happen
+// again with a different slug, and the build refuses to publish a sitemap that redirects.
+const goneSlug=x=>decodeURIComponent(x).replace(/^\/|\/$/g,'');
+const GONE_KEPT=GONE_2B.filter(([from])=>!WRITTEN.has(goneSlug(from)));
+const GONE_DROPPED=GONE_2B.filter(([from])=>WRITTEN.has(goneSlug(from)));
+if(GONE_DROPPED.length) console.log('redirects dropped for pages this build generated: '+GONE_DROPPED.map(([f])=>goneSlug(f)).join(' · '));
+{ const src=new Set(GONE_KEPT.map(([from])=>goneSlug(from)));
+  const bad=urls.filter(x=>src.has(goneSlug(x.u))).map(x=>x.u);
+  const missing=urls.filter(x=>!WRITTEN.has(goneSlug(x.u))).map(x=>x.u);
+  if(bad.length||missing.length){
+    console.error('\nBuild refused: the sitemap does not describe the built site.');
+    if(bad.length){ console.error('  '+bad.length+' URL(s) listed in the sitemap are also redirect sources:'); for(const u of bad) console.error('    '+u); }
+    if(missing.length){ console.error('  '+missing.length+' URL(s) listed in the sitemap have no page in this build:'); for(const u of missing) console.error('    '+u); }
+    process.exit(1);
+  } }
+const GONE_RULES=GONE_KEPT.map(([from,to])=>`${encodeURI(from)} ${encodeURI(to)} 301`).join('\n');
 fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n${GONE_RULES}\n`);
 fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>MaelumatiiBot</title><body style="font-family:sans-serif;max-width:600px;margin:40px auto"><h1>MaelumatiiBot</h1><p>زاحف أسعار موبايلات بيقرأ صفحات المنتجات العامة بس، بيحترم robots.txt وبيسيب فاصل 3 ثواني على الأقل بين الطلبات لكل موقع، وبيتشغل كام مرة في اليوم بالكتير.</p></body></html>`);
 const summary={devices:list.length,noPriceDevices:NO_PRICE.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};

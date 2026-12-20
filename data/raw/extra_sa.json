@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-20T04:39:18.905Z",
+ "fetchedAt": "2026-12-20T11:12:08.688Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -552,37 +552,11 @@
    "storeId": "extra",
    "country": "sa",
    "currency": "SAR",
-   "title": "جوال آبل آيفون 17 برو 512 جيجابايت: شاشة 6.3 بوصة بتقنية ProMotion حتى 120 هرتز، شريحة A19 Pro، عمر بطارية متطور، نظام كاميرا Pro Fusion مع كاميرا أمامية Center Stage؛ فضي",
-   "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 512GB, Silver",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-512gb-silver/p/100460360",
-   "price": 6199,
-   "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
    "title": "جوال آيفون 17 برو ماكس 256 جيجا من آبل: شاشة 6.9 بوصة بتقنية بروموشن وشريحة A19 برو وعمر بطارية استثنائي ونظام كاميرا بروفيوجن وكاميرا أمامية بخاصية سنتر ستيج، فضي",
    "storeTitle": "Apple iPhone 17 Pro Max, 5G, 6.9 inch 256GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-silver/p/100462501",
-   "price": 4999,
+   "price": 5099,
    "oldPrice": 5699,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
-   "title": "آبل آيفون 17e 256 جيجابايت: شاشة سوبر ريتينا اكس دي ار 6.1 بوصة، شريحة A19، بطارية تدوم طوال اليوم، كاميرا فيوجن بدقة 48 ميجابكسل؛ لون أبيض",
-   "storeTitle": "Apple iPhone 17E , 5G , 6.1 , 256GB , Soft Pink",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17e-5g-6-1-256gb-soft-pink/p/100462512",
-   "price": 2799,
-   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },

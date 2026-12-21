@@ -250,6 +250,11 @@
 "at": "2026-12-20"
 },
 {
+"slug": "سعر-تيكنو-كامون-40-256-جيجا",
+"reason": "no price today: noindexed 21 Dec 2026, page stays live",
+"at": "2026-12-21"
+},
+{
 "slug": "سعر-تيكنو-كامون-50-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -315,11 +320,6 @@
 "slug": "سعر-ريدمي-نوت-13-برو-بلس-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
-},
-{
-"slug": "سعر-ريدمي-نوت-14-برو-512-جيجا",
-"reason": "no price today: noindexed 21 Dec 2026, page stays live",
-"at": "2026-12-21"
 },
 {
 "slug": "سعر-ريدمي-نوت-14-برو-بلس-512-جيجا",
@@ -470,6 +470,11 @@
 "slug": "سعر-سامسونج-s25-fe-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-سامسونج-s25-الترا-512-جيجا",
+"reason": "no price today: noindexed 21 Dec 2026, page stays live",
+"at": "2026-12-21"
 },
 {
 "slug": "سعر-سامسونج-s25-بلس-256-جيجا",

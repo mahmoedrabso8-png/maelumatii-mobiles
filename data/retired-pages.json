@@ -233,6 +233,11 @@
 "at": "2026-12-20"
 },
 {
+"slug": "سعر-بوكو-x8-برو-512-جيجا",
+"reason": "no price today: noindexed 21 Dec 2026, page stays live",
+"at": "2026-12-21"
+},
+{
 "slug": "سعر-بوكو-x8-برو-ماكس-256-جيجا",
 "reason": "no price today: noindexed 19 Dec 2026, page stays live; had 1 impressions in Search Console 20 Nov-17 Dec",
 "impr": 1,
@@ -312,6 +317,11 @@
 "at": "2026-12-20"
 },
 {
+"slug": "سعر-ريدمي-نوت-14-برو-512-جيجا",
+"reason": "no price today: noindexed 21 Dec 2026, page stays live",
+"at": "2026-12-21"
+},
+{
 "slug": "سعر-ريدمي-نوت-14-برو-بلس-512-جيجا",
 "reason": "no price today: noindexed 19 Dec 2026, page stays live; had 1 impressions in Search Console 20 Nov-17 Dec",
 "impr": 1,
@@ -377,11 +387,6 @@
 "impr": 3,
 "clicks": 0,
 "at": "2026-12-19"
-},
-{
-"slug": "سعر-سامسونج-a26-128-جيجا",
-"reason": "no price today: noindexed 21 Dec 2026, page stays live",
-"at": "2026-12-21"
 },
 {
 "slug": "سعر-سامسونج-a56-128-جيجا",
@@ -487,11 +492,6 @@
 "slug": "سعر-سامسونج-زد-فولد-7-512-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
-},
-{
-"slug": "سعر-سامسونج-زد-فولد-8-512-جيجا",
-"reason": "no price today: noindexed 21 Dec 2026, page stays live",
-"at": "2026-12-21"
 },
 {
 "slug": "سعر-سامسونج-زد-فولد-8-الترا-512-جيجا",

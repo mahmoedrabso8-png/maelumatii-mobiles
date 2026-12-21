@@ -6,17 +6,17 @@
  "skippedOffers": 145,
  "offers": 548,
  "byCountry": {
-  "eg": 289,
+  "eg": 288,
   "sa": 94,
-  "ae": 20
+  "ae": 21
  },
  "byStore": {
   "jumia_eg": 228,
   "extra_sa": 56,
   "samsung_sa": 7,
   "almanea_sa": 31,
-  "raya_eg": 61,
+  "raya_eg": 60,
   "apple_ae": 16,
-  "samsung_ae": 4
+  "samsung_ae": 5
  }
 }

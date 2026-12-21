@@ -1,15 +1,6 @@
 {
- "updatedAt": "2026-12-21T20:23:53.149Z",
+ "updatedAt": "2026-12-21T21:21:57.546Z",
  "drops": [
-  {
-   "name": "فيفو Y31D 256 جيجا",
-   "pct": 15.3,
-   "prev": "16,525",
-   "cur": "13,999",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%81%D9%8A%D9%81%D9%88-y31d-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
   {
    "name": "سامسونج A27 128 جيجا",
    "pct": 11.5,
@@ -180,6 +171,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D9%84%D9%85%D9%8A-15-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو رينو 16f 256 جيجا",
+   "pct": 1.5,
+   "prev": "29,222",
+   "cur": "28,776",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-16f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-21T07:18:48.901Z",
+ "fetchedAt": "2026-12-21T13:53:50.792Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -531,6 +531,19 @@
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-512gb-mist-blue/p/100460148",
    "price": 4999,
    "oldPrice": 5299,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "آبل آيفون إير 256 جيجابايت: أنحف آيفون على الإطلاق، شاشة 6.5 بوصة مع بروموشن حتى 120 هرتز، شريحة A19 برو قوية، كاميرا أمامية سنتر ستيج، عمر بطارية يدوم طوال اليوم؛ ذهبي فاتح",
+   "storeTitle": "Apple iPhone Air,  5G, 6.5 inch 256GB, Space Black",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
+   "price": 3799,
+   "oldPrice": 4699,
    "image": null,
    "readField": "json-ld offers.price"
   },

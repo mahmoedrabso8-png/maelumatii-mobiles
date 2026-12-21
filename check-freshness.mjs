@@ -15,7 +15,10 @@
 //        line in the summary: it is coverage silently shrinking.
 // GREEN  every published source is inside the window.
 //
-// It runs after the deploy on purpose: a red run never blocks prices that did land.
+// It runs after the deploy on purpose: a red run never blocks prices that did land. Scheduled and
+// manual runs run it unconditionally; a push run runs it only when the push itself changed this file
+// (refresh.yml, "Exercise the freshness alarm"), so a change to the alarm is exercised by the run
+// that carries it rather than by whichever refresh happens to fire next.
 import fs from 'fs';
 
 const FRESH_H = 36;

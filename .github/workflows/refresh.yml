@@ -9,7 +9,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','data/amazon-products.json','data/video-episodes.json','collect-amazon-products.mjs','collect-amazon-dp.mjs','build.mjs','lib/**','gate.mjs','.github/workflows/**']
+    # Every script this workflow executes belongs here, so a change to one runs the pipeline that uses it.
+    # The alarm and the collectors were missing until 21 Dec 2026: a change to check-freshness.mjs
+    # pushed nothing, and the new script only ran whenever the next refresh happened to fire.
+    paths: ['data/raw/amazon_*.json','data/raw/aae*.json','data/raw/asa*.json','data/raw/aeg*.json','data/amazon-products.json','data/video-episodes.json','collect.mjs','collect-almanea.mjs','collect-apple-ae.mjs','collect-samsung.mjs','collect-extra.mjs','collect-amazon-products.mjs','collect-amazon-dp.mjs','paapi.mjs','build.mjs','lib/**','gate.mjs','check-freshness.mjs','scripts/stale-check.mjs','scripts/indexnow.mjs','.github/workflows/**']
 permissions:
   contents: write
 concurrency:
@@ -101,6 +104,16 @@ jobs:
         # a store we can read. Deliberately last and after the deploy: a red run never blocks prices
         # that did land. Scheduled and manual runs (a push run does not collect).
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: node check-freshness.mjs
+      - name: Exercise the freshness alarm (push runs that change it)
+        # A change to the checker has to run the checker. Alarms stay off push runs for the reason
+        # above - a red push run emails the owner for a deploy that landed fine - so this one runs
+        # only when the pushed commits name check-freshness.mjs. Narrow on purpose: a bot data commit
+        # never reaches it, and a real change to the alarm is exercised against the data already in
+        # the tree before the next scheduled refresh. The test is the whole commit payload rather than
+        # the file lists, because a filter that parses wrong takes the entire workflow down with it,
+        # and a false positive here costs one read-only run.
+        if: always() && github.event_name == 'push' && contains(toJSON(github.event.commits), 'check-freshness.mjs')
         run: node check-freshness.mjs
       - name: Notify IndexNow
         # always(): the alarms below can fail the run after the deploy, and a red alarm must not

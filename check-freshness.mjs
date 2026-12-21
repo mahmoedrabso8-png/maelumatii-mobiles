@@ -69,6 +69,36 @@ summary.push('');
 
 const writeSummary = () => { if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n'); };
 
+// A pass that matches nothing writes no price file, so the store goes on looking merely slow: the old
+// file stays in place, this alarm reports an age, and the guard keeps dispatching without anyone being
+// told the collector has stopped finding anything (21 Dec 2026: Almanea matched 31 of its 187 targets,
+// and a pass that matched none would have looked identical to a store that is merely a few hours old).
+// A status file newer than the price file, with zero offers in it, is that failure, and it says so.
+const ZERO_WATCH = [
+  { status: 'data/almanea-status.json', raw: 'data/raw/almanea_sa.json', store: 'Almanea', field: 'matched' },
+  { status: 'data/extra-status.json', raw: 'data/raw/extra_sa.json', store: 'eXtra', field: 'offers' },
+  { status: 'data/apple-status.json', raw: 'data/raw/apple_ae.json', store: 'Apple UAE', field: 'offers' },
+];
+const zeroPasses = [];
+for (const w of ZERO_WATCH) {
+  let st;
+  try { st = JSON.parse(fs.readFileSync(w.status, 'utf8')); } catch { continue; }
+  let rawAt = 0;
+  try { rawAt = Date.parse(JSON.parse(fs.readFileSync(w.raw, 'utf8')).fetchedAt) || 0; } catch { /* no file at all */ }
+  const at = Date.parse(st.at) || 0;
+  const n = Number(st[w.field] ?? st.offers ?? 0);
+  if (at && at > rawAt && n === 0) zeroPasses.push({ ...w, at });
+}
+
+if (zeroPasses.length) {
+  const first = zeroPasses[0];
+  const msg = zeroPasses.map(z => `${z.store} ran a pass at ${new Date(z.at).toISOString().slice(0, 16).replace('T', ' ')} UTC and matched zero offers; it wrote no price file, so the store now looks merely stale and the freshness guard will keep dispatching for it`).join('; ');
+  console.log(`::error title=${first.store} matched zero offers::${msg}`);
+  summary.push(`**FAIL: ${first.store} matched zero offers.** ${msg}`);
+  writeSummary();
+  process.exit(1);
+}
+
 // A store that returned nothing cannot show a stale price, so it is not red - but it is not healthy
 // either, and it must not disappear into a green run without a line.
 const empty = rows.filter(r => r.offers === 0);

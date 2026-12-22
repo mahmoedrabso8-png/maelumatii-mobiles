@@ -1,5 +1,10 @@
 [
 {
+"slug": "سعر-انفنكس-هوت-60i-128-جيجا",
+"reason": "no price today: noindexed 22 Dec 2026, page stays live",
+"at": "2026-12-22"
+},
+{
 "slug": "سعر-اوبو-a3-128-جيجا",
 "reason": "no price today: noindexed 19 Dec 2026, page stays live; had 1 impressions in Search Console 20 Nov-17 Dec",
 "impr": 1,
@@ -334,11 +339,6 @@
 "at": "2026-12-20"
 },
 {
-"slug": "سعر-ريلمي-14-256-جيجا",
-"reason": "no price today: noindexed 20 Dec 2026, page stays live",
-"at": "2026-12-20"
-},
-{
 "slug": "سعر-ريلمي-14-برو-512-جيجا",
 "reason": "no price today: noindexed 19 Dec 2026, page stays live; had 2 impressions in Search Console 20 Nov-17 Dec",
 "impr": 2,
@@ -555,6 +555,16 @@
 "slug": "سعر-فيفو-x300-برو-512-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-فيفو-y21d-128-جيجا",
+"reason": "no price today: noindexed 22 Dec 2026, page stays live",
+"at": "2026-12-22"
+},
+{
+"slug": "سعر-فيفو-y31-256-جيجا",
+"reason": "no price today: noindexed 22 Dec 2026, page stays live",
+"at": "2026-12-22"
 },
 {
 "slug": "سعر-هونر-400-لايت-256-جيجا",

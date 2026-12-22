@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-22T11:00:16.382Z",
+ "fetchedAt": "2026-12-22T19:47:55.815Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -62,6 +62,19 @@
    "storeTitle": "Samsung Galaxy Z Flip 4, 5G, 256GB, Graphite",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-flip-4-5g-256gb-graphite/p/100316207",
    "price": 3999,
+   "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "iPhone 14 128GB",
+   "storeTitle": "Apple iPhone 14, 5G, 128GB, Purple",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-14-5g-128gb-purple/p/100315672",
+   "price": 3399,
    "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
@@ -529,7 +542,7 @@
    "title": "iPhone 17 512GB",
    "storeTitle": "Apple iPhone 17, 5G, 6.3 inch 512GB, Mist Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-512gb-mist-blue/p/100460148",
-   "price": 4999,
+   "price": 4899,
    "oldPrice": 5299,
    "image": null,
    "readField": "json-ld offers.price"
@@ -555,7 +568,7 @@
    "title": "جوال آبل آيفون 17 برو 256 GB: شاشة 6.3 بوصة مع برو موشن حتى 120 هرتز، شريحة A19 برو، عمر بطارية متطور، نظام كاميرا برو فيوجن مع كاميرا أمامية مركزية؛ أزرق داكن",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 256GB, Deep Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-   "price": 4499,
+   "price": 4699,
    "oldPrice": 5199,
    "image": null,
    "readField": "json-ld offers.price"
@@ -669,19 +682,6 @@
    "storeId": "extra",
    "country": "sa",
    "currency": "SAR",
-   "title": "جوال آيفون 18 برو ماكس بسعة 512 جيجابايت من آبل - أسود",
-   "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 512GB, Silver",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-512gb-silver/p/100528789",
-   "price": 7099,
-   "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
    "title": "جوال ابل ايفون 18 برو ماكس سعة 2 تيرابايت - لون بوردو",
    "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 2TB, Black",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-2tb-black/p/100528815",
@@ -698,8 +698,8 @@
    "title": "جوال ريدمي نوت 17 برو ماكس شبكة الجيل الخامس 5G ثنائي شرائح الاتصال بذاكرة رام 12 جيجابايت وذاكرة تخزين 256 جيجابايت بلون كلاود بلش - إصدار عالمي",
    "storeTitle": "XIAOMI, REDMI, Note 17 Pro Max, 5G, 12G RAM,  256G ,Cloud Blush",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/xiaomi-redmi-note-17-pro-max-5g-12g-ram-256g-cloud-blush/p/100534062",
-   "price": 1999,
-   "oldPrice": null,
+   "price": 1899,
+   "oldPrice": 1999,
    "image": null,
    "readField": "json-ld offers.price"
   },

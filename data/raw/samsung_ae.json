@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-23T01:52:04.118Z",
+ "fetchedAt": "2026-12-23T11:02:55.695Z",
  "offers": [
   {
    "store": "سامسونج",
@@ -19,13 +19,13 @@
    "storeId": "samsung",
    "country": "ae",
    "currency": "AED",
-   "title": "سامسونج هاتف ذكي جالكسي A57 5G بنظام تشغيل اندرويد 6 اكس ترقيات نظام التشغيل، شاشة كبيرة، كاميرا 50 ميجابكسل، عمر بطارية طويل، ازرق ثلجي رائع، ذاكرة RAM 12GB + تخزين 256GB - اصدار عالمي",
-   "storeTitle": "Galaxy A57 5G",
-   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a57-5g-awesome-gray-256gb-sm-a576bzavmea/",
-   "price": 2619,
+   "title": "هاتف ذكي جالكسي A37 بشبكة 5G ونظام اندرويد من سامسونج، سعة تخزين 256GB، ذاكرة رام 8GB، بنفسجي (اوسم لافندر)، 6 تحديثات لنظام التشغيل، شاشة كبيرة، كاميرا 50MP، عمر بطارية طويل (إصدار الإمارات)",
+   "storeTitle": "Galaxy A37 5G",
+   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a37-5g-awesome-white-256gb-sm-a376bzwvmea/",
+   "price": 2079,
    "oldPrice": null,
    "priceValidTo": null,
-   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a576bzavmea/gallery/ae-galaxy-a57-5g-sm-a576-sm-a576bzavmea-thumb-551655456"
+   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a376bzwvmea/gallery/ae-galaxy-a37-5g-sm-a376-sm-a376bzwvmea-thumb-551655070"
   },
   {
    "store": "سامسونج",
@@ -39,6 +39,19 @@
    "oldPrice": null,
    "priceValidTo": null,
    "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-s741blgvmea/gallery/ae-galaxy-s26-fe-sm-s741-sm-s741blgvmea-thumb-554381103"
+  },
+  {
+   "store": "سامسونج",
+   "storeId": "samsung",
+   "country": "ae",
+   "currency": "AED",
+   "title": "جوال جالكسي A57 5G أندرويد بـ 6 ترقيات للنظام وشاشة كبيرة وكاميرا 50 ميجابكسل وبطارية تدوم طويلا و512 جيجابايت و12 جيجابايت رام من سامسونج، لون أزرق (Awesome Icyblue (إصدار الإمارات)",
+   "storeTitle": "Galaxy A57 5G",
+   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a57-5g-awesome-lilac-512gb-sm-a576bzvwmea/",
+   "price": 3199,
+   "oldPrice": null,
+   "priceValidTo": null,
+   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a576bzvwmea/gallery/ae-galaxy-a57-5g-sm-a576-sm-a576bzvwmea-thumb-551655552"
   }
  ]
 }

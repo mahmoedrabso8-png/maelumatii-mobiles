@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-23T01:54:51.353Z",
+ "fetchedAt": "2026-12-23T11:07:17.106Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -490,8 +490,8 @@
    "title": "سامسونج جالاكسي A36 5G ثنائي الشريحة أسود رائع 6 جيجابايت رام 128 جيجابايت - نسخة الشرق الأوسط",
    "storeTitle": "Samsung Galaxy A36, 5G, 128GB, 8GB RAM, Awesome Lime",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a36-5g-128gb-8gb-ram-awesome-lime/p/100396736",
-   "price": 1249,
-   "oldPrice": null,
+   "price": 1149,
+   "oldPrice": 1249,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -503,8 +503,8 @@
    "title": "جوال جالكسي A36 بشبكة الجيل الخامس 5G، اندرويد بذاكرة تخزين 256 جيجابايت ورام 8 جيجابايت و6 تحديثات لنظام التشغيل مع شاشة كبيرة، ومعالج ثماني النواة - لون أسود (Awesome Black) (السعودية)",
    "storeTitle": "Samsung Galaxy A36, 5G, 256GB, 8GB RAM, Awesome Lime",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a36-5g-256gb-8gb-ram-awesome-lime/p/100396741",
-   "price": 1399,
-   "oldPrice": null,
+   "price": 1299,
+   "oldPrice": 1399,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -594,8 +594,8 @@
    "title": "جوال سامسونج جالكسي A17 شبكة الجيل الخامس 5G يعمل بنظام اندرويد، سعة تخزين 128 جيجابايت ذاكرة رام سعة 4 جيجابايت، 6 تحديثات لنظام التشغيل شاشة كبيرة، كاميرا بمثبت بصري بدقة 50 ميجابكسل أزرق (إصدار",
    "storeTitle": "Samsung Galaxy A17, 4G, 128GB, 4GB RAM, Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a17-4g-128gb-4gb-ram-blue/p/100473914",
-   "price": 789,
-   "oldPrice": null,
+   "price": 699,
+   "oldPrice": 789,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -607,8 +607,8 @@
    "title": "سامسونج جوال جالكسي زد فولد 8 جرافيت، 256 جيجا، شكل جديد تمامًا، معالج مخصص، بطارية 4800mAh، ذاكرة رام 12 جيجا، كاميرا مزدوجة 50 ميجابكسل، ناو نادج - اصدار عالمي",
    "storeTitle": "SAMSUNG Galaxy Z Fold 8, 5G, 256GB, Cream",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-fold-8-5g-256gb-cream/p/100524320",
-   "price": 7399,
-   "oldPrice": null,
+   "price": 6999,
+   "oldPrice": 7399,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -620,8 +620,8 @@
    "title": "سامسونج جوال جالكسي زد فولد 8 الترا اصدار قياسي ثنائي شرائح الاتصال بذاكرة روم 256GB وذاكرة RAM 12GB (جي اس ام فقط | بدون سي دي ام ايه) هاتف ذكي 5G مفتوح من المصنع (جرافيت) - اصدار عالمي",
    "storeTitle": "SAMSUNG Galaxy Z Fold 8 Ultra, 5G, 256GB, Graphite",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-fold-8-ultra-5g-256gb-graphite/p/100524326",
-   "price": 8199,
-   "oldPrice": null,
+   "price": 7799,
+   "oldPrice": 8199,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -633,8 +633,8 @@
    "title": "جوال جالكسي زد فليب 8 256GB، سيلفي بدون استخدام اليدين، موجز الآن، مساعد الصور، نافذة فليكس قابلة للتخصيص، بطارية 4300mAh، رام 12GB، كفالة سنة، نسخة السعودية، حصري، أبيض (Cream)",
    "storeTitle": "SAMSUNG Galaxy Z Flip 8, 5G, 256GB, Pink",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-z-flip-8-5g-256gb-pink/p/100524344",
-   "price": 4799,
-   "oldPrice": null,
+   "price": 4399,
+   "oldPrice": 4799,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -673,6 +673,19 @@
    "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 256GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-256gb-silver/p/100528785",
    "price": 6099,
+   "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال آيفون 18 برو ماكس بسعة 512 جيجابايت من آبل - أسود",
+   "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 512GB, Silver",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-512gb-silver/p/100528789",
+   "price": 7099,
    "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"

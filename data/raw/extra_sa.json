@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-25T02:00:48.261Z",
+ "fetchedAt": "2026-12-25T11:18:15.659Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -180,19 +180,6 @@
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/honor-90-lite-5g-256gb-titanium-silver/p/100344400",
    "price": 949,
    "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
-   "title": "جوال ابل ايفون 15 (128 جيجابايت) - ازرق",
-   "storeTitle": "Apple iPhone 15, 5G, 6.1 inch, 128GB, Black",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-15-5g-6-1-inch-128gb-black/p/100345642",
-   "price": 3279,
-   "oldPrice": 3799,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -386,8 +373,8 @@
    "title": "جوال ابل ايفون 16 (128 جيجابايت)، زهري",
    "storeTitle": "Apple iPhone 16, 5G, 6.1 inch ,128GB, White",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-128gb-white/p/100373235",
-   "price": 3749,
-   "oldPrice": 3799,
+   "price": 3799,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -555,8 +542,8 @@
    "title": "آبل آيفون إير 256 جيجابايت: أنحف آيفون على الإطلاق، شاشة 6.5 بوصة مع بروموشن حتى 120 هرتز، شريحة A19 برو قوية، كاميرا أمامية سنتر ستيج، عمر بطارية يدوم طوال اليوم؛ ذهبي فاتح",
    "storeTitle": "Apple iPhone Air,  5G, 6.5 inch 256GB, Space Black",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
-   "price": 3799,
-   "oldPrice": 4699,
+   "price": 4699,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -568,7 +555,7 @@
    "title": "جوال آبل آيفون 17 برو 256 GB: شاشة 6.3 بوصة مع برو موشن حتى 120 هرتز، شريحة A19 برو، عمر بطارية متطور، نظام كاميرا برو فيوجن مع كاميرا أمامية مركزية؛ أزرق داكن",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 256GB, Deep Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-   "price": 4499,
+   "price": 4699,
    "oldPrice": 5199,
    "image": null,
    "readField": "json-ld offers.price"

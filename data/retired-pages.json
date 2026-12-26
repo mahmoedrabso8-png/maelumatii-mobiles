@@ -1,5 +1,15 @@
 [
 {
+"slug": "سعر-انفنكس-سمارت-9-128-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
+"slug": "سعر-انفنكس-هوت-60-برو-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-انفنكس-هوت-60i-128-جيجا",
 "reason": "no price today: noindexed 22 Dec 2026, page stays live",
 "at": "2026-12-22"
@@ -19,6 +29,11 @@
 "at": "2026-12-19"
 },
 {
+"slug": "سعر-اوبو-a3x-128-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-اوبو-a6t-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -29,6 +44,11 @@
 "impr": 1,
 "clicks": 0,
 "at": "2026-12-19"
+},
+{
+"slug": "سعر-اوبو-find-x10-pro-max-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-اوبو-رينو-10-256-جيجا",
@@ -76,6 +96,16 @@
 "slug": "سعر-اوبو-رينو-14-f-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-اوبو-رينو-15-برو-512-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
+"slug": "سعر-اوبو-رينو-16-برو-512-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-اوبو-رينو-7-128-جيجا",
@@ -243,9 +273,19 @@
 "at": "2026-12-19"
 },
 {
+"slug": "سعر-تيكنو-سبارك-40-برو-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-تيكنو-سبارك-go2-128-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-تيكنو-كامون-40-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-تيكنو-كامون-50-256-جيجا",
@@ -300,6 +340,11 @@
 "at": "2026-12-19"
 },
 {
+"slug": "سعر-ريدمي-15-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-ريدمي-a1-32-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -313,6 +358,11 @@
 "slug": "سعر-ريدمي-نوت-13-برو-بلس-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-ريدمي-نوت-14-برو-بلس-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-ريدمي-نوت-14-برو-بلس-512-جيجا",
@@ -335,6 +385,11 @@
 "slug": "سعر-ريلمي-12-512-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-ريلمي-14-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-ريلمي-14-برو-512-جيجا",
@@ -400,6 +455,16 @@
 "slug": "سعر-سامسونج-m17-128-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-سامسونج-m55-128-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
+"slug": "سعر-سامسونج-m55-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-سامسونج-m56-128-جيجا",
@@ -497,14 +562,14 @@
 "at": "2026-12-20"
 },
 {
-"slug": "سعر-سامسونج-زد-فولد-8-512-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
-},
-{
 "slug": "سعر-سامسونج-زد-فولد-8-الترا-512-جيجا",
 "reason": "no price today: noindexed 21 Dec 2026, page stays live",
 "at": "2026-12-21"
+},
+{
+"slug": "سعر-شاومي-14c-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-شاومي-15t-256-جيجا",
@@ -520,6 +585,11 @@
 "slug": "سعر-شاومي-17-الترا-512-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-فيفو-v25e-128-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-فيفو-v40-512-جيجا",
@@ -539,6 +609,16 @@
 "slug": "سعر-فيفو-v60-لايت-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
+},
+{
+"slug": "سعر-فيفو-v80-fe-128-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
+"slug": "سعر-فيفو-v80-fe-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-فيفو-x200-fe-512-جيجا",
@@ -570,7 +650,17 @@
 "at": "2026-12-22"
 },
 {
+"slug": "سعر-فيفو-y31-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-هواوي-نوفا-14i-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
+"slug": "سعر-هواوي-نوفا-16s-256-جيجا",
 "reason": "no price today: noindexed 26 Dec 2026, page stays live",
 "at": "2026-12-26"
 },
@@ -590,6 +680,11 @@
 "slug": "سعر-هونر-x8d-256-جيجا",
 "reason": "no price today: noindexed 23 Dec 2026, page stays live",
 "at": "2026-12-23"
+},
+{
+"slug": "سعر-هونر-x8d-512-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-ون-بلس-12-512-جيجا",

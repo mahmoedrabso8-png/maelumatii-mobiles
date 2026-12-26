@@ -1,4 +1,14 @@
 {
- "updatedAt": "2026-12-26T01:57:33.704Z",
- "drops": []
+ "updatedAt": "2026-12-26T09:30:13.173Z",
+ "drops": [
+  {
+   "name": "سامسونج S26 FE 512 جيجا",
+   "pct": 1.7,
+   "prev": "45,788",
+   "cur": "45,000",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-fe-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  }
+ ]
 }

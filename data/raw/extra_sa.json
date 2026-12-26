@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-26T09:30:13.173Z",
+ "fetchedAt": "2026-12-26T15:51:24.664Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -555,8 +555,8 @@
    "title": "جوال آيفون 17 برو ماكس 256 جيجا من آبل: شاشة 6.9 بوصة بتقنية بروموشن وشريحة A19 برو وعمر بطارية استثنائي ونظام كاميرا بروفيوجن وكاميرا أمامية بخاصية سنتر ستيج، فضي",
    "storeTitle": "Apple iPhone 17 Pro Max, 5G, 6.9 inch 256GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-silver/p/100462501",
-   "price": 5048,
-   "oldPrice": 5699,
+   "price": 4929,
+   "oldPrice": 5299,
    "image": null,
    "readField": "json-ld offers.price"
   },

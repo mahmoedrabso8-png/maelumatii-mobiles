@@ -150,6 +150,11 @@
 "at": "2026-12-19"
 },
 {
+"slug": "سعر-ايفون-16-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-بوكو-c85-128-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -397,11 +402,6 @@
 "at": "2026-12-20"
 },
 {
-"slug": "سعر-سامسونج-m55-256-جيجا",
-"reason": "no price today: noindexed 24 Dec 2026, page stays live",
-"at": "2026-12-24"
-},
-{
 "slug": "سعر-سامسونج-m56-128-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -497,6 +497,11 @@
 "at": "2026-12-20"
 },
 {
+"slug": "سعر-سامسونج-زد-فولد-8-512-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
+},
+{
 "slug": "سعر-سامسونج-زد-فولد-8-الترا-512-جيجا",
 "reason": "no price today: noindexed 21 Dec 2026, page stays live",
 "at": "2026-12-21"
@@ -563,6 +568,11 @@
 "slug": "سعر-فيفو-y21d-128-جيجا",
 "reason": "no price today: noindexed 22 Dec 2026, page stays live",
 "at": "2026-12-22"
+},
+{
+"slug": "سعر-هواوي-نوفا-14i-256-جيجا",
+"reason": "no price today: noindexed 26 Dec 2026, page stays live",
+"at": "2026-12-26"
 },
 {
 "slug": "سعر-هونر-400-لايت-256-جيجا",

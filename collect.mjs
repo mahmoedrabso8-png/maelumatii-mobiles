@@ -11,6 +11,7 @@ const CAP = +process.env.CAP_PAGES || 1;
 
 const JBRANDS=(process.env.JUMIA_BRANDS||'apple,samsung,xiaomi,oppo,realme,infinix,honor,vivo,tecno,itel,nokia,oneplus,google,huawei,motorola,nothing').split(',').map(s=>s.trim()).filter(Boolean);
 const JBP=+process.env.JUMIA_BRAND_PAGES||8;
+const JBP_MAX=+process.env.JUMIA_MAX_PAGES||16;
 function jumiaCards(text, st){
   const out=[];
   for(const a of text.split('<article class="prd').slice(1)){
@@ -42,8 +43,22 @@ async function jumia(){
   // in the report rather than a quiet drop in offers.
   const skippedPages=st.skippedPages=[];
   const skip=(what,why)=>{ skippedPages.push(`${what.replace(/ /g,'')}:${why}`); console.log(`jumia: ${what} -> ${why}, skipped after one retry (listing continues)`); };
+  // How many pages a listing actually has is the listing's own number, not a constant we set and forget.
+  // Samsung's facet ran to page 16 while the collector stopped at 8, and the unread half carried a Jumia
+  // price for five devices we already publish (27 Dec 2026). The cap is now what the page says, up to a
+  // hard ceiling, and both numbers are written into the run report every pass: a cut shows up as a number
+  // instead of waiting for someone to notice a device missing.
+  const lastPage=text=>{
+    const m=text.match(/href="[^"]*[?&]page=(\d+)[^"]*"[^>]*aria-label="Last Page"/i)||text.match(/aria-label="Last Page"[^>]*href="[^"]*[?&]page=(\d+)/i);
+    if(m) return +m[1];
+    const all=[...text.matchAll(/[?&]page=(\d+)/g)].map(x=>+x[1]);
+    return all.length?Math.max(...all):null;
+  };
+  const byBrand=st.byBrand={};
   // 1) main phones category
-  for(let p=J0;p<=J1;p++){
+  let mainDeclared=null, mainRead=0;
+  const mainLimit=()=>mainDeclared?Math.min(mainDeclared,JBP_MAX):J1;
+  for(let p=J0;p<=mainLimit();p++){
     let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
     if(!r.ok && r.status!==404){
       await sleepMs(BLOCK_RETRY_MS); RETRIES.n++;
@@ -56,12 +71,19 @@ async function jumia(){
     }
     if(!r.ok){ end(`main page ${p}`); break; }
     st.ok++;
+    if(p===J0) mainDeclared=lastPage(r.text);
     if(!r.text.includes('<article class="prd')) break;
+    mainRead++;
     take(r.text);
   }
+  st.main={declared:mainDeclared,read:mainRead};
+  if(mainDeclared&&mainDeclared>JBP_MAX) console.log(`jumia main category: the listing says ${mainDeclared} pages, we read ${mainRead} - CAPPED at ${JBP_MAX}, this needs the owner`);
+  else if(mainDeclared&&mainRead<mainDeclared) console.log(`jumia main category: the listing says ${mainDeclared} pages, we read ${mainRead}`);
   // 2) brand facets: the category page omits the marketplace (multi-seller) listings, these carry them
   for(const b of JBRANDS){
-    for(let p=1;p<=JBP;p++){
+    let declared=null, read=0;
+    const limit=()=>declared?Math.min(declared,JBP_MAX):JBP;
+    for(let p=1;p<=limit();p++){
       let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
       if(!r.ok && r.status!==404){
         await sleepMs(BLOCK_RETRY_MS); RETRIES.n++;
@@ -70,9 +92,14 @@ async function jumia(){
       }
       if(!r.ok){ end(`${b} page ${p}`); break; }
       st.ok++;
+      if(p===1) declared=lastPage(r.text);
+      read++;
       const before=local.length; take(r.text);
       if(local.length===before) break;
     }
+    byBrand[b]={declared,read};
+    if(declared&&declared>JBP_MAX) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read} - CAPPED at ${JBP_MAX}, this needs the owner`);
+    else if(declared&&read<declared) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read}`);
   }
   // one row per listing url
   const seen=new Set();

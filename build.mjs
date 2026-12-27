@@ -591,6 +591,35 @@ for(const d of list){
 // recorded. It never shows a number as a current price, and it is not in `list`, so no cheapest claim
 // anywhere on the site can pick it up.
 const NOINDEX_NOW=new Set();
+// ---------- two strikes before a page is retired ----------
+// A page was retired on one pass with no price, so a single bad read could take a page out of the sitemap
+// and put noindex on it (26 Dec 2026: one Jumia pass came back 12% short, every brand facet one page
+// shorter, and 20 device pages were retired the same morning). One short read is not evidence the phone
+// is gone, so the first pass with no price only records the absence and the page stays as it was; the
+// second consecutive collection with still no price is what retires it.
+// The strike is keyed on the collection timestamp, not on the build: a push run rebuilds the same data
+// and must not count as a second pass, and rebuilding must reproduce the same verdict.
+const ABSENCE_PATH='data/absence.json';
+const ABSENCE=new Map();
+try{ for(const [k,v] of Object.entries(JSON.parse(fs.readFileSync(ABSENCE_PATH,'utf8')))) if(v&&typeof v==='object') ABSENCE.set(k,v); }catch{}
+// First run of this rule: the pages the record already carries as retired had at least one pass without a
+// price, so they start on one strike rather than being un-retired for a pass by a rule that did not exist
+// when they went out. `at` is deliberately not the current collection, so this build counts as their second.
+if(!ABSENCE.size){
+  try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))){
+    const s0=typeof x==='string'?x:(x&&x.slug); if(!s0) continue;
+    if(!/^no price today/.test(String((x&&x.reason)||'no price today'))) continue;
+    ABSENCE.set(String(s0).replace(/^\/|\/$/g,''),{at:'seeded',passes:1});
+  } }catch{}
+}
+const strikeFor=slug=>{
+  const prev=ABSENCE.get(slug);
+  if(!prev){ ABSENCE.set(slug,{at:fetchedAt,passes:1}); return 1; }
+  if(prev.at===fetchedAt) return prev.passes||1;   // same collection: same verdict, no new strike
+  const passes=(prev.passes||1)+1;
+  ABSENCE.set(slug,{at:fetchedAt,passes});
+  return passes;
+};
 for(const d of NO_PRICE){
   d.url=devSlug(d); const b=brandOf(d); const nm=devName(d);
   const NS=NSP[d.model.key]; const RR=rayaRows(d.model.key); const FULL=RR.length?RR.concat(specRows(NS).filter(r=>SUPP.includes(r[0]))):specRows(NS); if(RR.length&&NS){NS.sources=NS.sources.filter(x=>!/rayashop/.test(x.url)); NS.sources.unshift({url:RS[d.model.key].source,name:'راية شوب'});} const NSX=NS||(RR.length?{sources:[{url:RS[d.model.key].source,name:'راية شوب'}]}:null);
@@ -667,8 +696,32 @@ for(const d of NO_PRICE){
   // linked from outside and because it turns back into a price page by itself the moment a store lists the
   // phone again, but it is noindex,follow and it is not in the sitemap: a page that exists only to be found
   // and then has no price to show is the thin result Google already refuses (owner decision, 19 Dec 2026).
-  NOINDEX_NOW.add(decodeURIComponent(d.url).replace(/^\/|\/$/g,''));
-  write(d.url,layout({title:`سعر ${nm.replace(/ايفون/g,'آيفون')} — المواصفات والأسعار المسجلة | ${SITE}`,desc:`سعر ${nm} عندنا مسجل بتاريخه ومش محدّث دلوقتي. المواصفات وروابط المتاجر.`,canonical:urlOf(d.url),body:skipPriceNotes(body),ld,js:XCCJS,noindex:true,gulf:false}));
+  const devSlugNow=decodeURIComponent(d.url).replace(/^\/|\/$/g,'');
+  const strikes=strikeFor(devSlugNow);
+  const pageTitle=`سعر ${nm.replace(/ايفون/g,'آيفون')} — المواصفات والأسعار المسجلة | ${SITE}`;
+  const pageDesc=`سعر ${nm} عندنا مسجل بتاريخه ومش محدّث دلوقتي. المواصفات وروابط المتاجر.`;
+  if(strikes>=2){
+    NOINDEX_NOW.add(devSlugNow);
+    write(d.url,layout({title:pageTitle,desc:pageDesc,canonical:urlOf(d.url),body:skipPriceNotes(body),ld,js:XCCJS,noindex:true,gulf:false}));
+  }else{
+    // First pass with no price for this device: the absence is on record and the page keeps the place it
+    // had. It still shows no number as a current price; it just is not retired on one read.
+    write(d.url,layout({title:pageTitle,desc:pageDesc,canonical:urlOf(d.url),body:skipPriceNotes(body),ld,js:XCCJS,noindex:false,gulf:false}));
+    urls.push({u:d.url,p:0.5,lm:new Date(fetchedAt).toISOString().replace(/\.\d+Z$/,'+00:00')});
+  }
+}
+// A device that has a price again leaves the absence record in the same step that gives it the price back,
+// so the next absence starts again at one strike rather than retiring the page on a single bad read.
+{
+  const stillAbsent=new Set(NO_PRICE.map(d=>decodeURIComponent(d.url).replace(/^\/|\/$/g,'')));
+  let changed=false;
+  for(const k of [...ABSENCE.keys()]) if(!stillAbsent.has(k)){ ABSENCE.delete(k); changed=true; }
+  const out={}; for(const k of [...ABSENCE.keys()].sort()) out[k]=ABSENCE.get(k);
+  const next=JSON.stringify(out,null,1)+'\n';
+  let same=false; try{ same=fs.readFileSync(ABSENCE_PATH,'utf8')===next; }catch{}
+  if(!same) fs.writeFileSync(ABSENCE_PATH,next);
+  const retiredNow=[...ABSENCE.values()].filter(v=>(v.passes||1)>=2).length;
+  console.log('absence.json: '+ABSENCE.size+' devices with a pass and no price, '+retiredNow+' of them on their second strike');
 }
 // ---------- the sweep keeps its own record ----------
 // data/retired-pages.json used to be maintained by hand next to a build that noindexed pages automatically,

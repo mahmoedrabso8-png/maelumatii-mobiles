@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-27T04:56:35.132Z",
+ "fetchedAt": "2026-12-27T11:31:10.651Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -180,6 +180,19 @@
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/honor-90-lite-5g-256gb-titanium-silver/p/100344400",
    "price": 949,
    "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال ابل ايفون 15 (128 جيجابايت) - ازرق",
+   "storeTitle": "Apple iPhone 15, 5G, 6.1 inch, 128GB, Black",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-15-5g-6-1-inch-128gb-black/p/100345642",
+   "price": 3279,
+   "oldPrice": 3799,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -529,8 +542,8 @@
    "title": "آبل آيفون إير 256 جيجابايت: أنحف آيفون على الإطلاق، شاشة 6.5 بوصة مع بروموشن حتى 120 هرتز، شريحة A19 برو قوية، كاميرا أمامية سنتر ستيج، عمر بطارية يدوم طوال اليوم؛ ذهبي فاتح",
    "storeTitle": "Apple iPhone Air,  5G, 6.5 inch 256GB, Space Black",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
-   "price": 4699,
-   "oldPrice": null,
+   "price": 3799,
+   "oldPrice": 4699,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -542,7 +555,7 @@
    "title": "جوال آبل آيفون 17 برو 256 GB: شاشة 6.3 بوصة مع برو موشن حتى 120 هرتز، شريحة A19 برو، عمر بطارية متطور، نظام كاميرا برو فيوجن مع كاميرا أمامية مركزية؛ أزرق داكن",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 256GB, Deep Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-   "price": 4699,
+   "price": 4499,
    "oldPrice": 5199,
    "image": null,
    "readField": "json-ld offers.price"
@@ -620,8 +633,8 @@
    "title": "جوال آبل آيفون 18 برو 512 جيجابايت - جليسير",
    "storeTitle": "Apple iPhone 18 Pro, 5G, 6.3 inch, 512GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-512gb-silver/p/100528761",
-   "price": 6699,
-   "oldPrice": null,
+   "price": 6479,
+   "oldPrice": 6699,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -646,8 +659,8 @@
    "title": "آبل آيفون 18 برو ماكس 256 جيجابايت - فضي",
    "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 256GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-256gb-silver/p/100528785",
-   "price": 6099,
-   "oldPrice": null,
+   "price": 5879,
+   "oldPrice": 6099,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -659,8 +672,8 @@
    "title": "جوال آيفون 18 برو ماكس بسعة 512 جيجابايت من آبل - أسود",
    "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 512GB, Silver",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-512gb-silver/p/100528789",
-   "price": 7099,
-   "oldPrice": null,
+   "price": 6879,
+   "oldPrice": 7099,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -672,8 +685,8 @@
    "title": "جوال ابل ايفون 18 برو ماكس سعة 2 تيرابايت - لون بوردو",
    "storeTitle": "Apple iPhone 18 Pro Max, 5G, 6.9 inch, 2TB, Black",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-max-5g-6-9-inch-2tb-black/p/100528815",
-   "price": 12099,
-   "oldPrice": null,
+   "price": 11879,
+   "oldPrice": 12099,
    "image": null,
    "readField": "json-ld offers.price"
   },

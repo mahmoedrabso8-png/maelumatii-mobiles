@@ -1,10 +1,5 @@
 [
 {
-"slug": "سعر-انفنكس-سمارت-9-128-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
-},
-{
 "slug": "سعر-انفنكس-هوت-60-برو-256-جيجا",
 "reason": "no price today: noindexed 26 Dec 2026, page stays live",
 "at": "2026-12-26"
@@ -27,11 +22,6 @@
 "impr": 1,
 "clicks": 0,
 "at": "2026-12-19"
-},
-{
-"slug": "سعر-اوبو-a3x-128-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
 },
 {
 "slug": "سعر-اوبو-a6t-256-جيجا",
@@ -413,23 +403,6 @@
 "at": "2026-12-19"
 },
 {
-"slug": "سعر-سامسونج-a06-128-جيجا",
-"reason": "no price today: noindexed 19 Dec 2026, page stays live; had 1 impressions in Search Console 20 Nov-17 Dec",
-"impr": 1,
-"clicks": 0,
-"at": "2026-12-19"
-},
-{
-"slug": "سعر-سامسونج-a06-64-جيجا",
-"reason": "no price today: noindexed 20 Dec 2026, page stays live",
-"at": "2026-12-20"
-},
-{
-"slug": "سعر-سامسونج-a16-256-جيجا",
-"reason": "no price today: noindexed 24 Dec 2026, page stays live",
-"at": "2026-12-24"
-},
-{
 "slug": "سعر-سامسونج-a17-2-تيرا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -455,11 +428,6 @@
 "slug": "سعر-سامسونج-m17-128-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
-},
-{
-"slug": "سعر-سامسونج-m55-128-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
 },
 {
 "slug": "سعر-سامسونج-m55-256-جيجا",
@@ -535,11 +503,6 @@
 "at": "2026-12-20"
 },
 {
-"slug": "سعر-سامسونج-s25-الترا-512-جيجا",
-"reason": "no price today: noindexed 21 Dec 2026, page stays live",
-"at": "2026-12-21"
-},
-{
 "slug": "سعر-سامسونج-s25-بلس-256-جيجا",
 "reason": "no price today: noindexed 20 Dec 2026, page stays live",
 "at": "2026-12-20"
@@ -565,11 +528,6 @@
 "slug": "سعر-سامسونج-زد-فولد-8-الترا-512-جيجا",
 "reason": "no price today: noindexed 21 Dec 2026, page stays live",
 "at": "2026-12-21"
-},
-{
-"slug": "سعر-شاومي-14c-256-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
 },
 {
 "slug": "سعر-شاومي-15t-256-جيجا",
@@ -611,16 +569,6 @@
 "at": "2026-12-20"
 },
 {
-"slug": "سعر-فيفو-v80-fe-128-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
-},
-{
-"slug": "سعر-فيفو-v80-fe-256-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
-},
-{
 "slug": "سعر-فيفو-x200-fe-512-جيجا",
 "reason": "no price today: noindexed 19 Dec 2026, page stays live; had 1 impressions in Search Console 20 Nov-17 Dec",
 "impr": 1,
@@ -651,16 +599,6 @@
 },
 {
 "slug": "سعر-فيفو-y31-256-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
-},
-{
-"slug": "سعر-هواوي-نوفا-14i-256-جيجا",
-"reason": "no price today: noindexed 26 Dec 2026, page stays live",
-"at": "2026-12-26"
-},
-{
-"slug": "سعر-هواوي-نوفا-16s-256-جيجا",
 "reason": "no price today: noindexed 26 Dec 2026, page stays live",
 "at": "2026-12-26"
 },

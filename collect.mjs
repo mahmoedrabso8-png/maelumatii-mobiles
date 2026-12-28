@@ -48,8 +48,32 @@ async function jumia(){
   const end=what=>{ endOfListing.push(what); console.log(`jumia: ${what} -> 404, end of listing (skipped, not an error)`); };
   // A page that refused twice is named here and counted in the run report, so a bad pass is a number
   // in the report rather than a quiet drop in offers.
+  // A page that still fails is not a quiet skip. Main, 28 Dec 2026: Samsung page 8 answered 403 twice,
+  // forty offers vanished, and the pass stayed green while the CAPPED line stayed silent - so "17 read
+  // of 18 declared" read as a ceiling working rather than a page missing. Two short retries absorb a
+  // transient refusal; what survives them is named loudly and fails the run.
   const skippedPages=st.skippedPages=[];
-  const skip=(what,why)=>{ skippedPages.push(`${what.replace(/ /g,'')}:${why}`); console.log(`jumia: ${what} -> ${why}, skipped after one retry (listing continues)`); };
+  const pageFailures=st.pageFailures=[];
+  let pageFailed=false;
+  const PAGE_ATTEMPTS=+process.env.PAGE_ATTEMPTS||3;
+  const PAGE_BACKOFF_MS=(process.env.PAGE_BACKOFF_MS||'4000,10000').split(',').map(Number);
+  const skip=(what,why,rowsEstimate)=>{
+    pageFailed=true;
+    pageFailures.push({page:what,status:String(why),rows_estimate:rowsEstimate==null?null:rowsEstimate});
+    skippedPages.push(`${what.replace(/ /g,'')}:${why}`);
+    console.log(`MISSING PAGE: jumia ${what} -> ${why} after ${PAGE_ATTEMPTS} attempts, about ${rowsEstimate==null?'unknown':rowsEstimate} offers lost - this pass is not green`);
+  };
+  const getPage=async(url,label)=>{
+    for(let a=1;a<=PAGE_ATTEMPTS;a++){
+      const r=await politeGet(url,{delay:3000,lang:'en'});
+      if(r.ok||r.status===404) return r;
+      if(a===PAGE_ATTEMPTS) return r;
+      const w=PAGE_BACKOFF_MS[Math.min(a-1,PAGE_BACKOFF_MS.length-1)];
+      RETRIES.n++;
+      console.log(`jumia: ${label} -> ${r.status||r.skipped||r.error}, retry ${a}/${PAGE_ATTEMPTS-1} in ${Math.round(w/1000)}s`);
+      await sleepMs(w);
+    }
+  };
   // How many pages a listing actually has is the listing's own number, not a constant we set and forget.
   // Samsung's facet ran to page 16 while the collector stopped at 8, and the unread half carried a Jumia
   // price for five devices we already publish (27 Dec 2026). The cap is now what the page says, up to a
@@ -69,17 +93,13 @@ async function jumia(){
   let mainDeclared=null, mainRead=0;
   const mainLimit=()=>mainDeclared?Math.min(mainDeclared,JBP_MAX):J1;
   for(let p=J0;p<=mainLimit();p++){
-    let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
-    if(!r.ok && r.status!==404){
-      await sleepMs(BLOCK_RETRY_MS); RETRIES.n++;
-      r=await politeGet(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,{delay:3000,lang:'en'});
-      if(!r.ok && r.status!==404){
-        skip(`main page ${p}`, r.status||r.skipped||r.error);
-        if(st.skippedPages.length>2) break;
-        continue;
-      }
+    const r=await getPage(`https://www.jumia.com.eg/mobile-phones/?page=${p}`,`main page ${p}`); st.pages++;
+    if(r.status===404){ end(`main page ${p}`); break; }
+    if(!r.ok){
+      skip(`main page ${p}`, r.status||r.skipped||r.error, mainRead?Math.round(local.length/mainRead):null);
+      if(st.skippedPages.length>2) break;
+      continue;
     }
-    if(!r.ok){ end(`main page ${p}`); break; }
     st.ok++;
     if(p===J0) mainDeclared=lastPage(r.text);
     if(!r.text.includes('<article class="prd')) break;
@@ -93,14 +113,11 @@ async function jumia(){
   for(const b of JBRANDS){
     let declared=null, read=0;
     const limit=()=>declared?Math.min(declared,JBRAND_MAX):JBP;
+    const base=local.length;
     for(let p=1;p<=limit();p++){
-      let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
-      if(!r.ok && r.status!==404){
-        await sleepMs(BLOCK_RETRY_MS); RETRIES.n++;
-        r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'});
-        if(!r.ok && r.status!==404){ skip(`${b} page ${p}`, r.status||r.skipped||r.error); continue; }
-      }
-      if(!r.ok){ end(`${b} page ${p}`); break; }
+      const r=await getPage(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,`${b} page ${p}`); st.pages++;
+      if(r.status===404){ end(`${b} page ${p}`); break; }
+      if(!r.ok){ skip(`${b} page ${p}`, r.status||r.skipped||r.error, read?Math.round((local.length-base)/read):null); continue; }
       st.ok++;
       if(p===1) declared=lastPage(r.text);
       read++;
@@ -139,7 +156,6 @@ const RETRIES={n:0};
 // A 403 (or any non-404 page refusal) is retried once after a longer pause instead of ending the
 // facet. One blocked page should cost one page: before this, a 403 on samsung page 1 abandoned the
 // whole Samsung facet and Egypt lost 26 pages of device coverage from three refusals.
-const BLOCK_RETRY_MS=+process.env.BLOCK_RETRY_MS||15000;
 // ---- Amazon transport: curl, Amazon only -----------------------------------
 // Amazon answers node's fetch (undici) with a 503 block page - from the GitHub runner and from a
 // plain sandbox alike - while the identical request through curl is served normally: same
@@ -282,7 +298,12 @@ for(const [k,s] of Object.entries(report.stores)){
   unparsed+=(s.skipped&&s.skipped.unknown)||0;
   blocked+=(s.skipped&&s.skipped.blocked)||0;
 }
-if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); console.log(JSON.stringify(report,null,1)); process.exit(0); }
+// A page that never answered is a red run, not a quiet skip: the file this pass writes is still
+// written (the rows it did get are real), but the exit status says the pass is short and must be
+// looked at. Main, 28 Dec 2026: a pass that silently drops a page is worse than a pass that fails.
+const pageFailures=Object.values(report.stores).reduce((n,s)=>n+((s.pageFailures||[]).length),0);
+if(pageFailures) process.exitCode=1;
+if(!offers.length){ console.log(`0 offers, keeping previous file for ${tag}`); console.log(JSON.stringify(report,null,1)); process.exit(process.exitCode||0); }
 // A partial pass is refused: page errors, or pages that answered but carried no
 // product data, above 10% of the pages attempted. A smaller but complete pass is
 // written below - freezing a country forever is not protecting data.
@@ -295,9 +316,9 @@ const lim=Math.max(0,pages*0.1);
 const skipLim=Math.max(0,pages*0.05);
 const partial=unparsed>lim||errs.length>lim||blocked>0||skipped>skipLim;
 if(partial){
-  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data, ${blocked} block pages, ${skipped} pages skipped after a retry; retries used: ${RETRIES.n}), keeping previous file`);
+  console.log(`partial/errored collect for ${tag} (${errs.length} page errors, ${unparsed}/${pages} pages with no product data, ${blocked} block pages, ${skipped} pages missing after their retries; retries used: ${RETRIES.n}), keeping previous file`);
   for(const e of errs.slice(0,5)) console.log(`  error: ${e}`);
-  process.exit(0);
+  process.exit(process.exitCode||0);
 }
 const outPath=`data/raw/${tag}.json`;
 let prev=null; try{ prev=JSON.parse(fs.readFileSync(outPath,'utf8')); }catch{}

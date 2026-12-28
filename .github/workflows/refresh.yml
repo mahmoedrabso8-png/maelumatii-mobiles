@@ -45,7 +45,13 @@ jobs:
         if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: |
           rm -f data/raw/jumia_*.json
-          ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || true
+          jumia_rc=0
+          ONLY=jumia TAG=jumia J0=1 J1=12 node collect.mjs || jumia_rc=$?
+          # A missing listing page has to reach the run's exit status, and collect.mjs already exits
+          # non-zero for it (28 Dec 2026: Samsung page 8 answered 403 twice and forty offers vanished
+          # while the pass stayed green). The code travels to the end of the job instead of being
+          # raised here, so one missing page cannot stop the other stores being collected and published.
+          echo "JUMIA_COLLECT_RC=$jumia_rc" >> "$GITHUB_ENV"
           ONLY=raya TAG=raya node collect.mjs || true
           # 2B is not collected: since 7 Dec 2026 the site answers 403 to cloud addresses and its
           # robots.txt carries an AI-and-scraper blocking section. The last snapshot stays in
@@ -115,6 +121,16 @@ jobs:
         # and a false positive here costs one read-only run.
         if: always() && github.event_name == 'push' && contains(toJSON(github.event.commits), 'check-freshness.mjs')
         run: node check-freshness.mjs
+      - name: A missing listing page is a red run (after the deploy)
+        # The exit code collect.mjs raises when a page never answered after its retries. Raised here,
+        # after the deploy and beside the other alarms, so a short pass is looked at without blocking
+        # the prices that did land. A push run does not collect, so it has nothing to raise.
+        if: always() && github.event_name != 'push' && steps.chk.outputs.skip != 'true'
+        run: |
+          if [ "${JUMIA_COLLECT_RC:-0}" != "0" ]; then
+            echo "::error title=jumia page missing::collect.mjs exited $JUMIA_COLLECT_RC - a listing page never answered after its retries, its offers are missing from this pass"
+            exit 1
+          fi
       - name: Notify IndexNow
         # always(): the alarms below can fail the run after the deploy, and a red alarm must not
         # also silence the sitemap ping - that would leave the ping off on every manual refresh.

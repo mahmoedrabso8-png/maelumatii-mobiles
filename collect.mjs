@@ -11,7 +11,14 @@ const CAP = +process.env.CAP_PAGES || 1;
 
 const JBRANDS=(process.env.JUMIA_BRANDS||'apple,samsung,xiaomi,oppo,realme,infinix,honor,vivo,tecno,itel,nokia,oneplus,google,huawei,motorola,nothing').split(',').map(s=>s.trim()).filter(Boolean);
 const JBP=+process.env.JUMIA_BRAND_PAGES||8;
+// Two ceilings, not one. The main phones category and a brand facet are different listings with
+// different lengths, so they get different numbers: the main category stays at 16 and the brand
+// facets go to 20. Samsung Egypt declares 17 pages of its facet, and the shared ceiling of 16
+// silently dropped page 17 - the page that carries Galaxy A15 256GB, which we have never priced.
+// Raised 16 -> 20 on 28 Dec 2026 for that reason; the main category ceiling was not touched.
 const JBP_MAX=+process.env.JUMIA_MAX_PAGES||16;
+const JBRAND_MAX=+process.env.JUMIA_BRAND_MAX_PAGES||20;
+const BRAND_CAP={value:JBRAND_MAX,previous:16,changedAt:'2026-12-28T08:58:00Z',reason:'Samsung Egypt declares 17 brand pages; the old shared ceiling of 16 dropped page 17, which carries Galaxy A15 256GB'};
 function jumiaCards(text, st){
   const out=[];
   for(const a of text.split('<article class="prd').slice(1)){
@@ -55,6 +62,9 @@ async function jumia(){
     return all.length?Math.max(...all):null;
   };
   const byBrand=st.byBrand={};
+  // The ceiling and the reason it changed travel with every pass, so the number has a reason
+  // beside it rather than just being different one day.
+  report.jumiaBrandCap=Object.assign({},BRAND_CAP);
   // 1) main phones category
   let mainDeclared=null, mainRead=0;
   const mainLimit=()=>mainDeclared?Math.min(mainDeclared,JBP_MAX):J1;
@@ -82,7 +92,7 @@ async function jumia(){
   // 2) brand facets: the category page omits the marketplace (multi-seller) listings, these carry them
   for(const b of JBRANDS){
     let declared=null, read=0;
-    const limit=()=>declared?Math.min(declared,JBP_MAX):JBP;
+    const limit=()=>declared?Math.min(declared,JBRAND_MAX):JBP;
     for(let p=1;p<=limit();p++){
       let r=await politeGet(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,{delay:3000,lang:'en'}); st.pages++;
       if(!r.ok && r.status!==404){
@@ -98,7 +108,7 @@ async function jumia(){
       if(local.length===before) break;
     }
     byBrand[b]={declared,read};
-    if(declared&&declared>JBP_MAX) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read} - CAPPED at ${JBP_MAX}, this needs the owner`);
+    if(declared&&declared>JBRAND_MAX) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read} - CAPPED at ${JBRAND_MAX} (brand ceiling), this needs the owner`);
     else if(declared&&read<declared) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read}`);
   }
   // one row per listing url

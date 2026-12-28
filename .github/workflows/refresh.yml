@@ -65,8 +65,14 @@ jobs:
           # serve or through their API, and the API needs 10 qualifying sales per marketplace per 30 days.
           # The amazon_dp files stay as the source of the ASIN per device; nothing here refreshes them.
           # The Amazon search path is gone too (7 Dec 2026): /s?k= answers 503 to cloud addresses.
-          node paapi.mjs || echo "paapi exited $? (Amazon feed not refreshed - see the Amazon feed alarm at the end of this run)"
-          node collect-amazon-products.mjs || echo "amazon products exited $? (video prices not refreshed this run - previous values kept)"
+          # paapi writes the Amazon feed, which nothing on the site reads as a price since 8 Dec 2026.
+          # It used to point at "the Amazon feed alarm at the end of this run", which was deleted when
+          # check-freshness.mjs replaced it; a message pointing at a step that no longer exists is worse
+          # than silence, because the next person looks for it (28 Dec 2026).
+          node paapi.mjs || echo "paapi exited $? (the Amazon feed is not a price source since 8 Dec 2026 and nothing reads its output)"
+          # The video prices ARE published, so they are in check-freshness.mjs's SOURCES: this echo is
+          # the log line, and the alarm is what turns red when the file stays stale.
+          node collect-amazon-products.mjs || echo "amazon video prices exited $? (previous values kept - check-freshness.mjs reports this source red if it stays stale)"
           ls -la data/raw
         env:
           AMAZON_PA_ACCESS_KEY: ${{ secrets.AMAZON_PA_ACCESS_KEY }}

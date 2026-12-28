@@ -35,6 +35,13 @@ const SOURCES = [
   { file: 'data/raw/samsung_sa.json', market: 'sa', store: 'سامسونج' },
   { file: 'data/raw/apple_ae.json', market: 'ae', store: 'آبل' },
   { file: 'data/raw/samsung_ae.json', market: 'ae', store: 'سامسونج' },
+  // Amazon video prices are a live price on a page: the description of a video episode carries the
+  // device's price, collected by collect-amazon-products.mjs. Main, 28 Dec 2026: its failure was
+  // swallowed by `|| echo` and this alarm did not read its file, so nothing would have told us if it
+  // stopped. Its file has a different shape from the store files - {updatedAt, devices:{}} with one
+  // device per country - so it carries its own reader rather than being bent into the same one.
+  { file: 'data/amazon-products.json', market: 'amazon', store: 'أمازون (أسعار الفيديو)',
+    at: j => Date.parse(j.updatedAt), offers: j => Object.keys(j.devices || {}).length },
 ];
 
 const fmtAge = h => (h === null ? 'missing' : `${h.toFixed(1)}h`);
@@ -43,8 +50,8 @@ const rows = SOURCES.map(s => {
   let at = 0, offers = 0, ok = false;
   try {
     const j = JSON.parse(fs.readFileSync(s.file, 'utf8'));
-    at = Date.parse(j.fetchedAt) || 0;
-    offers = (j.offers || []).length;
+    at = s.at ? (s.at(j) || 0) : (Date.parse(j.fetchedAt) || 0);
+    offers = s.offers ? s.offers(j) : (j.offers || []).length;
     ok = Number.isFinite(at) && at > 0;
   } catch { /* missing or unreadable counts as no served data */ }
   const ageH = ok ? (Date.now() - at) / 36e5 : null;

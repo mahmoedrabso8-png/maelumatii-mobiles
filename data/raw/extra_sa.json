@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-28T13:11:57.712Z",
+ "fetchedAt": "2026-12-28T20:12:39.137Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -387,6 +387,19 @@
    "storeTitle": "Apple iPhone 16, 5G, 6.1 inch ,128GB, White",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-128gb-white/p/100373235",
    "price": 3799,
+   "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "iPhone 16 256GB",
+   "storeTitle": "Apple iPhone 16, 5G, 6.1 inch, 256GB, Black",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-256gb-black/p/100373240",
+   "price": 4299,
    "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"

@@ -1,13 +1,13 @@
 {
- "at": "2026-12-28T13:07:35.692Z",
+ "at": "2026-12-28T20:09:49.730Z",
  "markets": {
   "ae": {
    "url": "https://www.samsung.com/ae/smartphones/all-smartphones/",
-   "entries": 16,
-   "priced": 16,
+   "entries": 15,
+   "priced": 15,
    "withCapacity": 2,
    "noCapacity": 11,
-   "outOfStock": 1,
+   "outOfStock": 0,
    "bundles": 2,
    "matched": 2,
    "targets": 60,

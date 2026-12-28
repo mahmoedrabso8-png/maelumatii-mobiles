@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-28T13:07:25.289Z",
+ "fetchedAt": "2026-12-28T20:09:39.080Z",
  "offers": [
   {
    "store": "المنيع",
@@ -154,7 +154,7 @@
    "url": "https://www.almanea.sa/product/iphone-17-256gb-mist-blue-p-170111801030092",
    "price": 3999,
    "oldPrice": 4299,
-   "priceValidTo": "2026-12-29 16:00:03",
+   "priceValidTo": "2026-12-29 16:30:03",
    "image": null
   },
   {
@@ -167,7 +167,7 @@
    "url": "https://www.almanea.sa/product/iphone-17-512gb-mist-blue-p-170111801035073",
    "price": 4399,
    "oldPrice": 5299,
-   "priceValidTo": "2026-12-29 16:00:03",
+   "priceValidTo": "2026-12-29 16:30:04",
    "image": null
   },
   {
@@ -375,7 +375,7 @@
    "url": "https://www.almanea.sa/product/apple-iphone-18-pro-512gb-12gb-ram-5g-black-p-170111802035027",
    "price": 6449,
    "oldPrice": 6699,
-   "priceValidTo": "2026-12-29 16:00:06",
+   "priceValidTo": "2026-12-29 16:30:04",
    "image": null
   },
   {
@@ -388,7 +388,7 @@
    "url": "https://www.almanea.sa/product/apple-iphone-18-pro-256gb-12gb-ram-5g-glacier-p-170111802030082",
    "price": 5449,
    "oldPrice": 5699,
-   "priceValidTo": "2026-12-29 16:00:04",
+   "priceValidTo": "2026-12-29 16:30:04",
    "image": null
   },
   {
@@ -401,7 +401,7 @@
    "url": "https://www.almanea.sa/product/apple-iphone-18-pro-max-512gb-12gb-ram-5g-glacier-p-170111802035033",
    "price": 6849,
    "oldPrice": 7099,
-   "priceValidTo": "2026-12-29 16:00:06",
+   "priceValidTo": "2026-12-29 16:30:05",
    "image": null
   }
  ]

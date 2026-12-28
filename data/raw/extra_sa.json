@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-28T00:34:00.701Z",
+ "fetchedAt": "2026-12-28T06:42:56.886Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -438,8 +438,8 @@
    "title": "ايفون 16 برو ماكس من ابل، ذاكرة 256 جيجابايت، ناتشورال تيتانيوم (مبتكر)",
    "storeTitle": "Apple iPhone 16 Pro Max, 5G, 6.9 inch,  256GB,White Titanium",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-pro-max-5g-6-9-inch-256gb-white-titanium/p/100376378",
-   "price": 5699,
-   "oldPrice": null,
+   "price": 4799,
+   "oldPrice": 5699,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -630,24 +630,11 @@
    "storeId": "extra",
    "country": "sa",
    "currency": "SAR",
-   "title": "جوال آبل آيفون 18 برو 512 جيجابايت - جليسير",
-   "storeTitle": "Apple iPhone 18 Pro, 5G, 6.3 inch, 512GB, Silver",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-512gb-silver/p/100528761",
-   "price": 6479,
-   "oldPrice": 6699,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
    "title": "جوال آيفون 18 برو 256 جيجابايت من آبل - أحمر داكن",
    "storeTitle": "Apple iPhone 18 Pro, 5G, 6.3 inch, 256GB, Glacier",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-256gb-glacier/p/100528766",
-   "price": 5699,
-   "oldPrice": null,
+   "price": 5479,
+   "oldPrice": 5699,
    "image": null,
    "readField": "json-ld offers.price"
   },

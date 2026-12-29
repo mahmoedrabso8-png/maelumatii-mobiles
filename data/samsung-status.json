@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T14:47:11.028Z",
+ "at": "2026-12-29T21:20:49.302Z",
  "markets": {
   "ae": {
    "url": "https://www.samsung.com/ae/smartphones/all-smartphones/",
@@ -80,11 +80,11 @@
    "url": "https://www.samsung.com/sa/smartphones/all-smartphones/",
    "entries": 28,
    "priced": 28,
-   "withCapacity": 12,
+   "withCapacity": 11,
    "noCapacity": 16,
-   "outOfStock": 0,
+   "outOfStock": 1,
    "bundles": 0,
-   "matched": 8,
+   "matched": 7,
    "targets": 53,
    "unmatched": [
     "galaxy-a18-light-blue-128gb-sm-a185glbkmea (128GB)",
@@ -94,11 +94,12 @@
    ],
    "errors": [],
    "variantDropped": 4,
-   "offers": 8,
+   "offers": 7,
    "leftOver": [
     "samsung-galaxy-a06-128",
     "samsung-galaxy-a06-64",
     "samsung-galaxy-a07-128",
+    "samsung-galaxy-a16-128",
     "samsung-galaxy-a17-2048",
     "samsung-galaxy-a17-256",
     "samsung-galaxy-a26-128",

@@ -1,9 +1,10 @@
 {
- "at": "2026-12-30T03:53:26.753Z",
+ "at": "2026-12-30T10:23:29.324Z",
  "sitemap": "https://www.almanea.sa/mobiles-tablets-c-7423-sitemap.xml",
  "targets": 187,
  "urls": 2166,
  "matched": 31,
  "offers": 31,
- "errors": []
+ "errors": [],
+ "failed": false
 }

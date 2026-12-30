@@ -1,9 +1,10 @@
 {
- "at": "2026-12-30T03:53:37.169Z",
+ "at": "2026-12-30T10:23:40.266Z",
  "pages": 6,
  "skus": 73,
  "matched": 209,
  "offers": 16,
  "errors": [],
- "addedFromStore": 11
+ "addedFromStore": 11,
+ "failed": false
 }

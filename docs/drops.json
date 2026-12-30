@@ -1,4 +1,23 @@
 {
- "updatedAt": "2026-12-30T09:09:57.582Z",
- "drops": []
+ "updatedAt": "2026-12-30T10:23:40.297Z",
+ "drops": [
+  {
+   "name": "آيفون 17 برو 512 جيجا",
+   "pct": 10,
+   "prev": "109,990",
+   "cur": "98,975",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "اوبو a6 برو 256 جيجا",
+   "pct": 1.2,
+   "prev": "23,975",
+   "cur": "23,699",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a6-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  }
+ ]
 }

@@ -1,15 +1,6 @@
 {
- "updatedAt": "2026-12-30T15:29:32.676Z",
+ "updatedAt": "2026-12-30T16:58:27.393Z",
  "drops": [
-  {
-   "name": "سامسونج A16 128 جيجا",
-   "pct": 23.7,
-   "prev": "9,570",
-   "cur": "7,300",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a16-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
   {
    "name": "آيفون 17 برو 512 جيجا",
    "pct": 11,
@@ -27,6 +18,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x7e-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "هونر X9D 256 جيجا",
+   "pct": 1.2,
+   "prev": "24,180",
+   "cur": "23,888",
+   "sym": "ج.م",
+   "country": "مصر",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x9d-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
    "name": "اوبو a6 برو 256 جيجا",

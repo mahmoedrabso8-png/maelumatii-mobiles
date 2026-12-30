@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-30T09:09:57.582Z",
+ "fetchedAt": "2026-12-30T15:29:32.676Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -466,19 +466,6 @@
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-pro-max-5g-6-9-inch-512gb-black-titanium/p/100376382",
    "price": 6699,
    "oldPrice": null,
-   "image": null,
-   "readField": "json-ld offers.price"
-  },
-  {
-   "store": "إكسترا",
-   "storeId": "extra",
-   "country": "sa",
-   "currency": "SAR",
-   "title": "جوال ايفون 16e من ابل (128GB)، أبيض",
-   "storeTitle": "Apple iPhone 16E , 5G , 6.1 , 128GB , White",
-   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16e-5g-6-1-128gb-white/p/100395703",
-   "price": 2099,
-   "oldPrice": 2799,
    "image": null,
    "readField": "json-ld offers.price"
   },

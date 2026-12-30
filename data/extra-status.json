@@ -1,9 +1,9 @@
 {
- "at": "2026-12-30T15:29:32.676Z",
+ "at": "2026-12-30T22:01:55.054Z",
  "index": "https://www.extra.com/en-sa/sitemap.xml",
  "targets": 187,
  "sitemaps": 80,
- "urls": 70210,
+ "urls": 0,
  "matched": 65,
  "pages": 65,
  "offers": 55,
@@ -19,7 +19,7 @@
   "iphone-17e-256: selling 3799 not below compare-at 3799",
   "iphone-18-pro-512: selling 6999 not below compare-at 6999"
  ],
- "cache": "scan",
+ "cache": "hit",
  "repaired": 64,
  "failed": false
 }

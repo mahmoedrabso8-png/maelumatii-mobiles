@@ -44,6 +44,11 @@ jobs:
       - name: JSON-LD repair test (the store ships invalid JSON; the repair must not touch a string)
         run: node tests/jsonld-repair.test.mjs
       - name: Collect prices (polite, robots-aware)
+        # A push run does NOT collect: this condition is why. Pushing a change to a collector runs
+        # the build and the deploy from whatever data is already in the repo, so a green push run
+        # says the site still builds, never that any store was read. A collection needs a schedule
+        # or a workflow_dispatch (30 Dec 2026: a green push run was read as proof the eXtra fix had
+        # worked, and it had not run at all).
         if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: |
           rm -f data/raw/jumia_*.json

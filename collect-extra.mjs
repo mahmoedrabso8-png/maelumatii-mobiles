@@ -14,6 +14,7 @@
 import fs from 'fs';
 import { politeGet } from './lib/http.mjs';
 import { parseModel, parseStorage } from './lib/norm.mjs';
+import { stripTrailingCommas } from './lib/jsonld.mjs';
 
 const INDEX = process.env.EXTRA_SITEMAP || 'https://www.extra.com/en-sa/sitemap.xml';
 const OUT = 'data/raw/extra_sa.json';
@@ -133,13 +134,15 @@ for (const h of hits.values()) {
   // eXtra started emitting a trailing comma inside the Product block (30 Dec 2026), which is not valid
   // JSON, so a strict parse threw and every one of the 65 pages recorded "no product payload": the pass
   // matched 65 listings, published 0 offers, and the zero-offer alarm was the only thing that said so.
-  // The repair drops a comma that sits immediately before a closing brace or bracket and nothing else -
-  // it cannot move a number or a field - and the page-id check below still refuses a payload that is not
-  // this page. status.repaired counts how often it was needed, so the store's own bug stays visible
-  // instead of being quietly absorbed.
+  // The repair lives in lib/jsonld.mjs and is string-aware: it drops a comma only when it sits outside a
+  // quoted string and the next non-space character closes an object or an array, so it cannot edit a
+  // product name that happens to contain ",}" (tests/jsonld-repair.test.mjs pins that case). It is tried
+  // only after a strict parse has already failed, and the page-id check below still refuses a payload
+  // that is not this page. status.repaired counts how often it was needed, so the store's own bug stays
+  // visible instead of being quietly absorbed.
   for (const b of blocks) {
     const raw = b.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '');
-    const shapes = [raw, raw.replace(/,\s*([}\]])/g, '$1')];
+    const shapes = [raw, stripTrailingCommas(raw)];
     for (let i = 0; i < shapes.length && !prod; i++) {
       try {
         const d = JSON.parse(shapes[i]);

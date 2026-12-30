@@ -41,6 +41,8 @@ jobs:
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
           echo "skip=$skip"
+      - name: JSON-LD repair test (the store ships invalid JSON; the repair must not touch a string)
+        run: node tests/jsonld-repair.test.mjs
       - name: Collect prices (polite, robots-aware)
         if: github.event_name != 'push' && steps.chk.outputs.skip != 'true'
         run: |

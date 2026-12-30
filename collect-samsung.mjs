@@ -178,6 +178,8 @@ for (const [m, cfg] of Object.entries(MARKETS)) {
   // matched = our device keys that got a price this pass; leftOver = keys the store does not price.
   st.matched = offers.size;
   st.offers = offers.size;
+  // Per market, and only for a pass that actually tried: a floor skip is not a failure.
+  st.failed = !st.skipped && offers.size === 0;
   st.leftOver = [...want.values()].filter(t => !offers.has(t.key)).map(t => t.key).sort();
   const list = [...offers.values()].sort((a, b) => a.price - b.price);
   if (list.length) {

@@ -138,6 +138,8 @@ for (const h of hits.values()) {
 }
 
 status.offers = offers.length;
+// Declared, not inferred: a pass that published nothing is a failed refresh for the skip rule.
+status.failed = offers.length === 0;
 status.at = new Date().toISOString();
 if (offers.length) {
   fs.writeFileSync(OUT, JSON.stringify({ fetchedAt: status.at, offers }, null, 1));

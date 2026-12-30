@@ -189,6 +189,9 @@ for (const h of hits.values()) {
 }
 
 status.offers = offers.length;
+// A pass that matched pages and published nothing is a failed refresh, not fresh evidence: the
+// fallback-slot skip reads this marker (scripts/stale-check.mjs) and must retry instead of skipping.
+status.failed = offers.length === 0;
 status.at = new Date().toISOString();
 if (offers.length) {
   fs.writeFileSync(OUT, JSON.stringify({ fetchedAt: status.at, offers }, null, 1));

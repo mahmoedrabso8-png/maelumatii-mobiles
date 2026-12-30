@@ -101,6 +101,8 @@ for (const page of PAGES) {
 status.matched = want.size;
 status.addedFromStore = added;
 status.offers = offers.size;
+// Declared, not inferred: a pass that published nothing is a failed refresh for the skip rule.
+status.failed = offers.size === 0;
 status.at = new Date().toISOString();
 const list = [...offers.values()].sort((a, b) => a.price - b.price);
 if (list.length) {

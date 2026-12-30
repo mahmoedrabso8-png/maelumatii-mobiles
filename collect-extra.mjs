@@ -130,9 +130,23 @@ for (const h of hits.values()) {
   if (!r.ok) { status.errors.push(`${h.target.key}: ${r.status || r.skipped || r.error || 'fail'}`); continue; }
   const blocks = r.text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
   let prod = null;
+  // eXtra started emitting a trailing comma inside the Product block (30 Dec 2026), which is not valid
+  // JSON, so a strict parse threw and every one of the 65 pages recorded "no product payload": the pass
+  // matched 65 listings, published 0 offers, and the zero-offer alarm was the only thing that said so.
+  // The repair drops a comma that sits immediately before a closing brace or bracket and nothing else -
+  // it cannot move a number or a field - and the page-id check below still refuses a payload that is not
+  // this page. status.repaired counts how often it was needed, so the store's own bug stays visible
+  // instead of being quietly absorbed.
   for (const b of blocks) {
     const raw = b.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '');
-    try { const d = JSON.parse(raw); if (d && d['@type'] === 'Product' && d.offers) { prod = d; break; } } catch { /* ignore */ }
+    const shapes = [raw, raw.replace(/,\s*([}\]])/g, '$1')];
+    for (let i = 0; i < shapes.length && !prod; i++) {
+      try {
+        const d = JSON.parse(shapes[i]);
+        if (d && d['@type'] === 'Product' && d.offers) { prod = d; if (i > 0) status.repaired = (status.repaired || 0) + 1; }
+      } catch { /* try the next shape */ }
+    }
+    if (prod) break;
   }
   if (!prod) { status.errors.push(`${h.target.key}: no product payload`); continue; }
   const pageId = (h.url.match(/\/p\/(\d+)$/) || [])[1];

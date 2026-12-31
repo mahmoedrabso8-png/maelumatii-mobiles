@@ -1,4 +1,59 @@
 {
- "updatedAt": "2026-12-31T04:33:08.303Z",
- "drops": []
+ "updatedAt": "2026-12-31T05:49:08.008Z",
+ "drops": [
+  {
+   "name": "هونر X7E بلس 256 جيجا",
+   "pct": 8,
+   "prev": "1,249",
+   "cur": "1,149",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D9%87%D9%88%D9%86%D8%B1-x7e-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
+  },
+  {
+   "name": "آيفون 16 بلس 256 جيجا",
+   "pct": 7.2,
+   "prev": "3,449",
+   "cur": "3,199",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-16-%D8%A8%D9%84%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
+  },
+  {
+   "name": "آيفون 17 برو ماكس 256 جيجا",
+   "pct": 3.1,
+   "prev": "4,899",
+   "cur": "4,749",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
+  },
+  {
+   "name": "آيفون 17 256 جيجا",
+   "pct": 2.5,
+   "prev": "3,999",
+   "cur": "3,899",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
+  },
+  {
+   "name": "انفنكس هوت 70 256 جيجا",
+   "pct": 2.4,
+   "prev": "849",
+   "cur": "829",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-70-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
+  },
+  {
+   "name": "آيفون 17 برو 512 جيجا",
+   "pct": 2.1,
+   "prev": "4,699",
+   "cur": "4,599",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
+  }
+ ]
 }

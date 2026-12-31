@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-30T22:01:55.054Z",
+ "fetchedAt": "2026-12-31T04:33:08.303Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -581,8 +581,8 @@
    "title": "جوال سامسونج جالكسي A17 شبكة الجيل الخامس 5G يعمل بنظام اندرويد، سعة تخزين 128 جيجابايت ذاكرة رام سعة 4 جيجابايت، 6 تحديثات لنظام التشغيل شاشة كبيرة، كاميرا بمثبت بصري بدقة 50 ميجابكسل أزرق (إصدار",
    "storeTitle": "Samsung Galaxy A17, 4G, 128GB, 4GB RAM, Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a17-4g-128gb-4gb-ram-blue/p/100473914",
-   "price": 699,
-   "oldPrice": 789,
+   "price": 789,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },

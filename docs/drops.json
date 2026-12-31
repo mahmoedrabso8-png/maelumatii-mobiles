@@ -1,41 +1,4 @@
 {
- "updatedAt": "2026-12-30T23:37:43.512Z",
- "drops": [
-  {
-   "name": "آيفون 17 برو 512 جيجا",
-   "pct": 11,
-   "prev": "109,990",
-   "cur": "97,870",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-17-%D8%A8%D8%B1%D9%88-512-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
-   "name": "ريدمي نوت 17 برو 256 جيجا",
-   "pct": 4.3,
-   "prev": "25,999",
-   "cur": "24,888",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-17-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
-   "name": "اوبو a6 برو 256 جيجا",
-   "pct": 1.2,
-   "prev": "23,975",
-   "cur": "23,699",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-a6-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  },
-  {
-   "name": "ريدمي A7 برو 64 جيجا",
-   "pct": 1.2,
-   "prev": "8,810",
-   "cur": "8,700",
-   "sym": "ج.م",
-   "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-a7-%D8%A8%D8%B1%D9%88-64-%D8%AC%D9%8A%D8%AC%D8%A7/"
-  }
- ]
+ "updatedAt": "2026-12-31T04:33:08.303Z",
+ "drops": []
 }

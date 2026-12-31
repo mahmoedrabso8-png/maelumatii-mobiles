@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-31T04:33:08.303Z",
+ "fetchedAt": "2026-12-31T11:08:00.075Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -451,8 +451,8 @@
    "title": "ايفون 16 برو ماكس من ابل، ذاكرة 256 جيجابايت، ناتشورال تيتانيوم (مبتكر)",
    "storeTitle": "Apple iPhone 16 Pro Max, 5G, 6.9 inch,  256GB,White Titanium",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-pro-max-5g-6-9-inch-256gb-white-titanium/p/100376378",
-   "price": 5699,
-   "oldPrice": null,
+   "price": 4799,
+   "oldPrice": 5699,
    "image": null,
    "readField": "json-ld offers.price"
   },

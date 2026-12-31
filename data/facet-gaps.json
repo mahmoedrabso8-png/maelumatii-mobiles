@@ -1,0 +1,26 @@
+{
+ "jumia:oneplus": {
+  "store": "jumia",
+  "brand": "oneplus",
+  "firstSeenAt": "2026-12-31T11:04:24.214Z",
+  "lastSeenAt": "2026-12-31T11:04:24.214Z",
+  "passes": 1,
+  "status": "404 on page 1 twice"
+ },
+ "jumia:google": {
+  "store": "jumia",
+  "brand": "google",
+  "firstSeenAt": "2026-12-31T11:04:33.243Z",
+  "lastSeenAt": "2026-12-31T11:04:33.243Z",
+  "passes": 1,
+  "status": "404 on page 1 twice"
+ },
+ "jumia:motorola": {
+  "store": "jumia",
+  "brand": "motorola",
+  "firstSeenAt": "2026-12-31T11:04:45.956Z",
+  "lastSeenAt": "2026-12-31T11:04:45.956Z",
+  "passes": 1,
+  "status": "404 on page 1 twice"
+ }
+}

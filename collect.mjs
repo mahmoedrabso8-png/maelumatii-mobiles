@@ -18,7 +18,14 @@ const saveGaps=g=>{ try{ fs.mkdirSync('data',{recursive:true}); fs.writeFileSync
 const stat=(k,o)=>report.stores[k]=Object.assign(report.stores[k]||{pages:0,ok:0,offers:0,errors:[]},o);
 const CAP = +process.env.CAP_PAGES || 1;
 
-const JBRANDS=(process.env.JUMIA_BRANDS||'apple,samsung,xiaomi,oppo,realme,infinix,honor,vivo,tecno,itel,nokia,oneplus,google,huawei,motorola,nothing').split(',').map(s=>s.trim()).filter(Boolean);
+// oneplus, google and motorola were removed on 31 Dec 2026, checked rather than assumed: Jumia Egypt's
+// /mobile-phones/ facet for each answers 404 with its own "No results found!" page, and the brand pages
+// that do exist carry no handsets - /motorola/ is corded and cordless landlines, radio batteries and
+// antennas, /one-plus/ is four replacement batteries and a charger, /google/ is Fitbit and Chromecast.
+// Searching handset names (moto g85, moto g56, oneplus 13, oneplus 15, edge 60) returns only Generic
+// and Armor accessories, and 2,333 collected Jumia offers contain not one row for the three brands.
+// Put any of them back here, or in JUMIA_BRANDS, if Jumia starts selling their phones.
+const JBRANDS=(process.env.JUMIA_BRANDS||'apple,samsung,xiaomi,oppo,realme,infinix,honor,vivo,tecno,itel,nokia,huawei,nothing').split(',').map(s=>s.trim()).filter(Boolean);
 const JBP=+process.env.JUMIA_BRAND_PAGES||8;
 // Two ceilings, not one. The main phones category and a brand facet are different listings with
 // different lengths, so they get different numbers: the main category stays at 16 and the brand
@@ -173,6 +180,14 @@ async function jumia(){
     if(firstPage404) byBrand[b].firstPage404=true;
     if(declared&&declared>JBRAND_MAX) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read} - CAPPED at ${JBRAND_MAX} (brand ceiling), this needs the owner`);
     else if(declared&&read<declared) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read}`);
+  }
+  // A brand dropped from the list is not a gap any more: prune the entry with a line, so the file keeps
+  // saying only what is still being tried instead of holding a permanent name nobody attempts.
+  for(const k of Object.keys(gaps)){
+    const g=gaps[k];
+    if(!g||g.store!=='jumia'||JBRANDS.includes(g.brand)) continue;
+    console.log(`facet gaps: jumia/${g.brand} is no longer attempted (removed from the brand list) after ${g.passes} pass(es), first ${stamp(g.firstSeenAt)} - entry pruned`);
+    delete gaps[k];
   }
   // The gaps travel with the data so the next pass knows whether this is the first time or the fifth.
   // Written only when there is something to say, so a clean repo does not grow a file that says nothing;

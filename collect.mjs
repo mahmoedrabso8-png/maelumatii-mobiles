@@ -6,6 +6,15 @@ const pexec=promisify(execFile);
 const unesc=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const num=s=>parseFloat(String(s).replace(/,/g,''));
 const offers=[]; const report={stores:{}};
+// Brand facets that answered 404 on page 1 twice. A brand leaving a retailer is a normal event, so it
+// must not stop the pass: that brand is skipped and everything else publishes. What it must not do is
+// vanish quietly - the entry keeps the first pass it was seen and how many passes it has repeated, so a
+// first occurrence reads as news and a fifth reads as a decision that is waiting. The file travels with
+// the data and gate.mjs prints it in the run verdict (Main, 31 Dec 2026).
+const GAPS_FILE='data/facet-gaps.json';
+const stamp=iso=>String(iso||'').replace('T',' ').replace(/\.\d+Z$/,'Z');
+const loadGaps=()=>{ try{ return JSON.parse(fs.readFileSync(GAPS_FILE,'utf8'))||{}; }catch{ return {}; } };
+const saveGaps=g=>{ try{ fs.mkdirSync('data',{recursive:true}); fs.writeFileSync(GAPS_FILE,JSON.stringify(g,null,1)+'\n'); }catch(e){ console.log(`facet gaps: could not write ${GAPS_FILE} (${e.code||e.message}) - the pass itself is unaffected`); } };
 const stat=(k,o)=>report.stores[k]=Object.assign(report.stores[k]||{pages:0,ok:0,offers:0,errors:[]},o);
 const CAP = +process.env.CAP_PAGES || 1;
 
@@ -63,6 +72,28 @@ async function jumia(){
     skippedPages.push(`${what.replace(/ /g,'')}:${why}`);
     console.log(`MISSING PAGE: jumia ${what} -> ${why} after ${PAGE_ATTEMPTS} attempts, about ${rowsEstimate==null?'unknown':rowsEstimate} offers lost - this pass is not green`);
   };
+
+  // A 404 on page 1 of a brand facet is not the end of a listing. Page 1 exists for any brand still on
+  // sale, so a 404 there means the facet answered 404 for a moment, the brand left the store, or the URL
+  // is wrong. It gets ONE retry, and if it still 404s the brand is skipped for that pass and named.
+  // It does NOT fail the pass (Main, 31 Dec 2026): a brand leaving a retailer is a normal event, and a
+  // site whose Egyptian prices freeze because one brand left one store is worse than a brand missing
+  // from one pass. What it must not do is stay silent, for two reasons: the absence counter is keyed on
+  // the collection timestamp, so a quiet 404 is two passes away from costing a device its index status
+  // for an upstream hiccup; and a brand that has been gone for five passes is a decision, not an event.
+  // A 404 on a later page stays end-of-listing, because a listing that got shorter looks exactly like
+  // that and is normal.
+  const FACET_404_RETRY_MS=+process.env.FACET_404_RETRY_MS||6000;
+  const gaps=loadGaps();
+  const facetGaps=st.facetGaps=[];
+  const facetGone=(b,why)=>{
+    const key=`jumia:${b}`, now=new Date().toISOString(), prev=gaps[key];
+    const passes=((prev&&prev.passes)||0)+1, firstSeenAt=(prev&&prev.firstSeenAt)||now;
+    gaps[key]={store:'jumia',brand:b,firstSeenAt,lastSeenAt:now,passes,status:why};
+    facetGaps.push({brand:b,passes,firstSeenAt,lastSeenAt:now,status:why});
+    const label=passes===1?`first pass, ${stamp(now)}`:`repeat ${passes}, first ${stamp(firstSeenAt)}, last ${stamp(now)}`;
+    console.log(`MISSING PAGE: jumia ${b} facet page 1 -> ${why} (${label}) - brand skipped for this pass, everything else publishes; a 404 on a later page is end-of-listing and stays quiet`);
+  };
   const getPage=async(url,label)=>{
     for(let a=1;a<=PAGE_ATTEMPTS;a++){
       const r=await politeGet(url,{delay:3000,lang:'en'});
@@ -111,22 +142,46 @@ async function jumia(){
   else if(mainDeclared&&mainRead<mainDeclared) console.log(`jumia main category: the listing says ${mainDeclared} pages, we read ${mainRead}`);
   // 2) brand facets: the category page omits the marketplace (multi-seller) listings, these carry them
   for(const b of JBRANDS){
-    let declared=null, read=0;
+    let declared=null, read=0, firstPage404=false;
     const limit=()=>declared?Math.min(declared,JBRAND_MAX):JBP;
     const base=local.length;
     for(let p=1;p<=limit();p++){
-      const r=await getPage(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,`${b} page ${p}`); st.pages++;
+      let r=await getPage(`https://www.jumia.com.eg/mobile-phones/${b}/?page=${p}`,`${b} page ${p}`); st.pages++;
+      if(r.status===404&&p===1){
+        console.log(`jumia: ${b} facet page 1 -> 404, one retry before calling the facet missing`);
+        await sleepMs(FACET_404_RETRY_MS);
+        r=await getPage(`https://www.jumia.com.eg/mobile-phones/${b}/?page=1`,`${b} page 1 retry`); st.pages++;
+        if(r.status===404){ facetGone(b,'404 on page 1 twice'); firstPage404=true; break; }
+      }
       if(r.status===404){ end(`${b} page ${p}`); break; }
       if(!r.ok){ skip(`${b} page ${p}`, r.status||r.skipped||r.error, read?Math.round((local.length-base)/read):null); continue; }
       st.ok++;
-      if(p===1) declared=lastPage(r.text);
+      if(p===1){
+        const key=`jumia:${b}`;
+        if(gaps[key]){
+          const g=gaps[key];
+          console.log(`MISSING PAGE CLEARED: jumia ${b} facet page 1 answered again after ${g.passes} pass(es) (first seen ${stamp(g.firstSeenAt)}) - entry removed`);
+          delete gaps[key];
+        }
+        declared=lastPage(r.text);
+      }
       read++;
       const before=local.length; take(r.text);
       if(local.length===before) break;
     }
     byBrand[b]={declared,read};
+    if(firstPage404) byBrand[b].firstPage404=true;
     if(declared&&declared>JBRAND_MAX) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read} - CAPPED at ${JBRAND_MAX} (brand ceiling), this needs the owner`);
     else if(declared&&read<declared) console.log(`jumia ${b}: the listing says ${declared} pages, we read ${read}`);
+  }
+  // The gaps travel with the data so the next pass knows whether this is the first time or the fifth.
+  // Written only when there is something to say, so a clean repo does not grow a file that says nothing;
+  // the empty write after a recovery is what removes the last entry.
+  if(Object.keys(gaps).length||fs.existsSync(GAPS_FILE)) saveGaps(gaps);
+  const openGaps=Object.values(gaps).filter(g=>g&&g.store==='jumia');
+  if(openGaps.length){
+    console.log(`FACET GAPS: ${openGaps.length} brand facet(s) missing from this pass - carried in the summary, not hidden in the log`);
+    for(const g of openGaps) console.log(`  jumia/${g.brand}: ${g.passes} consecutive pass(es), first ${stamp(g.firstSeenAt)}, last ${stamp(g.lastSeenAt)} - ${g.status}${g.passes>1?' (a repeat, not news)':' (first pass)'}`);
   }
   // one row per listing url
   const seen=new Set();

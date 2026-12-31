@@ -110,4 +110,15 @@ for (const { c, f, h } of countryFreshness().rows.filter(r => ALARM.includes(r.c
   console.log(`country ${label}: newest price ${h.toFixed(1)}h old (data/raw/${f})${h > COUNTRY_MAXH ? ' - STALE, the country alarm will fail this run' : ''}`);
 }
 
+// Brand facets that answered 404 on page 1 twice. The brand is skipped for that pass and everything
+// else publishes, so this is information, not a gate. It is printed here because the run verdict is
+// what gets read: a first pass is news, a fifth is a decision that has been waiting four passes.
+try{
+  const open=Object.values(JSON.parse(fs.readFileSync('data/facet-gaps.json','utf8'))||{});
+  if(open.length){
+    console.log(`FACET GAPS: ${open.length} brand facet(s) missing from the last pass (skipped, the rest published)`);
+    for(const g of open) console.log(`  ${g.store}/${g.brand}: ${g.passes} consecutive pass(es), first ${g.firstSeenAt}, last ${g.lastSeenAt} - ${g.status}${g.passes>1?' (repeat)':' (first)'}`);
+  }
+}catch{}
+
 process.exit(fail ? 1 : 0);

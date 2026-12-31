@@ -612,12 +612,31 @@ if(!ABSENCE.size){
     ABSENCE.set(String(s0).replace(/^\/|\/$/g,''),{at:'seeded',passes:1});
   } }catch{}
 }
+// A second strike only counts when the previous one is at least three hours older (Main, 31 Dec 2026).
+// What the rule is trying to measure is whether the disappearance persisted, and two passes thirteen
+// minutes apart say nothing about that however they were fired. So the separation is the condition, not
+// the trigger: a dispatch is a pass like any other, and branching on what started the run would let the
+// counter advance on a pass three hours later just because a person pressed a button.
+// Closer than the window, the pass is recorded (lastPassAt) and the counter does not move; the anchor
+// `at` stays on the last strike, so a device missing at T, again at T+20m and again at T+3h05 reaches
+// its second strike at T+3h05 rather than being postponed by the pass in between. Restoration is
+// untouched and still one pass: slow to remove, fast to restore.
+const STRIKE_GAP_MS=(+process.env.STRIKE_GAP_HOURS||3)*36e5;
 const strikeFor=slug=>{
   const prev=ABSENCE.get(slug);
-  if(!prev){ ABSENCE.set(slug,{at:fetchedAt,passes:1}); return 1; }
-  if(prev.at===fetchedAt) return prev.passes||1;   // same collection: same verdict, no new strike
+  if(!prev){ ABSENCE.set(slug,{at:fetchedAt,passes:1,lastPassAt:fetchedAt}); return 1; }
+  // Same collection: same verdict, no new strike, so a rebuild reproduces it exactly.
+  if(prev.at===fetchedAt||prev.lastPassAt===fetchedAt) return prev.passes||1;
+  const prevMs=Date.parse(prev.at), nowMs=Date.parse(fetchedAt);
+  // A seeded entry carries 'seeded' instead of a time: those pages were already retired when this rule
+  // arrived, so they keep the strike they came with rather than being un-retired by a clock they never had.
+  const farEnough=!isFinite(prevMs)||!isFinite(nowMs)||(nowMs-prevMs)>=STRIKE_GAP_MS;
+  if(!farEnough){
+    ABSENCE.set(slug,{...prev,lastPassAt:fetchedAt});
+    return prev.passes||1;
+  }
   const passes=(prev.passes||1)+1;
-  ABSENCE.set(slug,{at:fetchedAt,passes});
+  ABSENCE.set(slug,{at:fetchedAt,passes,lastPassAt:fetchedAt});
   return passes;
 };
 for(const d of NO_PRICE){
@@ -721,7 +740,11 @@ for(const d of NO_PRICE){
   let same=false; try{ same=fs.readFileSync(ABSENCE_PATH,'utf8')===next; }catch{}
   if(!same) fs.writeFileSync(ABSENCE_PATH,next);
   const retiredNow=[...ABSENCE.values()].filter(v=>(v.passes||1)>=2).length;
-  console.log('absence.json: '+ABSENCE.size+' devices with a pass and no price, '+retiredNow+' of them on their second strike');
+  // How many are waiting on the three-hour window rather than on another pass: an absence seen again
+  // inside the window, so the counter did not move. Printed so the hold is visible instead of looking
+  // like a page that failed to retire.
+  const heldNow=[...ABSENCE.values()].filter(v=>(v.passes||1)===1&&v.lastPassAt&&v.lastPassAt!==v.at).length;
+  console.log('absence.json: '+ABSENCE.size+' devices with a pass and no price, '+retiredNow+' of them on their second strike, '+heldNow+' held inside the three-hour window');
 }
 // ---------- the sweep keeps its own record ----------
 // data/retired-pages.json used to be maintained by hand next to a build that noindexed pages automatically,

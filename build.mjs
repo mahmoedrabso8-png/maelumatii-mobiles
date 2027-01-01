@@ -743,7 +743,10 @@ for(const d of NO_PRICE){
   // How many are waiting on the three-hour window rather than on another pass: an absence seen again
   // inside the window, so the counter did not move. Printed so the hold is visible instead of looking
   // like a page that failed to retire.
-  const heldNow=[...ABSENCE.values()].filter(v=>(v.passes||1)===1&&v.lastPassAt&&v.lastPassAt!==v.at).length;
+  // Held = the last pass that saw this absence is newer than the last strike, so the counter did not
+  // move. Counted for every entry whatever its pass count: a device already on its second strike can be
+  // held again, and counting only first strikes printed "1 held" on the night 120 were held (1 Jan 2027).
+  const heldNow=[...ABSENCE.values()].filter(v=>v.lastPassAt&&v.at&&v.lastPassAt!==v.at&&((Date.parse(v.lastPassAt)||0)>(Date.parse(v.at)||0))).length;
   console.log('absence.json: '+ABSENCE.size+' devices with a pass and no price, '+retiredNow+' of them on their second strike, '+heldNow+' held inside the three-hour window');
 }
 // ---------- the sweep keeps its own record ----------

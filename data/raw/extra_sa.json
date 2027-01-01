@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-31T17:58:40.202Z",
+ "fetchedAt": "2027-01-01T00:07:45.449Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -347,7 +347,7 @@
    "title": "جوال آبل ايفون 16 بلس (128 جيجابايت)، بينك",
    "storeTitle": "Apple iPhone 16 Plus, 5G, 6.7 inch, 128GB, Teal",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-plus-5g-6-7-inch-128gb-teal/p/100383627",
-   "price": 3599,
+   "price": 4149,
    "oldPrice": 4199,
    "image": null,
    "readField": "json-ld offers.price"
@@ -516,8 +516,8 @@
    "title": "iPhone 17 512GB",
    "storeTitle": "Apple iPhone 17, 5G, 6.3 inch 512GB, Mist Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-512gb-mist-blue/p/100460148",
-   "price": 4899,
-   "oldPrice": 5299,
+   "price": 5299,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },
@@ -542,8 +542,8 @@
    "title": "جوال آبل آيفون 17 برو 256 GB: شاشة 6.3 بوصة مع برو موشن حتى 120 هرتز، شريحة A19 برو، عمر بطارية متطور، نظام كاميرا برو فيوجن مع كاميرا أمامية مركزية؛ أزرق داكن",
    "storeTitle": "Apple iPhone 17 Pro, 5G, 6.3 inch 256GB, Deep Blue",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-   "price": 4499,
-   "oldPrice": 5199,
+   "price": 5199,
+   "oldPrice": null,
    "image": null,
    "readField": "json-ld offers.price"
   },

@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-31T18:35:45.270Z",
+ "fetchedAt": "2027-01-01T01:08:14.111Z",
  "offers": [
   {
    "store": "سامسونج",
@@ -13,19 +13,6 @@
    "oldPrice": null,
    "priceValidTo": null,
    "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-s741blgvmea/gallery/ae-galaxy-s26-fe-sm-s741-sm-s741blgvmea-thumb-554381103"
-  },
-  {
-   "store": "سامسونج",
-   "storeId": "samsung",
-   "country": "ae",
-   "currency": "AED",
-   "title": "جوال جالكسي A57 5G أندرويد بـ 6 ترقيات للنظام وشاشة كبيرة وكاميرا 50 ميجابكسل وبطارية تدوم طويلا و512 جيجابايت و12 جيجابايت رام من سامسونج، لون أزرق (Awesome Icyblue (إصدار الإمارات)",
-   "storeTitle": "Galaxy A57 5G",
-   "url": "https://www.samsung.com/ae/smartphones/galaxy-a/galaxy-a57-5g-awesome-lilac-512gb-sm-a576bzvwmea/",
-   "price": 3069,
-   "oldPrice": null,
-   "priceValidTo": null,
-   "image": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a576bzvwmea/gallery/ae-galaxy-a57-5g-sm-a576-sm-a576bzvwmea-thumb-551655552"
   }
  ]
 }

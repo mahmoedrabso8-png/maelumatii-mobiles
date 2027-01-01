@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T14:03:47.539Z",
+ "updatedAt": "2027-01-01T20:23:40.655Z",
  "drops": [
   {
    "name": "اوبو رينو 15 F 256 جيجا",
@@ -9,6 +9,15 @@
    "sym": "ج.م",
    "country": "مصر",
    "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+  },
+  {
+   "name": "آيفون 16 برو ماكس 256 جيجا",
+   "pct": 2,
+   "prev": "4,899",
+   "cur": "4,799",
+   "sym": "ر.س",
+   "country": "السعودية",
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-16-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
   },
   {
    "name": "ريدمي نوت 15 برو 256 جيجا",

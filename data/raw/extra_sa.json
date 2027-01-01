@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2027-01-01T13:12:52.277Z",
+ "fetchedAt": "2027-01-01T20:23:40.655Z",
  "offers": [
   {
    "store": "إكسترا",
@@ -321,7 +321,7 @@
    "title": "ايفون 16 برو ماكس من ابل، ذاكرة 256 جيجابايت، ناتشورال تيتانيوم (مبتكر)",
    "storeTitle": "Apple iPhone 16 Pro Max, 5G, 6.9 inch, 256GB, Natural Titanium",
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-pro-max-5g-6-9-inch-256gb-natural-titanium/p/100376380",
-   "price": 4899,
+   "price": 4799,
    "oldPrice": 5699,
    "image": null,
    "readField": "json-ld offers.price"
@@ -440,6 +440,19 @@
    "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/apple-iphone-16-pro-max-5g-6-9-inch-512gb-black-titanium/p/100376382",
    "price": 6699,
    "oldPrice": null,
+   "image": null,
+   "readField": "json-ld offers.price"
+  },
+  {
+   "store": "إكسترا",
+   "storeId": "extra",
+   "country": "sa",
+   "currency": "SAR",
+   "title": "جوال ذكي جالكسي A16، يعمل بنظام اندرويد، ثنائي شرائح الاتصال، ذاكرة رام 4 جيجا، ذاكرة تخزين 128 جيجا من سامسونج، رمادي (إصدار المملكة العربية السعودية)",
+   "storeTitle": "Samsung Galaxy A16, 4G, 128GB, 4GB RAM, Black",
+   "url": "https://www.extra.com/en-sa/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a16-4g-128gb-4gb-ram-black/p/100389560",
+   "price": 749,
+   "oldPrice": 799,
    "image": null,
    "readField": "json-ld offers.price"
   },

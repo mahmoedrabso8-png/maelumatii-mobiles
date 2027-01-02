@@ -345,6 +345,11 @@ const ldScan=(page,html)=>{ for(const m of html.matchAll(/<script type="applicat
 const egyScan=(page,html)=>{
   const noScripts=html.replace(/<script[\s\S]*?<\/script>/g,' ').replace(/<style[\s\S]*?<\/style>/g,' ');
   const t=noScripts.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+  // Third surface: ld+json. Its strings are what the index can print, and until now nothing scanned them - a
+  // new Egyptian answer there would have shipped silently because no reader ever sees the block. The scan reads
+  // the block as text, which is safe here because ld+json is data with known structure, unlike script code.
+  const ld=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>m[1]).join(' ');
+  for(const [name,re] of EGY_MARK){ re.lastIndex=0; let m; while((m=re.exec(ld))) EGY_HITS.push({page,name,where:'ld+json',snippet:ld.slice(Math.max(0,m.index-45),m.index+45).trim()}); }
   for(const [name,re] of EGY_MARK){ re.lastIndex=0; let m; while((m=re.exec(t))) EGY_HITS.push({page,name,where:'text',snippet:t.slice(Math.max(0,m.index-45),m.index+45).trim()}); }
   for(const a of noScripts.matchAll(/([a-zA-Z0-9:_-]+)="([^"]*)"/g)){
     const an=a[1], av=a[2];
@@ -1547,6 +1552,8 @@ fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="
   const byMark={}; for(const h of EGY_HITS) byMark[h.name]=(byMark[h.name]||0)+1;
   const uniq=[...new Set(EGY_HITS.map(h=>h.snippet))];
   console.log(`gulf dialect (hard failure): ${EGY_HITS.length} Egyptian marker hit(s) on ${byPage.size} of ${EGY_PAGES.size} gulfified page(s), ${uniq.length} distinct string(s)`);
+  const byWhere={}; for(const h of EGY_HITS){ const k=h.where==='text'?'text':h.where==='ld+json'?'ld+json':'attributes'; byWhere[k]=(byWhere[k]||0)+1; }
+  console.log('  by surface: text '+(byWhere.text||0)+' · attributes '+(byWhere.attributes||0)+' · ld+json '+(byWhere['ld+json']||0));
   console.log('  by marker: '+Object.entries(byMark).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' · '));
   for(const u of uniq.slice(0,10)) console.log('  · '+u);
   if(uniq.length>10) console.log(`  ... and ${uniq.length-10} more distinct strings`);

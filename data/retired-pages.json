@@ -1,8 +1,18 @@
 [
 {
+"slug": "سعر-انفنكس-سمارت-9-128-جيجا",
+"reason": "no price today: noindexed 2 Jan 2027, page stays live",
+"at": "2027-01-02"
+},
+{
 "slug": "سعر-انفنكس-هوت-60i-128-جيجا",
 "reason": "no price today: noindexed 22 Dec 2026, page stays live",
 "at": "2026-12-22"
+},
+{
+"slug": "سعر-اوبو-a3x-128-جيجا",
+"reason": "no price today: noindexed 2 Jan 2027, page stays live",
+"at": "2027-01-02"
 },
 {
 "slug": "سعر-اوبو-find-x10-pro-max-256-جيجا",
@@ -63,11 +73,6 @@
 "at": "2026-12-19"
 },
 {
-"slug": "سعر-بوكو-x8-برو-512-جيجا",
-"reason": "no price today: noindexed 31 Dec 2026, page stays live",
-"at": "2026-12-31"
-},
-{
 "slug": "سعر-تيكنو-سبارك-go-2-128-جيجا",
 "reason": "no price today: noindexed 31 Dec 2026, page stays live",
 "at": "2026-12-31"
@@ -93,6 +98,11 @@
 "at": "2026-12-24"
 },
 {
+"slug": "سعر-ريدمي-نوت-15-برو-256-جيجا",
+"reason": "no price today: noindexed 2 Jan 2027, page stays live",
+"at": "2027-01-02"
+},
+{
 "slug": "سعر-ريدمي-نوت-15-برو-512-جيجا",
 "reason": "no price today: noindexed 31 Dec 2026, page stays live",
 "at": "2026-12-31"
@@ -106,11 +116,6 @@
 "slug": "سعر-ريلمي-14-256-جيجا",
 "reason": "no price today: noindexed 26 Dec 2026, page stays live",
 "at": "2026-12-26"
-},
-{
-"slug": "سعر-ريلمي-16-برو-بلس-256-جيجا",
-"reason": "no price today: noindexed 31 Dec 2026, page stays live",
-"at": "2026-12-31"
 },
 {
 "slug": "سعر-سامسونج-a25-256-جيجا",
@@ -150,14 +155,14 @@
 "at": "2026-12-21"
 },
 {
+"slug": "سعر-شاومي-14c-256-جيجا",
+"reason": "no price today: noindexed 2 Jan 2027, page stays live",
+"at": "2027-01-02"
+},
+{
 "slug": "سعر-فيفو-v25e-128-جيجا",
 "reason": "no price today: noindexed 26 Dec 2026, page stays live",
 "at": "2026-12-26"
-},
-{
-"slug": "سعر-فيفو-x300-fe-256-جيجا",
-"reason": "no price today: noindexed 31 Dec 2026, page stays live",
-"at": "2026-12-31"
 },
 {
 "slug": "سعر-فيفو-y21d-128-جيجا",
@@ -168,6 +173,16 @@
 "slug": "سعر-فيفو-y31-256-جيجا",
 "reason": "no price today: noindexed 26 Dec 2026, page stays live",
 "at": "2026-12-26"
+},
+{
+"slug": "سعر-هواوي-نوفا-14i-256-جيجا",
+"reason": "no price today: noindexed 2 Jan 2027, page stays live",
+"at": "2027-01-02"
+},
+{
+"slug": "سعر-هواوي-نوفا-16s-256-جيجا",
+"reason": "no price today: noindexed 2 Jan 2027, page stays live",
+"at": "2027-01-02"
 },
 {
 "slug": "سعر-هونر-400-لايت-256-جيجا",

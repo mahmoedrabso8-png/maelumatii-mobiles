@@ -277,8 +277,16 @@ const GULF=[['اللي لازم تعرفه عن','ما يجب أن تعرفه ع
 // <th> elements, so the string «كان / بقى / النزول» never exists in the HTML and a phrase key could
 // never match - the dead-entry defect this table already had twice).
 const GULF_WORD={'بقى':'الحالي','النزول':'الانخفاض'};
+// The pair table also has to reach structured data. Google can print a FAQ answer straight out of ld+json, so an
+// Egyptian answer there reaches the index even when the reader sees MSA on the page. gulfify used to skip every
+// <script> block; it now translates the JSON body of ld+json blocks and still leaves every other script alone.
+// The replacements are Arabic-only, so they cannot touch JSON syntax - but the build parses every block after
+// the rewrite rather than trusting that (ldScan below).
 function gulfify(html){ return html.split(/(<script[\s\S]*?<\/script>|<[^>]+>)/).map(p=>{
-  if(p.startsWith('<')) return p;
+  if(p.startsWith('<')){
+    const m=/^<script type="application\/ld\+json">([\s\S]*)<\/script>$/.exec(p);
+    return m?`<script type="application/ld+json">${GULF.reduce((x,[a,b])=>x.split(a).join(b),m[1])}</script>`:p;
+  }
   const t=p.trim();
   if(GULF_WORD[t]) return p.replace(t,GULF_WORD[t]);
   return GULF.reduce((x,[a,b])=>x.split(a).join(b),p);
@@ -329,6 +337,11 @@ const EGY_HITS=[]; const EGY_PAGES=new Set(); const HAMZA_HITS=[];
 // Two passes, because the page a reader sees is the served HTML plus what TABSJS writes into it from the
 // data-* attributes. Text nodes are one; attribute values are the other, and the GULF table skips them.
 const DISPLAY_ATTRS=/^(data-[a-z0-9-]+|alt|title|aria-label|placeholder)$/i;
+// Structured data is the surface we hand the index, so it is checked as data and not as text: after the pair
+// table has rewritten the strings inside a gulfified page's ld+json, every block must still parse as JSON.
+// A pair that broke the JSON would otherwise ship silently, because no reader ever sees that block.
+const LD_BAD=[];
+const ldScan=(page,html)=>{ for(const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){ try{ JSON.parse(m[1]); }catch(e){ LD_BAD.push({page,error:String(e.message).slice(0,140)}); } } };
 const egyScan=(page,html)=>{
   const noScripts=html.replace(/<script[\s\S]*?<\/script>/g,' ').replace(/<style[\s\S]*?<\/style>/g,' ');
   const t=noScripts.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
@@ -353,7 +366,7 @@ const orthoScan=(page,html)=>{
     for(let i=av.indexOf('ايفون');i>=0;i=av.indexOf('ايفون',i+1)) HAMZA_HITS.push({page,where:an,snippet:av.slice(Math.max(0,i-40),i+40).trim()});
   }
 };
-function layout(o){ let h=layoutRaw(o); h=aleph(h); if(o.gulf){ h=gulfify(h); EGY_PAGES.add(o.canonical); egyScan(o.canonical,h); } orthoScan(o.canonical,h); return addCrumbLd(h,o.canonical); }
+function layout(o){ let h=layoutRaw(o); h=aleph(h); if(o.gulf){ h=gulfify(h); EGY_PAGES.add(o.canonical); egyScan(o.canonical,h); ldScan(o.canonical,h); } orthoScan(o.canonical,h); return addCrumbLd(h,o.canonical); }
 // BreadcrumbList JSON-LD derived from the visible <nav class="cr"> breadcrumb, so it always matches the page. Skipped when the page already carries one.
 function addCrumbLd(h,canonical){ if(!canonical||h.indexOf('"@type":"BreadcrumbList"')>=0) return h; const m=h.match(/<nav class="cr">([\s\S]*?)<\/nav>/); if(!m) return h; const items=[]; for(const s of m[1].split('›')){ const a=s.match(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/); if(a){ items.push({name:a[2].replace(/<[^>]+>/g,'').trim(),item:a[1]==='/'?BASE+'/':urlOf(a[1])}); } else { const t=s.replace(/<[^>]+>/g,'').trim(); if(t) items.push({name:t,item:canonical}); } } if(items.length<2) return h; const ld={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.name,item:x.item}))}; return h.replace('</head>',`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script></head>`); }
 const shortTitle=t=>{ if(t.length<=70) return t; t=t.replace(' النهاردة','').replace(' اليوم','').replace(' | مقارنة السعر والمواصفات',''); if(t.length<=70) return t; return t.replace(` | ${SITE}`,''); };
@@ -1534,8 +1547,10 @@ fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="
   const hPages=new Set(HAMZA_HITS.map(h=>h.page));
   console.log(`iphone name (hard failure): ${HAMZA_HITS.length} bare «ايفون» in visible text or displayed attributes on ${hPages.size} page(s)`);
   for(const h of HAMZA_HITS.slice(0,10)) console.log(`  · ${h.where}: ${h.snippet}`);
-  if(EGY_HITS.length||HAMZA_HITS.length){
-    console.error(`Build refused: ${EGY_HITS.length} Egyptian marker hit(s) on gulfified pages, ${HAMZA_HITS.length} bare «ايفون» in visible text or displayed attributes.`);
+  console.log(`ld+json (hard failure): ${LD_BAD.length} block(s) that stop parsing as JSON after the Gulf pair table on gulfified pages`);
+  for(const b of LD_BAD.slice(0,5)) console.log(`  · ${b.page}: ${b.error}`);
+  if(EGY_HITS.length||HAMZA_HITS.length||LD_BAD.length){
+    console.error(`Build refused: ${EGY_HITS.length} Egyptian marker hit(s) on gulfified pages, ${HAMZA_HITS.length} bare «ايفون» in visible text or displayed attributes, ${LD_BAD.length} unparseable ld+json block(s).`);
     console.error('  A Gulf page that reads Egyptian, or a name without its hamza, is not publishable: fix the string or add it to the GULF table.');
     process.exit(1);
   }

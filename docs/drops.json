@@ -1,41 +1,32 @@
 {
- "updatedAt": "2027-01-01T20:23:40.655Z",
+ "updatedAt": "2027-01-02T02:48:50.139Z",
  "drops": [
   {
-   "name": "اوبو رينو 15 F 256 جيجا",
-   "pct": 7.4,
-   "prev": "29,999",
-   "cur": "27,777",
+   "name": "سامسونج A27 128 جيجا",
+   "pct": 5.1,
+   "prev": "18,700",
+   "cur": "17,747",
    "sym": "ج.م",
    "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%88%D8%A8%D9%88-%D8%B1%D9%8A%D9%86%D9%88-15-f-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-a27-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "آيفون 16 برو ماكس 256 جيجا",
-   "pct": 2,
-   "prev": "4,899",
-   "cur": "4,799",
-   "sym": "ر.س",
-   "country": "السعودية",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%8A%D9%81%D9%88%D9%86-16-%D8%A8%D8%B1%D9%88-%D9%85%D8%A7%D9%83%D8%B3-256-%D8%AC%D9%8A%D8%AC%D8%A7/?c=sa"
-  },
-  {
-   "name": "ريدمي نوت 15 برو 256 جيجا",
-   "pct": 1.9,
-   "prev": "26,000",
-   "cur": "25,500",
+   "name": "سامسونج S26 256 جيجا",
+   "pct": 1.3,
+   "prev": "47,499",
+   "cur": "46,903",
    "sym": "ج.م",
    "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B1%D9%8A%D8%AF%D9%85%D9%8A-%D9%86%D9%88%D8%AA-15-%D8%A8%D8%B1%D9%88-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   },
   {
-   "name": "انفنكس هوت 60 128 جيجا",
-   "pct": 1.7,
-   "prev": "12,350",
-   "cur": "12,143",
+   "name": "سامسونج S26 FE 256 جيجا",
+   "pct": 1.2,
+   "prev": "41,111",
+   "cur": "40,633",
    "sym": "ج.م",
    "country": "مصر",
-   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%86%D9%81%D9%86%D9%83%D8%B3-%D9%87%D9%88%D8%AA-60-128-%D8%AC%D9%8A%D8%AC%D8%A7/"
+   "url": "https://mobiles.maelumatii.com/%D8%B3%D8%B9%D8%B1-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC-s26-fe-256-%D8%AC%D9%8A%D8%AC%D8%A7/"
   }
  ]
 }

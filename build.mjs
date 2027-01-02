@@ -273,7 +273,52 @@ const GULF=[['اللي لازم تعرفه عن','ما يجب أن تعرفه ع
 function gulfify(html){ return html.split(/(<script[\s\S]*?<\/script>|<[^>]+>)/).map(p=>p.startsWith('<')?p:GULF.reduce((t,[a,b])=>t.split(a).join(b),p)).join(''); }
 const ALEPH=t=>t.replace(/ايفون/g,'آيفون');
 const aleph=h=>h.split(/(<script[\s\S]*?<\/script>|<title>[\s\S]*?<\/title>|<[^>]+>)/).map(t=>/^<title>/.test(t)||/^<meta (?:name|property)="(?:description|og:description|og:title|twitter:description|twitter:title)"/.test(t)||/^<img /.test(t)||/^<button /.test(t)||/^<script type="application\/ld\+json"/.test(t)?ALEPH(t):t.startsWith('<')?t:t.replace(/(^|[^ء-ي])ايفون/g,'$1آيفون')).join('');
-function layout(o){ let h=layoutRaw(o); h=aleph(h); if(o.gulf) h=gulfify(h); return addCrumbLd(h,o.canonical); }
+// ---------- Gulf pages must not read Egyptian ----------
+// A Gulf page is one whose text goes through the GULF table: a device page with no Egypt price, and the hub,
+// list and tool pages written for the Gulf. That table only translates what it is given, so a string nobody
+// added ships in Egyptian next to MSA and the reader gets a page that changes dialect mid-sentence (2 Jan 2027:
+// the chart note did exactly that, and a reader noticed before we did).
+// This scan counts every Egyptian form it can see on a page gulfify actually processed - not every page that
+// happens to carry a Gulf section, which is a different set and is Egyptian by rule - and prints them.
+// Warn-only for now: the count is reported on every build and the exit code is unchanged until the count
+// reaches zero, at which point the same scan fails the build.
+// What it cannot see: Egyptian that carries no marker at all - word order, idioms, and vocabulary outside the
+// list below. A clean report is evidence, not proof.
+const EGY_MARK=[
+ ['ده',/(?<![\u0621-\u064A])ده(?![\u0621-\u064A])/g],
+ ['اللي',/اللي/g],
+ ['مش',/(?<![\u0621-\u064A])مش(?![\u0621-\u064A])/g],
+ ['مفيش',/مفيش/g],
+ ['عشان',/عشان/g],
+ ['دلوقتي',/دلوقتي/g],
+ ['النهاردة',/النهاردة/g],
+ ['كده',/(?<![\u0621-\u064A])كده/g],
+ ['برضه',/برضه/g],
+ ['بردو',/بردو/g],
+ ['جوه',/(?<![\u0621-\u064A])جوه/g],
+ ['لسه',/(?<![\u0621-\u064A])لسه/g],
+ ['بتاع',/بتاع/],
+ ['خالص',/(?<![\u0621-\u064A])خالص(?![\u0621-\u064A])/g],
+ ['أوي',/(?<![\u0621-\u064A])(?:أوي|اوي)(?![\u0621-\u064A])/g],
+ ['جامد',/جامد/g],
+ ['عايز',/(?:عايز|عاوز)/g],
+ ['خلاص',/خلاص(?!ة)/g],
+ ['زي ما',/زي ما/g],
+ ['على طول',/على طول/g],
+ ['هينفع',/هينفع/g],
+ ['بقى',/(?<![\u0621-\u064A])(?:بقى|بقا)(?![\u0621-\u064A])/g],
+ ['حاليا',/حاليا(?!ً)/g],
+ ['بـ + فعل',/(?<![\u0621-\u064A])بن(?:تابع|سجّل|سجل|حط|قرا|كتب|عرض|قارن|جيب)/g],
+ ['بت + فعل',/(?<![\u0621-\u064A])بت(?:تغير|تبني|عرض|ظهر|قارن|كبر)/g],
+ ['بي + فعل',/(?<![\u0621-\u064A])بي(?:عرض|ظهر|قارن|كبر|تبني)/g],
+ ['هـ + فعل',/ه(?:يظهر|يبقى|نجيب|تعمل|عمل|نعمل|تشوف|يطلع)/g],
+];
+const EGY_HITS=[]; const EGY_PAGES=new Set();
+const egyScan=(page,html)=>{
+  const t=html.replace(/<script[\s\S]*?<\/script>/g,' ').replace(/<style[\s\S]*?<\/style>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+  for(const [name,re] of EGY_MARK){ re.lastIndex=0; let m; while((m=re.exec(t))) EGY_HITS.push({page,name,snippet:t.slice(Math.max(0,m.index-45),m.index+45).trim()}); }
+};
+function layout(o){ let h=layoutRaw(o); h=aleph(h); if(o.gulf){ h=gulfify(h); EGY_PAGES.add(o.canonical); egyScan(o.canonical,h); } return addCrumbLd(h,o.canonical); }
 // BreadcrumbList JSON-LD derived from the visible <nav class="cr"> breadcrumb, so it always matches the page. Skipped when the page already carries one.
 function addCrumbLd(h,canonical){ if(!canonical||h.indexOf('"@type":"BreadcrumbList"')>=0) return h; const m=h.match(/<nav class="cr">([\s\S]*?)<\/nav>/); if(!m) return h; const items=[]; for(const s of m[1].split('›')){ const a=s.match(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/); if(a){ items.push({name:a[2].replace(/<[^>]+>/g,'').trim(),item:a[1]==='/'?BASE+'/':urlOf(a[1])}); } else { const t=s.replace(/<[^>]+>/g,'').trim(); if(t) items.push({name:t,item:canonical}); } } if(items.length<2) return h; const ld={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.name,item:x.item}))}; return h.replace('</head>',`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script></head>`); }
 const shortTitle=t=>{ if(t.length<=70) return t; t=t.replace(' النهاردة','').replace(' اليوم','').replace(' | مقارنة السعر والمواصفات',''); if(t.length<=70) return t; return t.replace(` | ${SITE}`,''); };
@@ -1441,6 +1486,16 @@ if(GONE_DROPPED.length) console.log('redirects dropped for pages this build gene
 const GONE_RULES=GONE_KEPT.map(([from,to])=>`${encodeURI(from)} ${encodeURI(to)} 301`).join('\n');
 fs.writeFileSync(path.join(OUT,'_redirects'),`https://mobiles-maelumatii.pages.dev/* https://mobiles.maelumatii.com/:splat 301!\n${GONE_RULES}\n`);
 fs.writeFileSync(path.join(OUT,'bot.html'),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>MaelumatiiBot</title><body style="font-family:sans-serif;max-width:600px;margin:40px auto"><h1>MaelumatiiBot</h1><p>زاحف أسعار موبايلات بيقرأ صفحات المنتجات العامة بس، بيحترم robots.txt وبيسيب فاصل 3 ثواني على الأقل بين الطلبات لكل موقع، وبيتشغل كام مرة في اليوم بالكتير.</p></body></html>`);
+// Warn-only for now. The commit that takes this count to zero turns the same scan into a hard failure.
+{
+  const byPage=new Map(); for(const h of EGY_HITS) byPage.set(h.page,(byPage.get(h.page)||0)+1);
+  const byMark={}; for(const h of EGY_HITS) byMark[h.name]=(byMark[h.name]||0)+1;
+  const uniq=[...new Set(EGY_HITS.map(h=>h.snippet))];
+  console.log(`gulf dialect (warn-only): ${EGY_HITS.length} Egyptian marker hit(s) on ${byPage.size} of ${EGY_PAGES.size} gulfified page(s), ${uniq.length} distinct string(s)`);
+  console.log('  by marker: '+Object.entries(byMark).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' · '));
+  for(const u of uniq.slice(0,10)) console.log('  · '+u);
+  if(uniq.length>10) console.log(`  ... and ${uniq.length-10} more distinct strings`);
+}
 const summary={devices:list.length,noPriceDevices:NO_PRICE.length,pages:urls.length,brands:Object.keys(byBrand).length,skippedOffers:skipped,offers:offers.length,byCountry:{},byStore:{}};
 for(const c of ['eg','sa','ae','kw']){ const s=covStats(c); if(!s.n) continue; console.log(`h1 ${c}: ${s.thin?'بدون اليوم':'مع اليوم'} (${s.fr}/${s.n} بأسعار اليوم، ${s.stores} متجر)`); }
 console.log(`strip: ${STRIP_PAGES} product pages show at least one recorded (not today's) price, ${STRIP_OLD} country blocks. The static page always carries the recorded wording; the script upgrades a block to أقل سعر / اليوم only when its row was collected on the reader's Cairo day.`);

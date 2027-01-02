@@ -1029,9 +1029,12 @@ for(const c of CORDER){ for(const X of (BANDS[c]||[])){
   const u='/'+slugAr(`أفضل موبايل تحت ${X} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))+'/';
   const h1=`أفضل موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}`;
   const noteText=c==='eg'?`آخر تحديث للأسعار: ${esc(upd)}. الموبايلات هنا كلها سعرها ${X.toLocaleString('en-US')} ${unitWord[c]} أو أقل في ${cityName[c]} حسب المتاجر اللي بنتابعها، ومترتبة حسب الأكثر بحثاً على جوجل، مش حسب الجودة. الأسعار بتتغير، افتح رابط المتجر وتأكد قبل الشراء.`:`الهواتف التالية بأسعار ${X.toLocaleString('en-US')} ${unitWord[c]} أو أقل في ${cityName[c]} وفق الأسعار المسجلة لدينا من المتاجر بتواريخ تجميعها، ومرتبة حسب الأكثر بحثاً على جوجل. افتح رابط المتجر للتحقق من السعر النهائي والتوفر الآن.`;
-  const faq=[[`ايه أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}؟`,`حسب أسعار المتاجر المسجلة لدينا، أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} هو ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`]];
+  // The heading is the question itself and the answer sits under it: one array feeds the page and the
+  // ld+json, so the markup only ever describes text a reader can see.
+  const bq=`${c==='eg'?'ايه':'ما'} أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}؟`;
+  const faq=[[bq,`حسب أسعار المتاجر المسجلة لدينا، أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} هو ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`]];
   const cUrl=c==='eg'?'/':'/'+slugAr(`أسعار الجوالات في ${cityName[c]}`)+'/';
-  const body=`<nav class="cr"><a href="/">الرئيسية</a> › <a href="${cUrl}">${cityName[c]}</a> › ${esc(h1)}</nav><h1>${esc(h1)}</h1><p class="note">${noteText}</p><div class="card">${tblFor(ds,c)}</div><h2>أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]}</h2><p>${esc(faq[0][1])}</p><h2>فئات سعر تانية</h2><div class="chips">${BANDS[c].filter(x=>x!==X&&BUDGET_OK.has(c+':'+x)).map(x=>`<a href="/${slugAr(`أفضل موبايل تحت ${x} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))}/">تحت ${x.toLocaleString('en-US')} ${unitWord[c]}</a>`).join('')}</div>`;
+  const body=`<nav class="cr"><a href="/">الرئيسية</a> › <a href="${cUrl}">${cityName[c]}</a> › ${esc(h1)}</nav><h1>${esc(h1)}</h1><p class="note">${noteText}</p><div class="card">${tblFor(ds,c)}</div><h2>${esc(faq[0][0])}</h2><p>${esc(faq[0][1])}</p><h2>فئات سعر تانية</h2><div class="chips">${BANDS[c].filter(x=>x!==X&&BUDGET_OK.has(c+':'+x)).map(x=>`<a href="/${slugAr(`أفضل موبايل تحت ${x} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))}/">تحت ${x.toLocaleString('en-US')} ${unitWord[c]}</a>`).join('')}</div>`;
   write(u,layout({title:`${h1} | ${SITE}`,desc:`${h1}: ${ds.slice(0,3).map(devName).join('، ')} وغيرهم، بأسعار المتاجر المسجلة.`,canonical:urlOf(u),body,ld:[faqLd(faq)],gulf:c!=='eg'}));
   urls.push({u,p:0.8}); contentLinks.push({u,t:h1}); budgetByC[c].push({u,t:`تحت ${X.toLocaleString('en-US')} ${unitWord[c]}`});
 }}
@@ -1053,12 +1056,13 @@ for (const c of ['eg', 'sa']) {
     const h1 = `${f.name} في ${where}`;
     const u = '/' + slugAr(`${f.name} في ${where}`) + '/';
     const cheapest = ds.slice().sort((a, b) => a.by[c][0].price - b.by[c][0].price)[0];
-    const faq = [
-      [`كم موبايل ${f.name.replace('موبايلات ', '')} متاح في ${where}؟`,
-       `المتاجر اللي بنتابعها فيها ${ds.length} موبايل مطابق لشرط ${f.name} في ${where}، وكلهم بأسعار مسجلة عندنا.`],
-      [`ايه أرخص موبايل ${f.name.replace('موبايلات ', '')} في ${where}؟`,
-       `أرخص واحد في القائمة ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`],
-    ];
+    // One question, the price one: the count is already the sentence under the h1, and the list is ordered
+    // by demand rather than price, so "the cheapest one in the list" would be wrong - it is the cheapest of
+    // the matching set. The same array feeds the visible block and the ld+json.
+    const faq = [[
+      `${c === 'eg' ? 'ايه' : 'ما'} أرخص موبايل ${f.name.replace('موبايلات ', '')} في ${where}؟`,
+      `أرخص واحد بينهم ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`,
+    ]];
     const otherFilters = SPEC_FILTERS.filter(x => x.k !== f.k && filterByC[c].length && false).map(x => x.name);
     const bandLinks = (BANDS[c] || []).filter(X => BUDGET_OK.has(c + ':' + X))
       .map(X => `<a href="/${slugAr(`أفضل موبايل تحت ${X} ${unitWord[c]}` + (c === 'eg' ? '' : ' في ' + cityName[c]))}/">تحت ${X.toLocaleString('en-US')} ${unitWord[c]}</a>`).join('');
@@ -1066,8 +1070,8 @@ for (const c of ['eg', 'sa']) {
 <h1>${esc(h1)}</h1>
 <p class="note">آخر تحديث للأسعار: ${esc(upd)}. ${ds.length} موبايل مطابق، مرتبين حسب الأكثر بحثاً مش حسب الجودة. الأسعار من المتاجر اللي بنتابعها وبتتغير.</p>
 <div class="card">${tblFor(ds, c)}</div>
-<h2>أرخص موبايل ${esc(f.name)}</h2>
-<p>${esc(faq[1][1])}</p>
+<h2>${esc(faq[0][0])}</h2>
+<p>${esc(faq[0][1])}</p>
 <h2>فلاتر وفئات قريبة</h2>
 <div class="chips">${filterByC[c].filter(x => x.u !== u).map(x => `<a href="${x.u}">${esc(x.t)}</a>`).join('')}${bandLinks}</div>`;
     write(u, layout({

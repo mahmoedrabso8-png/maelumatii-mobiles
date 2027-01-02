@@ -1025,14 +1025,28 @@ for(const c of CORDER){ for(const X of (BANDS[c]||[])){
   const ok=(d)=>d.by[c]&&d.by[c][0].price<=X&&(c==='eg'?d.by[c][0].state==='fresh':true);
   const ds=list.filter(ok).sort((a,b)=>b.demand-a.demand||a.by[c][0].price-b.by[c][0].price).slice(0,15);
   if(!BUDGET_OK.has(c+':'+X)) continue;
-  const cheapest=list.filter(ok).sort((a,b)=>a.by[c][0].price-b.by[c][0].price)[0];
+  // The answer names the cheapest device inside this band's own window, not the global cheapest: a reader who
+  // opened "under 8,000" told us their ceiling, and a 2,300-pound phone answers a question they did not ask.
+  // Windows are lower-exclusive and upper-inclusive, so a device priced exactly on a boundary lands in the
+  // higher band only and never answers two adjacent pages.
+  const bi=(BANDS[c]||[]).indexOf(X);
+  const lo=bi>0?BANDS[c][bi-1]:0;
+  const inBand=(d)=>d.by[c]&&d.by[c][0].price>lo&&d.by[c][0].price<=X&&(c==='eg'?d.by[c][0].state==='fresh':true);
+  const bandDs=list.filter(inBand).sort((a,b)=>a.by[c][0].price-b.by[c][0].price);
+  const cheapest=bandDs[0];
   const u='/'+slugAr(`أفضل موبايل تحت ${X} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))+'/';
   const h1=`أفضل موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}`;
   const noteText=c==='eg'?`آخر تحديث للأسعار: ${esc(upd)}. الموبايلات هنا كلها سعرها ${X.toLocaleString('en-US')} ${unitWord[c]} أو أقل في ${cityName[c]} حسب المتاجر اللي بنتابعها، ومترتبة حسب الأكثر بحثاً على جوجل، مش حسب الجودة. الأسعار بتتغير، افتح رابط المتجر وتأكد قبل الشراء.`:`الهواتف التالية بأسعار ${X.toLocaleString('en-US')} ${unitWord[c]} أو أقل في ${cityName[c]} وفق الأسعار المسجلة لدينا من المتاجر بتواريخ تجميعها، ومرتبة حسب الأكثر بحثاً على جوجل. افتح رابط المتجر للتحقق من السعر النهائي والتوفر الآن.`;
   // The heading is the question itself and the answer sits under it: one array feeds the page and the
   // ld+json, so the markup only ever describes text a reader can see.
-  const bq=`${c==='eg'?'ايه':'ما'} أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} في ${cityName[c]}؟`;
-  const faq=[[bq,`حسب أسعار المتاجر المسجلة لدينا، أرخص موبايل تحت ${X.toLocaleString('en-US')} ${unitWord[c]} هو ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`]];
+  const rng=lo>0?`بين ${lo.toLocaleString('en-US')} و ${X.toLocaleString('en-US')} ${unitWord[c]}`:`تحت ${X.toLocaleString('en-US')} ${unitWord[c]}`;
+  const bq=c==='eg'?`ايه أرخص موبايل ${lo>0?`سعره ${rng}`:`${rng}`} في ${cityName[c]}؟`:`ما أرخص موبايل ${lo>0?`سعره ${rng}`:`${rng}`} في ${cityName[c]}؟`;
+  const ba=cheapest
+    ? `أرخص واحد سعره ${rng} هو ${devName(cheapest)} بسعر ${fmt(cheapest.by[c][0].price)} ${CUR[c].sym} من ${cheapest.by[c][0].store}.`
+    : (c==='eg'
+      ? `مفيش موبايل عندنا بسعر مسجل في الفئة دي (${rng}) دلوقتي.`
+      : `لا يوجد موبايل لدينا بسعر مسجّل في هذه الفئة (${rng}) حاليًا.`);
+  const faq=[[bq,ba]];
   const cUrl=c==='eg'?'/':'/'+slugAr(`أسعار الجوالات في ${cityName[c]}`)+'/';
   const body=`<nav class="cr"><a href="/">الرئيسية</a> › <a href="${cUrl}">${cityName[c]}</a> › ${esc(h1)}</nav><h1>${esc(h1)}</h1><p class="note">${noteText}</p><div class="card">${tblFor(ds,c)}</div><h2>${esc(faq[0][0])}</h2><p>${esc(faq[0][1])}</p><h2>فئات سعر تانية</h2><div class="chips">${BANDS[c].filter(x=>x!==X&&BUDGET_OK.has(c+':'+x)).map(x=>`<a href="/${slugAr(`أفضل موبايل تحت ${x} ${unitWord[c]}`+(c==='eg'?'':' في '+cityName[c]))}/">تحت ${x.toLocaleString('en-US')} ${unitWord[c]}</a>`).join('')}</div>`;
   write(u,layout({title:`${h1} | ${SITE}`,desc:`${h1}: ${ds.slice(0,3).map(devName).join('، ')} وغيرهم، بأسعار المتاجر المسجلة.`,canonical:urlOf(u),body,ld:[faqLd(faq)],gulf:c!=='eg'}));

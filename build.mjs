@@ -259,6 +259,30 @@ for(const d of list){ d.url=devSlug(d); }
   for(const d of NO_PRICE) put(d);
   fs.writeFileSync('data/titles.json',JSON.stringify(Object.fromEntries(Object.entries(map).sort()),null,1)+'\n');
 }
+// ---------- retired device pages ----------
+// A page that cannot show a price and cannot send the reader to the product is not thin, it is empty: a title,
+// a sentence saying we do not know, and a spec table. data/retired-devices.json holds those pages by slug with
+// the reason and the date. It is an input the build reads, not a record someone keeps beside an automated
+// action: retired-pages.json drifted 47 pages behind in a day that way (20 Dec 2026).
+// A slug in the file is not built while the device has no price. If the device gains a price it comes back as a
+// normal page, and the build says so on every run, because we stop publishing the page and not the device.
+// The file is read strictly. A missing or malformed list would put all 82 pages back on the site with every other
+// control green, since nothing else counts them, so that case stops the build instead of passing quietly.
+const RETIRED_PATH='data/retired-devices.json';
+const RETIRED_DEVICES=new Set();
+{
+  let raw; try{ raw=fs.readFileSync(RETIRED_PATH,'utf8'); }
+  catch(e){ console.error(`Build refused: cannot read ${RETIRED_PATH} (${e.code||e.message}). It is the list of pages we do not publish; without it every one of them comes back.`); process.exit(1); }
+  let arr; try{ arr=JSON.parse(raw); }
+  catch(e){ console.error(`Build refused: ${RETIRED_PATH} is not valid JSON (${e.message}).`); process.exit(1); }
+  if(!Array.isArray(arr)){ console.error(`Build refused: ${RETIRED_PATH} must be a JSON array of slugs or {slug} objects.`); process.exit(1); }
+  for(const x of arr){ const u=typeof x==='string'?x:(x&&x.slug); if(u) RETIRED_DEVICES.add(String(u).replace(/^\/|\/$/g,'')); }
+}
+let RETIRED_SKIPPED=0;
+{ const keep=[]; for(const d of NO_PRICE){ const s=decodeURIComponent(devSlug(d)).replace(/^\/|\/$/g,''); if(RETIRED_DEVICES.has(s)){ RETIRED_SKIPPED++; continue; } keep.push(d); }
+  NO_PRICE.length=0; NO_PRICE.push(...keep); }
+const RETIRED_BACK=list.filter(d=>RETIRED_DEVICES.has(decodeURIComponent(devSlug(d)).replace(/^\/|\/$/g,'')));
+
 
 const primaryCountry = d => d.countries[0];
 const lowest = d => { const c=primaryCountry(d); return {c,o:d.by[c][0]}; };
@@ -537,6 +561,11 @@ const PREV_URLS=new Set(); { try{
 // that is retired while it still had Search Console impressions says so where the retirement is recorded
 // (19 Dec 2026: 56 no-price pages carried 134 impressions and 4 clicks between them).
 const RETIRED=new Set(); { try{ for(const x of JSON.parse(fs.readFileSync('data/retired-pages.json','utf8'))){ const u=typeof x==='string'?x:(x&&x.slug); if(u) RETIRED.add(String(u).replace(/^\/|\/$/g,'')); } }catch{} }
+// The page-churn guard refuses to publish when a fixed URL stops being written, unless the URL is retired. A
+// page we do not publish is retired by definition, so the two lists are merged here rather than duplicated in
+// both files: retired-pages.json stays what the noindex writes, retired-devices.json stays what we chose to stop
+// publishing, and the guard reads both.
+for(const s of RETIRED_DEVICES) RETIRED.add(s);
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
 // Manual in-page ad unit removed at the owner's request (2026-12-12).
 // Auto ads stay on: the adsbygoogle.js loader in the head is untouched.
@@ -854,7 +883,12 @@ for(const d of NO_PRICE){
   // move. Counted for every entry whatever its pass count: a device already on its second strike can be
   // held again, and counting only first strikes printed "1 held" on the night 120 were held (1 Jan 2027).
   const heldNow=[...ABSENCE.values()].filter(v=>v.lastPassAt&&v.at&&v.lastPassAt!==v.at&&((Date.parse(v.lastPassAt)||0)>(Date.parse(v.at)||0))).length;
-  console.log('absence.json: '+ABSENCE.size+' devices with a pass and no price, '+retiredNow+' of them on their second strike, '+heldNow+' held inside the three-hour window');
+  // Printed on every run, including the zeros: a count that only appears when it is interesting is a count nobody
+// can tell apart from a build that never looked.
+console.log(`retired-devices: ${RETIRED_DEVICES.size} entries, ${RETIRED_SKIPPED} page(s) skipped, ${RETIRED_BACK.length} back with a price`);
+for(const d of RETIRED_BACK) console.log('  back with a price, so its page is built again: '+decodeURIComponent(devSlug(d)).replace(/^\/|\/$/g,''));
+{ const unmatched=RETIRED_DEVICES.size-RETIRED_SKIPPED-RETIRED_BACK.length; if(unmatched>0) console.log(`  ${unmatched} entr${unmatched===1?'y':'ies'} in the list match no device in this build`); }
+console.log('absence.json: '+ABSENCE.size+' devices with a pass and no price, '+retiredNow+' of them on their second strike, '+heldNow+' held inside the three-hour window');
 }
 // ---------- the sweep keeps its own record ----------
 // data/retired-pages.json used to be maintained by hand next to a build that noindexed pages automatically,

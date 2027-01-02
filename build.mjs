@@ -566,7 +566,7 @@ function needBlock(d,nm,b){
     if(sim.length)pts.push(`موبايلات ${esc(b.ar)} قريبة في السعر (±15%) في ${CUR[c0].name}: ${sim.slice(0,3).map(x=>`<a href="${x.url}">${esc(devName(x))}</a>`).join('، ')}`);
     const all=list.filter(x=>FR(x,c0).length).map(x=>FR(x,c0)[0].price).sort((a,b)=>a-b); const rank=all.filter(p=>p<=mine).length; { const pc=rank/all.length; pts.push(pc<=0.25?`ده من أقل أسعار الموبايلات اللي عندنا لها سعر محدث في ${CUR[c0].name}`:pc>=0.75?`ده من أعلى أسعار الموبايلات اللي عندنا لها سعر محدث في ${CUR[c0].name}`:`سعره في منتصف أسعار الموبايلات اللي عندنا لها سعر محدث في ${CUR[c0].name}`); }}
   const f0=c0?FR(d,c0)[0]:null;
-  const faq=c0?[[`كام سعر ${nm}؟`,isToday(f0)?`${multiStore(d,c0)?'أقل سعر':'سعر'} لـ${nm} حاليا ${fmt(f0.price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${sName(f0)}${MKTT(f0)}.`:`آخر سعر مسجل لـ${nm} هو ${fmt(f0.price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${sName(f0)}${MKTT(f0)} · ${dLab(f0)}.`]]:[];
+  const faq=c0?[[`كام سعر ${nm}؟`,isToday(f0)?`${multiStore(d,c0)?'أقل سعر':'سعر'} ل${ALEPH(nm)} حاليا ${fmt(f0.price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${sName(f0)}${MKTT(f0)}.`:`آخر سعر مسجل ل${ALEPH(nm)} هو ${fmt(f0.price)} ${CUR[c0].sym} في ${CUR[c0].name} من ${sName(f0)}${MKTT(f0)} · ${dLab(f0)}.`]]:[];
   return `<h2>اللي لازم تعرفه عن ${esc(nm)}</h2><div class="card google-anno-skip"><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul><p class="note">الكلام ده محسوب من الأسعار اللي عندنا، مش رأي.</p></div>`+(faq.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})}</script>`:'');
 }
 import {loadSpecs,rows as specRows} from './lib/specnorm.mjs';
@@ -613,7 +613,7 @@ for(const d of list){
     // The today sentence rides along in data-summaries-today and a script swaps it in only when the
     // row's Cairo day is the reader's Cairo day (owner decision, 8 Dec 2026).
     ccSummaries[c]=`آخر سعر مسجل في ${CUR[c].name}: ${fmt(oc.price)} ${CUR[c].sym} من ${sName(oc)}${MKTT(oc)} · ${dLab(oc)}.`;
-    ccToday[c]=`${multiStore(d,c)?'أقل سعر محدث':'سعر محدث'} لـ${nm} في ${CUR[c].name} هو ${fmt(oc.price)} ${CUR[c].sym} من ${sName(oc)}${MKTT(oc)}${cfr>1?` (${cfr} عروض متاحة للمقارنة)`:''}.`;
+    ccToday[c]=`${multiStore(d,c)?'أقل سعر محدث':'سعر محدث'} ل${ALEPH(nm)} في ${CUR[c].name} هو ${fmt(oc.price)} ${CUR[c].sym} من ${sName(oc)}${MKTT(oc)}${cfr>1?` (${cfr} عروض متاحة للمقارنة)`:''}.`;
     days[c]=dISO(oc);
     if(!tday) STRIP_OLD++;
     gsbMap[c]=`${fmt(oc.price)} ${CUR[c].sym} · ${sName(oc)}${MKTT(oc)} · ${dLab(oc)}`; gsbToday[c]=`${fmt(oc.price)} ${CUR[c].sym} · ${sName(oc)}${MKTT(oc)} · اليوم`; buyMap[c]={url:oc.url,store:oc.store}; }
@@ -1047,7 +1047,7 @@ const storeTbl=(d,cc)=>cc.map(c=>`<div class="sc"><b>${CUR[c].flag} ${CUR[c].nam
     cmp('رام',nRam(da,sa),nRam(db,sb),x=>x+' جيجا',true,'','رام أكبر');
     cmp('وزن',nG(sa.weight),nG(sb.weight),x=>x+' جرام',false,'','أخف وزن');
     verdict.unshift(['أرخص سعر',`${cheaper} (فرق ${fmt(diff)} ${CUR[c0].sym} في ${cityName[c0]})`]);
-    faq.push([`ايه الفرق في السعر بين ${nA} و ${nB}؟`,`حسب أسعار المتاجر اللي بنتابعها (${upd})، ${nA} ${stLabel(da.storage)} بـ ${fmt(pa)} ${CUR[c0].sym} و${nB} ${stLabel(db.storage)} بـ ${fmt(pb)} ${CUR[c0].sym} في ${cityName[c0]}. ${cheaper} أرخص بفرق ${fmt(diff)} ${CUR[c0].sym}.`]);
+    faq.push([`ايه الفرق في السعر بين ${nA} و ${nB}؟`,`حسب أسعار المتاجر اللي بنتابعها (${upd})، ${nA} ${stLabel(da.storage)} بـ ${fmt(pa)} ${CUR[c0].sym} و${ALEPH(nB)} ${stLabel(db.storage)} بـ ${fmt(pb)} ${CUR[c0].sym} في ${cityName[c0]}. ${cheaper} أرخص بفرق ${fmt(diff)} ${CUR[c0].sym}.`]);
     faq.push([`أيهما أرخص ${nA} ولا ${nB}؟`,`${cheaper} هو الأرخص في ${cityName[c0]} حسب آخر تحديث.`]);
     const bt=verdict.find(v=>v[0]==='أكبر بطارية حسب المواصفات'); if(bt) faq.push([`أيهما بطارية أكبر ${nA} ولا ${nB}؟`,`حسب مواصفات المتاجر: ${bt[1]}.`]);
     const metric=(d,sp,k)=>{if(k==='ram')return nRam(d,sp)?nRam(d,sp)+' جيجا':null;if(k==='screen')return nIn(sp.screen)?nIn(sp.screen)+' بوصة':null;if(k==='battery')return nMah(sp.battery)?fmt(nMah(sp.battery))+' مللي أمبير':null;if(k==='weight')return nG(sp.weight)?nG(sp.weight)+' جرام':null;if(['os','dims','sim','network','charging'].includes(k))return null;return sp[k]||null;};
